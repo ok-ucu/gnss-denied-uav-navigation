@@ -18,7 +18,10 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 vio="$2"
 run="/tmp/gnss-vio-source-$1"
 mkdir "$run"
+# Jazzy setup hooks can read optional variables before defining them.
+set +u
 source /opt/ros/jazzy/setup.bash
+set -u
 command -v setsid > /dev/null
 [[ -x /opt/ros/jazzy/lib/ros_gz_bridge/parameter_bridge ]]
 export PYTHONDONTWRITEBYTECODE=1
