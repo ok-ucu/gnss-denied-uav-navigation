@@ -1,0 +1,11 @@
+3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]
+initial thresholds: (700, 10, 10)
+test_both_entry_points_always_defer (test_runtime_gc.RuntimeGcTests.test_both_entry_points_always_defer) ... ok
+test_defer_full_gc_keeps_young_generations (test_runtime_gc.RuntimeGcTests.test_defer_full_gc_keeps_young_generations) ... ok
+test_gc_pauses_are_marked (test_runtime_gc.RuntimeGcTests.test_gc_pauses_are_marked) ... ok
+test_third_threshold_matches_documented_version (test_cpython_gc_contract.CPythonGcContractTests.test_third_threshold_matches_documented_version) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.039s
+
+OK
