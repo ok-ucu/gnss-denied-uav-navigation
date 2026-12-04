@@ -2,6 +2,7 @@
 import argparse
 import json
 from pathlib import Path
+import signal
 import time
 
 
@@ -17,7 +18,17 @@ def main():
     import rclpy
     from nav_msgs.msg import Odometry
     from rosgraph_msgs.msg import Clock
-    rclpy.init()
+    from rclpy.signals import SignalHandlerOptions
+
+    stopping = False
+
+    def request_stop(_signum, _frame):
+        nonlocal stopping
+        stopping = True
+
+    signal.signal(signal.SIGINT, request_stop)
+    signal.signal(signal.SIGTERM, request_stop)
+    rclpy.init(signal_handler_options=SignalHandlerOptions.NO)
     node = rclpy.create_node('isolated_frame_bridge_observer')
     clock = [None, None]
     last = dict(input=None, output=None)
@@ -57,11 +68,12 @@ def main():
     node.create_subscription(Odometry,a.output_topic,callback('output'),100)
     start=time.monotonic()
     try:
-        while time.monotonic()-start<a.duration:
+        while not stopping and time.monotonic()-start<a.duration:
             rclpy.spin_once(node,timeout_sec=.05)
     finally:
         for log in logs.values():log.close()
-        node.destroy_node();rclpy.shutdown()
+        node.destroy_node()
+        rclpy.try_shutdown()
 
 
 if __name__=='__main__':main()

@@ -72,10 +72,13 @@ def stop_sensor_bridge(bridge, probe_owned=False):
     if bridge.poll() is None:
         bridge.terminate()
     try:
-        bridge.wait(timeout=5)
+        status = bridge.wait(timeout=5)
     except subprocess.TimeoutExpired:
         bridge.kill()
         bridge.wait(timeout=5)
+        raise
+    if status not in (0, -signal.SIGTERM):
+        raise subprocess.CalledProcessError(status, bridge.args)
 
 
 def capture(camera, imu_topic, duration, output_dir, frame_handler=None, tick_handler=None,
@@ -112,9 +115,11 @@ def capture(camera, imu_topic, duration, output_dir, frame_handler=None, tick_ha
   subscriber_queue: 4096
 """)
     bridge_log=(output_dir/'clock_bridge.log').open('x')
-    bridge=start_sensor_bridge(['ros2','run','ros_gz_bridge','parameter_bridge',
-                              '--ros-args','-r','__node:=vio_sensor_bridge','-p','config_file:='+str(bridge_config)],
-                              bridge_log,probe_owned=probe_owned_bridge)
+    # In the probe, own the bridge itself so wait() reaps it, not a ros2 run wrapper.
+    bridge_command = (['/opt/ros/jazzy/lib/ros_gz_bridge/parameter_bridge'] if probe_owned_bridge
+                      else ['ros2', 'run', 'ros_gz_bridge', 'parameter_bridge'])
+    bridge_command += ['--ros-args', '-r', '__node:=vio_sensor_bridge', '-p', 'config_file:=' + str(bridge_config)]
+    bridge = start_sensor_bridge(bridge_command, bridge_log, probe_owned=probe_owned_bridge)
     source=None; receiver=None; executor=None; thread=None; isolated=None
     load_records=[]; next_load=0.; endpoints=[];camera_endpoints=[];clock_endpoints=[];clock_graph=[]
     buffers['clocks'].publishers=[]

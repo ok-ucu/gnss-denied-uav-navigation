@@ -13,6 +13,7 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest.mock import Mock
 
 import vio_source_probe as probe
 
@@ -336,6 +337,26 @@ exit 1
                 self.assertEqual(family['child_sid'],family['sid'] if mode=='shared' else family['child'])
                 self.assertEqual((run/'parent.after-stop').read_text(),'0')
                 with self.assertRaises(ProcessLookupError):os.kill(family['child'],0)
+
+    def test_probe_bridge_cleanup_propagates_child_failure_and_forced_stop(self):
+        from vio_sensor_capture import stop_sensor_bridge
+
+        bridge = Mock(args=["bridge"])
+        bridge.poll.return_value = 7
+        bridge.wait.return_value = 7
+        with self.assertRaises(subprocess.CalledProcessError) as error:
+            stop_sensor_bridge(bridge, probe_owned=True)
+        self.assertEqual(error.exception.returncode, 7)
+        bridge.terminate.assert_not_called()
+
+        bridge = Mock(args=["bridge"])
+        bridge.poll.return_value = None
+        bridge.wait.side_effect = [subprocess.TimeoutExpired(bridge.args, 5), -signal.SIGKILL]
+        with self.assertRaises(subprocess.TimeoutExpired):
+            stop_sensor_bridge(bridge, probe_owned=True)
+        bridge.terminate.assert_called_once_with()
+        bridge.kill.assert_called_once_with()
+        self.assertEqual(bridge.wait.call_count, 2)
 
     def test_shared_bridge_without_dedicated_source_session_is_rejected_before_spawn(self):
         code='''from vio_sensor_capture import start_sensor_bridge
