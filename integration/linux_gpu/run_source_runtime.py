@@ -129,7 +129,8 @@ def prepare(run_id, camera_image, fcu_image, egl_vendor, domain):
     # Identity of this NEW FCU is explicit, not guessed from the first sender.
     with (run/'artifacts/camera.parm').open('a') as out:
         out.write('SYSID_THISMAV 1\n')
-    override = dict(services=dict(physics=dict(gpus='all', volumes=[dict(
+    # Reap orphaned probe descendants before the shell checks that their PGID is gone.
+    override = dict(services=dict(physics=dict(init=True, gpus='all', volumes=[dict(
         type='bind',source=egl_vendor,target=egl_vendor,read_only=True,
         bind=dict(create_host_path=False))], environment={
         'LIBGL_ALWAYS_SOFTWARE':'0', 'NVIDIA_VISIBLE_DEVICES':'all',
