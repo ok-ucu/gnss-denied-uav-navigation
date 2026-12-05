@@ -1,0 +1,169 @@
+1.26.4 4.6.0
+syntax/import PASS isolated_imu
+syntax/import PASS linux_gpu/run_source_runtime
+syntax/import PASS run_pi5_vio
+syntax/import PASS run_vio_stream
+syntax/import PASS runtime_gc
+syntax/import PASS stage_timing
+syntax/import PASS vio_imu_preintegration
+syntax/import PASS vio_quality_gate
+syntax/import PASS vio_sensor_capture
+syntax/import PASS vio_source_probe
+expired pending at t=102: True None {'sent_monotonic_s': 100.0, 'sequence': 0}
+diagnostic read exceeded 2-second bound: b'event_set True\n'
+test_kinematic_inconsistency_rejected_without_texture (test_vio_flow_consistency.AliasingWithPinnedFrontend.test_kinematic_inconsistency_rejected_without_texture) ... ok
+test_nonfinite_inputs_fail_closed (test_vio_flow_consistency.AliasingWithPinnedFrontend.test_nonfinite_inputs_fail_closed) ... ok
+test_periodic_texture_aliases_and_is_rejected (test_vio_flow_consistency.AliasingWithPinnedFrontend.test_periodic_texture_aliases_and_is_rejected) ... ok
+test_random_texture_same_motion_is_accepted (test_vio_flow_consistency.AliasingWithPinnedFrontend.test_random_texture_same_motion_is_accepted) ... ok
+test_small_alias_only_the_texture_check_catches (test_vio_flow_consistency.AliasingWithPinnedFrontend.test_small_alias_only_the_texture_check_catches) ... ok
+test_flow_px_inverts_the_frontend (test_vio_flow_consistency.FrontendModel.test_flow_px_inverts_the_frontend) ... ok
+test_consistency_failure_blocks_with_its_own_label (test_vio_flow_consistency.GateLabel.test_consistency_failure_blocks_with_its_own_label) ... ok
+test_check_rejects_every_aliased_frame (test_vio_flow_consistency.RecordedAliasing.test_check_rejects_every_aliased_frame) ... ok
+test_errors_are_lattice_steps (test_vio_flow_consistency.RecordedAliasing.test_errors_are_lattice_steps) ... ok
+test_small_displacements_are_correct (test_vio_flow_consistency.RecordedAliasing.test_small_displacements_are_correct) ... ok
+test_periodic_texture_found (test_vio_flow_consistency.TexturePeriods.test_periodic_texture_found) ... ok
+test_random_and_blank_have_none (test_vio_flow_consistency.TexturePeriods.test_random_and_blank_have_none) ... ok
+test_source_limit_is_derived_from_transport_limits (test_vio_latency_contract.ContractTests.test_source_limit_is_derived_from_transport_limits) ... ok
+test_source_uses_the_contract_and_no_private_limit (test_vio_latency_contract.ContractTests.test_source_uses_the_contract_and_no_private_limit) ... ok
+test_transport_limits_unchanged_and_match_contract (test_vio_latency_contract.ContractTests.test_transport_limits_unchanged_and_match_contract) ... ok
+test_transport_reports_reserve_violations (test_vio_latency_contract.ContractTests.test_transport_reports_reserve_violations) ... ok
+test_worst_case_published_sample_still_has_pairing_budget (test_vio_latency_contract.ContractTests.test_worst_case_published_sample_still_has_pairing_budget) ... ok
+test_delivery_and_pairing_within_reserves (test_vio_latency_contract.ReservesCoverRecordedFlights.test_delivery_and_pairing_within_reserves) ... ok
+test_mapping_uncertainty_within_declared_limit (test_vio_latency_contract.ReservesCoverRecordedFlights.test_mapping_uncertainty_within_declared_limit) ... ok
+test_bad_payload_rejected (test_vio_frame_bridge.FrameBridgeTests.test_bad_payload_rejected) ... ok
+test_full_covariance_with_cross_members (test_vio_frame_bridge.FrameBridgeTests.test_full_covariance_with_cross_members) ... ok
+test_guard_duplicates_reset_stale_clock_and_restart (test_vio_frame_bridge.FrameBridgeTests.test_guard_duplicates_reset_stale_clock_and_restart) ... ok
+test_identity_ned_frd_becomes_enu_yaw90 (test_vio_frame_bridge.FrameBridgeTests.test_identity_ned_frd_becomes_enu_yaw90) ... ok
+test_orientation_geometric_invariant_arbitrary_rotations (test_vio_frame_bridge.FrameBridgeTests.test_orientation_geometric_invariant_arbitrary_rotations) ... ok
+test_unknown_angular_legacy_is_explicit_approximation (test_vio_frame_bridge.FrameBridgeTests.test_unknown_angular_legacy_is_explicit_approximation) ... ok
+test_vectors_frames_stamp_and_source_unchanged (test_vio_frame_bridge.FrameBridgeTests.test_vectors_frames_stamp_and_source_unchanged) ... ok
+test_invalid_matrices (test_adapter.CovarianceTests.test_invalid_matrices) ... ok
+test_singular_psd_and_scale_invariance (test_adapter.CovarianceTests.test_singular_psd_and_scale_invariance) ... ok
+test_node_launch_arguments_and_speed_not_denied (test_adapter.LaunchStaticTests.test_node_launch_arguments_and_speed_not_denied) ... ok
+test_body_to_enu_rotation_covariance_and_timestamp (test_adapter.SpeedTests.test_body_to_enu_rotation_covariance_and_timestamp) ... ok
+test_no_invented_velocity_or_covariance (test_adapter.SpeedTests.test_no_invented_velocity_or_covariance) ... ok
+test_normal_inflated_dropout_recovery_scenario (test_adapter.SpeedTests.test_normal_inflated_dropout_recovery_scenario) ... ok
+test_bad_variance_and_duration (test_covariance_experiment.CovarianceTests.test_bad_variance_and_duration) ... ok
+test_layout_and_values (test_covariance_experiment.CovarianceTests.test_layout_and_values) ... ok
+test_wire_v2_roundtrip_when_available (test_covariance_experiment.CovarianceTests.test_wire_v2_roundtrip_when_available) ... skipped 'pymavlink absent; real MAVLink 2 wire serialization not tested'
+test_four_phases_covariance_counts_and_dropout (test_covariance_experiment.ExperimentTests.test_four_phases_covariance_counts_and_dropout) ... ok
+test_no_duplicate_timestamp_replay (test_covariance_experiment.ExperimentTests.test_no_duplicate_timestamp_replay) ... ok
+test_no_source_or_invalid_source_is_not_success (test_covariance_experiment.ExperimentTests.test_no_source_or_invalid_source_is_not_success) ... ok
+test_partial_send_error_counts_and_flush (test_covariance_experiment.ExperimentTests.test_partial_send_error_counts_and_flush) ... ok
+test_connection_uses_explicit_v2_encoder (test_covariance_experiment.LifecycleTests.test_connection_uses_explicit_v2_encoder) ... ok
+test_main_closes_on_timeout_or_transport_error (test_covariance_experiment.LifecycleTests.test_main_closes_on_timeout_or_transport_error) ... ok
+test_timeout_and_gcs_filter (test_covariance_experiment.LifecycleTests.test_timeout_and_gcs_filter) ... ok
+test_csv_selection_stamp_staleness_and_bad_order (test_covariance_experiment.SourceTests.test_csv_selection_stamp_staleness_and_bad_order) ... ok
+test_telemetry_frames_source_skew_and_age (test_covariance_experiment.SourceTests.test_telemetry_frames_source_skew_and_age) ... ok
+test_bound_is_derived_from_sensor_period (test_odom_continuity.ContinuityBoundTests.test_bound_is_derived_from_sensor_period) ... ok
+test_cli_reads_transport_log_format (test_odom_continuity.ContinuityBoundTests.test_cli_reads_transport_log_format) ... ok
+test_continuous_through_takeoff_hover_and_land (test_odom_continuity.ContinuityBoundTests.test_continuous_through_takeoff_hover_and_land) ... ok
+test_duplicate_stamps_fail (test_odom_continuity.ContinuityBoundTests.test_duplicate_stamps_fail) ... ok
+test_one_superseded_frame_is_allowed_two_are_not (test_odom_continuity.ContinuityBoundTests.test_one_superseded_frame_is_allowed_two_are_not) ... ok
+test_synthetic_climb_gap_regression (test_odom_continuity.ContinuityBoundTests.test_synthetic_climb_gap_regression) ... ok
+test_withheld_frames_always_name_a_reason (test_odom_continuity.GateReasonTests.test_withheld_frames_always_name_a_reason) ... ok
+test_recorded_gap_is_detected_in_climb (test_odom_continuity.RecordedFlightRegression.test_recorded_gap_is_detected_in_climb) ... ok
+test_source_did_not_publish_during_gap (test_odom_continuity.RecordedFlightRegression.test_source_did_not_publish_during_gap) ... ok
+test_compensation_preserves_horizontal_velocity (test_odom_continuity.ScaleCompensationTests.test_compensation_preserves_horizontal_velocity) ... ok
+test_identity_and_unusable_predictions (test_odom_continuity.ScaleCompensationTests.test_identity_and_unusable_predictions) ... ok
+test_large_scale_change_tracks_only_with_compensation (test_odom_continuity.ScaleCompensationTests.test_large_scale_change_tracks_only_with_compensation) ... ok
+test_parallel_audit_measurement_matches_inline (test_odom_continuity.ScaleCompensationTests.test_parallel_audit_measurement_matches_inline) ... ok
+test_source_pipeline_stays_continuous_through_takeoff_and_touchdown (test_odom_continuity.ScaleCompensationTests.test_source_pipeline_stays_continuous_through_takeoff_and_touchdown)
+Frontend + audit + EKF + readiness gate over the recorded height profile. ... ok
+test_rate_limited_per_reason_with_suppressed_counts (test_odom_continuity.SkipLogTests.test_rate_limited_per_reason_with_suppressed_counts) ... ok
+test_steady_state_emits_nothing (test_odom_continuity.SkipLogTests.test_steady_state_emits_nothing) ... ok
+test_external_vio_export_is_hash_checked_without_rewriting_it (test_runtime_candidate.LauncherDependencyTests.test_external_vio_export_is_hash_checked_without_rewriting_it) ... ok
+test_missing_vio_stops_before_docker_or_run_creation (test_runtime_candidate.LauncherDependencyTests.test_missing_vio_stops_before_docker_or_run_creation) ... ok
+test_only_integration_branches_are_allowed (test_runtime_candidate.LauncherDependencyTests.test_only_integration_branches_are_allowed) ... ok
+test_candidate_execute_rejected_before_docker (test_runtime_candidate.RuntimeCandidateTests.test_candidate_execute_rejected_before_docker) ... ok
+test_candidate_preparation_binds_native_artifacts_but_starts_nothing (test_runtime_candidate.RuntimeCandidateTests.test_candidate_preparation_binds_native_artifacts_but_starts_nothing) ... ok
+test_image_tags_and_self_approval_fail (test_runtime_candidate.RuntimeCandidateTests.test_image_tags_and_self_approval_fail) ... ok
+test_matching_records_remain_unadmitted (test_runtime_candidate.RuntimeCandidateTests.test_matching_records_remain_unadmitted) ... ok
+test_replay_fixture_is_complete_and_hash_bound_without_runtime_logs (test_runtime_candidate.RuntimeCandidateTests.test_replay_fixture_is_complete_and_hash_bound_without_runtime_logs) ... ok
+test_shell_runtime_inputs_are_in_source_package (test_runtime_candidate.RuntimeCandidateTests.test_shell_runtime_inputs_are_in_source_package) ... ok
+test_source_commit_parser_and_context_cannot_be_claimed (test_runtime_candidate.RuntimeCandidateTests.test_source_commit_parser_and_context_cannot_be_claimed) ... ok
+test_transport_cannot_open_unadmitted_or_changed_preparation (test_runtime_candidate.RuntimeCandidateTests.test_transport_cannot_open_unadmitted_or_changed_preparation) ... ok
+test_wrong_architecture_and_binary_changes_fail (test_runtime_candidate.RuntimeCandidateTests.test_wrong_architecture_and_binary_changes_fail) ... ok
+test_wrong_mavros_or_overlay_fails (test_runtime_candidate.RuntimeCandidateTests.test_wrong_mavros_or_overlay_fails) ... ok
+test_bad_epoch_duplicate_and_corrupt_store (test_reset_safety.ResetSafetyTests.test_bad_epoch_duplicate_and_corrupt_store) ... ok
+test_fcu_plan_requires_full_suite_and_no_reset_leaks (test_reset_safety.ResetSafetyTests.test_fcu_plan_requires_full_suite_and_no_reset_leaks) ... ok
+test_mixed_clock_domain_is_rejected_before_publication (test_reset_safety.ResetSafetyTests.test_mixed_clock_domain_is_rejected_before_publication) ... ok
+test_offset_math_both_signs_and_epoch (test_reset_safety.ResetSafetyTests.test_offset_math_both_signs_and_epoch) ... ok
+test_rate_is_not_a_minimum10_rule (test_reset_safety.ResetSafetyTests.test_rate_is_not_a_minimum10_rule) ... ok
+test_reset_restart_and_explicit_new_reference (test_reset_safety.ResetSafetyTests.test_reset_restart_and_explicit_new_reference) ... ok
+test_restart_without_reset_also_blocks (test_reset_safety.ResetSafetyTests.test_restart_without_reset_also_blocks) ... ok
+
+----------------------------------------------------------------------
+Ran 80 tests in 2.733s
+
+OK (skipped=1)
+{
+  "status": "PASS",
+  "period_ns": 100000000,
+  "max_allowed_gap_ns": 200000000,
+  "bound": "2 x sensor period (latest-only frame slot may supersede one frame)",
+  "first_acquisition_ns": 0,
+  "last_acquisition_ns": 1900000000,
+  "received": 20,
+  "expected": 20,
+  "missing": 0,
+  "duplicates": 0,
+  "arrival_reordered": 0,
+  "arrival_monotonic": true,
+  "largest_gap_ns": 100000000,
+  "gaps": [],
+  "phases": {
+    "PREFLIGHT": {
+      "received": 5,
+      "gaps": 0
+    },
+    "CLIMB": {
+      "received": 15,
+      "gaps": 0
+    }
+  },
+  "flight_states": [
+    "PREFLIGHT",
+    "CLIMB"
+  ]
+}
+{
+  "status": "FAIL",
+  "period_ns": 100000000,
+  "max_allowed_gap_ns": 200000000,
+  "bound": "2 x sensor period (latest-only frame slot may supersede one frame)",
+  "first_acquisition_ns": 0,
+  "last_acquisition_ns": 1900000000,
+  "received": 16,
+  "expected": 20,
+  "missing": 4,
+  "duplicates": 0,
+  "arrival_reordered": 0,
+  "arrival_monotonic": true,
+  "largest_gap_ns": 500000000,
+  "gaps": [
+    {
+      "from_acquisition_ns": 400000000,
+      "to_acquisition_ns": 900000000,
+      "gap_ns": 500000000,
+      "missing_frames": 4,
+      "phase": "PREFLIGHT",
+      "resumed_phase": "CLIMB"
+    }
+  ],
+  "phases": {
+    "PREFLIGHT": {
+      "received": 5,
+      "gaps": 1
+    },
+    "CLIMB": {
+      "received": 11,
+      "gaps": 0
+    }
+  },
+  "flight_states": [
+    "PREFLIGHT",
+    "CLIMB"
+  ]
+}
+exit=0
