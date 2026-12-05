@@ -14,6 +14,10 @@ fi
 [[ "${ROS_DOMAIN_ID:-}" =~ ^[0-9]+$ && "${ROS_DOMAIN_ID}" -gt 0 && "${ROS_DOMAIN_ID}" -le 232 ]] || { echo 'Require dedicated nonzero ROS_DOMAIN_ID'; exit 2; }
 [[ -n "${GZ_PARTITION:-}" ]] || { echo 'Require existing Gazebo GZ_PARTITION'; exit 2; }
 [[ "${GNSS_EXPECTED_SYSTEM:-}" =~ ^[0-9]+$ && "${GNSS_EXPECTED_COMPONENT:-}" =~ ^[0-9]+$ ]] || { echo 'Require explicit FCU system/component IDs'; exit 2; }
+# Source capture seconds; 60 is the reviewed default. 300 keeps the witness and
+# 1 kHz windows inside the 2 GB physics container.
+duration="${PROBE_DURATION_S:-60}"
+[[ "$duration" =~ ^[0-9]+$ && "$duration" -ge 60 && "$duration" -le 300 ]] || { echo 'PROBE_DURATION_S must be 60..300 s'; exit 2; }
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 vio="$2"
 run="/tmp/gnss-vio-source-$1"
@@ -86,7 +90,7 @@ python3 -B "$helper" preflight --directory "$run" --vio-dir "$vio" > "$run/prefl
 # Existing fixture/model is never removed on create failure. No rename fallback.
 python3 -B "$here/vio_ground_fixture.py" create --directory "$run/fixture" --size-m 1 --tile-size-m .02 > "$run/fixture.log" 2>&1
 fixture_owned=1
-setsid python3 -B "$helper" witness --directory "$run" > "$run/witness.log" 2>&1 &
+setsid python3 -B "$helper" witness --directory "$run" --duration-s "$duration" > "$run/witness.log" 2>&1 &
 witness_pid=$!
 for unused in {1..150}; do
   [[ ! -f "$run/witness.failed.json" ]] || exit 1
@@ -109,17 +113,17 @@ observe_for() {
 }
 mark before
 observe_for 10
-setsid python3 -B "$here/observe_frame_bridge.py" --directory "$run/observer" --duration 150 > "$run/observer.log" 2>&1 &
+setsid python3 -B "$here/observe_frame_bridge.py" --directory "$run/observer" --duration "$((duration+90))" > "$run/observer.log" 2>&1 &
 observer_pid=$!
 mark on
-setsid python3 -B "$here/run_vio_stream.py" --vio-dir "$vio" --output-dir "$run/source" --duration 60 --ground-z .001 --mount-calibration "$run/mount.json" --profile --async-diagnostics --reliable-camera --isolated-imu --probe-owned-bridge --min-odom-subscribers 1 > "$run/source.log" 2>&1 &
+setsid python3 -B "$here/run_vio_stream.py" --vio-dir "$vio" --output-dir "$run/source" --duration "$duration" --ground-z .001 --mount-calibration "$run/mount.json" --profile --async-diagnostics --reliable-camera --isolated-imu --probe-owned-bridge --min-odom-subscribers 1 > "$run/source.log" 2>&1 &
 source_pid=$!
-for unused in {1..1200}; do
+for unused in $(seq 1 $(( (duration+60)*10 ))); do
   healthy
   kill -0 "$source_pid" 2>/dev/null || break
   sleep .1
 done
-kill -0 "$source_pid" 2>/dev/null && { echo 'Source exceeded120s wall bound'; exit 1; }
+kill -0 "$source_pid" 2>/dev/null && { echo "Source exceeded $((duration+60))s wall bound"; exit 1; }
 wait "$source_pid"
 # Retain its owned PGID until cleanup, even if the leader has already exited.
 mark after

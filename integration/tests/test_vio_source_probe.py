@@ -14,6 +14,7 @@ from unittest.mock import patch
 import vio_source_probe as probe
 from vio_source_probe import analyze, stats, hardware_renderer
 from run_vio_stream import clock_status, downstream_status
+from vio_latency_contract import SOURCE_PUBLICATION_MAX_AGE_S
 from linux_gpu.verified_disarmed import load_codec
 
 
@@ -43,7 +44,7 @@ class SourceProbeTests(unittest.TestCase):
                 resources.append(dict(host=host,cpu_stat=f'usage_usec {i}\nnr_throttled 0',cpu_max='300000 100000'))
         self.write('native.jsonl',native,True)
         self.write('resources.json',resources)
-        self.write('source/configuration.json',dict(isolated_imu=True,profile=True,min_odom_subscribers=1,publication_max_age_sim_s=.18))
+        self.write('source/configuration.json',dict(duration=60,isolated_imu=True,profile=True,min_odom_subscribers=1,publication_max_age_sim_s=SOURCE_PUBLICATION_MAX_AGE_S))
         self.write('source/capture_meta.json',dict(
             isolated_imu=dict(failure=None,worker_fault=False,worker_stopped=True,metric_overflows=0,
                 ipc_metrics=[dict(ipc_delivery_s=.002)]),overflows=dict(imu=0,clocks=0),
@@ -92,6 +93,44 @@ class SourceProbeTests(unittest.TestCase):
         self.assertFalse(result['forwarding_enabled'])
         self.assertIn('NOT TESTED',result['fault_injection'])
         self.assertEqual(result['measurements']['counts']['independent'],590)
+
+    def test_publication_limit_is_the_source_latency_contract(self):
+        # The source publishes at most SOURCE_PUBLICATION_MAX_AGE_S (6f9052f); the
+        # probe must judge that limit, not the pre-contract 180 ms.
+        self.assertEqual(probe.LIMITS['publication_age_sim_s'],SOURCE_PUBLICATION_MAX_AGE_S)
+        config=self.read('source/configuration.json')
+        config['publication_max_age_sim_s']=.18
+        self.write('source/configuration.json',config)
+        self.assertIn('publication_limit_unchanged',self.failed_checks())
+
+    def test_publication_older_than_contract_fails(self):
+        stream=self.read('source/stream.jsonl',True)
+        published=[r for r in stream if r['published']]
+        published[5]['publication_clock_check']['simulation_age_s']=SOURCE_PUBLICATION_MAX_AGE_S+.01
+        self.write('source/stream.jsonl',stream,True)
+        self.assertIn('publication_checks',self.failed_checks())
+
+    def test_probe_duration_bounds_scale_and_default_is_unchanged(self):
+        self.assertEqual(probe.witness_bounds(60),(180,300000))
+        bound,cap=probe.witness_bounds(300)
+        self.assertEqual(bound,420)
+        self.assertGreaterEqual(cap,300000*420/180)
+        for bad in (59,301,float('nan'),'60'):
+            with self.assertRaises(ValueError):probe.witness_bounds(bad)
+
+    def test_capture_must_cover_the_configured_duration(self):
+        config=self.read('source/configuration.json')
+        config['duration']=120                # requested 120 s, fixture captured 60 s
+        self.write('source/configuration.json',config)
+        self.assertIn('capture_bounds',self.failed_checks())
+
+    def test_probe_script_passes_one_validated_duration(self):
+        text=(Path(probe.ROOT)/'run_vio_source_probe.sh').read_text()
+        self.assertIn('duration="${PROBE_DURATION_S:-60}"',text)
+        self.assertRegex(text,r'duration.*-ge 60.*-le 300')
+        self.assertIn('witness --directory "$run" --duration-s "$duration"',text)
+        self.assertIn('--duration "$duration" --ground-z',text)
+        self.assertIn('--duration "$((duration+90))"',text)
 
     def test_final_silence_cannot_hide_behind_good_pair_gaps(self):
         # Every observed pair is100ms apart; only the FINAL silence exceeds500ms.

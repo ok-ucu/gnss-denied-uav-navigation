@@ -17,9 +17,12 @@ import threading
 import time
 
 ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
+from vio_latency_contract import SOURCE_PUBLICATION_MAX_AGE_S
 CAMERA = '/world/iris_runway/model/iris_with_gimbal/model/gimbal/link/pitch_link/sensor/camera/image'
 IMU = '/world/iris_runway/model/iris_with_gimbal/model/iris_with_standoffs/link/imu_link/sensor/imu_sensor/imu'
-LIMITS = dict(publication_age_sim_s=.18, observer_age_sim_s=.2,
+# The source's own limit (vio_latency_contract, 6f9052f), never a separate copy.
+LIMITS = dict(publication_age_sim_s=SOURCE_PUBLICATION_MAX_AGE_S, observer_age_sim_s=.2,
               clock_age_sim_s=.2, host_receipt_age_s=.5, availability_wall_s=.5,
               imu_gap_sim_s=.02)
 
@@ -118,13 +121,25 @@ def resource_sample():
         cpu_max=read(Path('/sys/fs/cgroup/cpu.max')))
 
 
-def witness(directory):
+def witness_bounds(duration_s=60):
+    """(wall bound s, record cap) for a probe capturing duration_s (60..300).
+
+    60 s keeps the reviewed 180 s / 300k; longer runs scale both (~1.7k records/s).
+    """
+    if type(duration_s) is not int or not 60 <= duration_s <= 300:
+        raise ValueError('probe duration must be an integer 60..300 s')
+    bound = duration_s+120
+    return bound, math.ceil(300000*bound/180)
+
+
+def witness(directory, duration_s=60):
     """Native receipt witness throughout all phases, including passive heartbeat."""
     from gz.transport13 import Node
     from gz.msgs10.image_pb2 import Image
     from gz.msgs10.clock_pb2 import Clock
     from gz.msgs10.imu_pb2 import IMU as Imu
     from linux_gpu.verified_disarmed import HeartbeatGuard
+    bound_s, cap = witness_bounds(duration_s)
     records = []
     stopped = threading.Event()
     failure = []
@@ -132,7 +147,7 @@ def witness(directory):
     lock = threading.Lock()
     def record(kind, **value):
         with lock:
-            if len(records) >= 300000:
+            if len(records) >= cap:
                 failure.append('native witness capacity exceeded')
                 stopped.set()
                 return
@@ -162,7 +177,7 @@ def witness(directory):
         with socket.create_connection(('127.0.0.1',5760), timeout=2) as connection:
             connection.settimeout(.1)
             next_resource = started
-            while not stopped.is_set() and time.monotonic()-started < 180:
+            while not stopped.is_set() and time.monotonic()-started < bound_s:
                 try:
                     data = connection.recv(65535)
                     if not data:
@@ -206,7 +221,7 @@ def witness(directory):
                 expected_system=guard.system, expected_component=guard.component,
                 verified_heartbeats=guard.count, heartbeat_policy='v2-crc-source-role-disarmed-sustained',
                 bad_data=guard.bad_data,
-                cap=300000, count=len(records), time_domain='Linux CLOCK_MONOTONIC seconds'))
+                cap=cap, count=len(records), time_domain='Linux CLOCK_MONOTONIC seconds'))
             names=['native.jsonl','resources.json','witness.json']+(['witness.failed.json'] if failure else [])
             save(directory/'witness.complete.json',dict(run_directory=str(directory.resolve()),
                 files={name:(directory/name).stat().st_size for name in names}))
@@ -319,7 +334,7 @@ def analyze(directory):
         stages=rows(source/'stages.jsonl')
         starts=[r['host_ns']/1e9 for r in stages if r['stage']=='sensor_capture_started']
         ends=[r['host_ns']/1e9 for r in stages if r['stage']=='sensor_capture_finished']
-        check('capture_bounds',len(starts)==len(ends)==1 and ends[0]-starts[0]>=60)
+        check('capture_bounds',len(starts)==len(ends)==1 and ends[0]-starts[0]>=max(60,config['duration']))
         end=ends[0]
         start=starts[0]
         measurements['capture_duration_wall_s']=end-start
@@ -342,7 +357,7 @@ def analyze(directory):
         published=[r for r in stream if r['published']]
         check('source_rows_match_publications',[r['t'] for r in published]==pt)
         check('publication_checks',bool(published) and all(r.get('ready') and not r.get('error') and
-              r['publication_clock_check']['valid'] and 0<=r['publication_clock_check']['simulation_age_s']<=.18 and
+              r['publication_clock_check']['valid'] and 0<=r['publication_clock_check']['simulation_age_s']<=LIMITS['publication_age_sim_s'] and
               0<=r['publication_clock_check']['callback_age_wall_s']<=.5 and r['odom_subscribers']>=1 for r in published))
         first=pubs[0]['publish_monotonic_s'] if pubs else end
         check('no_post_ready_clock_errors',not any('clock' in r.get('error','') for r in stream if r['wall']>=first))
@@ -357,7 +372,7 @@ def analyze(directory):
             measurements[name+'_first_outage']=next((dict(last_host=a,next_host=b,
                 availability_deadline_host=a+.5,gap_wall_s=b-a) for a,b in zip(boundaries,boundaries[1:]) if b-a>.5),None)
         measurements['startup_wall_s']=first-start
-        check('bounded_readiness_and_observation',first-start<=10 and end-first>=50,
+        check('bounded_readiness_and_observation',first-start<=10 and end-first>=max(60,config['duration'])-10,
               dict(startup_wall_s=first-start,post_ready_wall_s=end-first))
         measurements['counts']=dict(source=len(pt),independent=len(ot),frames=len(stream))
         if len(pt)>1 and pt[-1]>pt[0]:
@@ -451,11 +466,12 @@ def main():
     parser.add_argument('--vio-dir',type=Path)
     parser.add_argument('--phase')
     parser.add_argument('--result-name',default='SOURCE_RESULT.json')
+    parser.add_argument('--duration-s',type=int,default=60)
     args=parser.parse_args()
     if args.action=='preflight':
         preflight(args.directory,args.vio_dir)
     elif args.action=='witness':
-        return witness(args.directory)
+        return witness(args.directory,args.duration_s)
     elif args.action=='evidence':
         result=witness_evidence(args.directory)
         print(json.dumps(result),flush=True)

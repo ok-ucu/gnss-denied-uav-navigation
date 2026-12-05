@@ -244,7 +244,15 @@ def cleanup_status(errors):
     return 'INCOMPLETE' if errors else 'PASS'
 
 
-def execute(run, plan, compose, run_probe):
+def probe_command(run_id, duration_s=60):
+    """Probe shell command and its exec timeout; 60 s keeps the reviewed 240 s bound."""
+    if type(duration_s) is not int or not 60 <= duration_s <= 300:
+        raise ValueError('probe duration must be an integer 60..300 s')
+    return ('PROBE_DURATION_S='+str(duration_s)+' bash /opt/integration/run_vio_source_probe.sh '+
+            shlex.quote(run_id)+' /run/integration/artifacts/vio'), duration_s+180
+
+
+def execute(run, plan, compose, run_probe, probe_duration_s=60):
     # Recheck immediately before Docker operations; preparation is not a lease.
     check_host_egl_vendor(plan['egl_vendor'])
     names=plan['names'];physics,fcu=names;project=plan['partition']
@@ -323,8 +331,8 @@ def execute(run, plan, compose, run_probe):
             result['vio_source']='FAIL'
             try:
                 # This script starts NOTHING; simulator is already verified above.
-                shell('bash /opt/integration/run_vio_source_probe.sh '+shlex.quote(plan['run_id'])+
-                      ' /run/integration/artifacts/vio','source-probe',240)
+                command,timeout=probe_command(plan['run_id'],probe_duration_s)
+                shell(command,'source-probe',timeout)
                 result['vio_source']='PASS'
             finally:
                 call(['docker','cp',physics+':/tmp/gnss-vio-source-'+plan['run_id'],str(evidence/'source-probe')], 'source-copy',30)
@@ -354,8 +362,11 @@ def main():
     parser.add_argument('--ros-domain',type=int,default=123)
     parser.add_argument('--execute',action='store_true')
     parser.add_argument('--probe',action='store_true',help='After startup PASS invoke the existing OFF/ON/OFF probe')
+    parser.add_argument('--probe-duration-s',type=int,default=60,help='Source capture seconds for --probe (60..300)')
     args=parser.parse_args()
     if args.probe and not args.execute:parser.error('--probe requires --execute')
+    try:probe_command('check',args.probe_duration_s)
+    except ValueError as exc:parser.error(str(exc))
     if args.execute and sys.platform!='linux':parser.error('Linux NVIDIA runtime required')
     run,plan=prepare(args.run_id,args.camera_image,args.fcu_image,args.egl_vendor_file,args.ros_domain)
     compose=['docker','compose','--env-file',str(run/'compose.env'),'-f',str(ROOT/'linux_gpu/camera.compose.yaml'),'-f',str(run/'device.override.yaml')]
@@ -365,7 +376,7 @@ def main():
     if args.execute:
         def interrupted(*_):raise KeyboardInterrupt('Interrupted')
         signal.signal(signal.SIGTERM,interrupted)
-        execute(run,plan,compose,args.probe)
+        execute(run,plan,compose,args.probe,args.probe_duration_s)
     else:print('PREPARED ONLY; execution_allowed=false; forwarding_enabled=false')
 
 

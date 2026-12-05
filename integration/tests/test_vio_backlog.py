@@ -122,6 +122,59 @@ class PreintegrationEquivalence(unittest.TestCase):
                 self.assertLess(new['filter_t'], new['frame_stamp']+new['camera_period'])
         return results
 
+    def test_rolling_window_is_bit_identical_and_never_loses_needed_samples(self):
+        # 3 s of 1 kHz IMU through a 0.5 s rolling window (absolute indices):
+        # same EKF state as the full-list reference, old samples evicted, none lost.
+        from vio_core import VioEKF
+        from vio_imu_preintegration import frame_step, idle_step, observe_frame_stamp, oldest_needed_index
+        from vio_sensor_capture import BoundedRecords
+        imu = imu_stream()
+        frames = [round(.1*k, 6) for k in range(1, 30)]
+        buffer = BoundedRecords(500, rolling=True)
+        ref_ekf, new_ekf = VioEKF(), VioEKF()
+        ref, new = init_state(imu, frames[0]), init_state(imu, frames[0])
+        buffer.consumer = lambda: oldest_needed_index(new)
+        fed, now, k = 0, frames[0], 1
+        while fed < len(imu) and imu[fed]['t'] <= now:
+            buffer.append(imu[fed]); fed += 1
+        while k < len(frames):
+            now = round(now+.002, 6)
+            while fed < len(imu) and imu[fed]['t'] <= now:
+                buffer.append(imu[fed]); fed += 1
+            if frames[k] <= now:
+                t = frames[k]
+                observe_frame_stamp(new, t)
+                reference_frame_imu(ref, imu, t, ref_ekf)
+                base, window = buffer.window()
+                frame_step(new, window, t, new_ekf.predict, rotation, base=base)
+                self.assertTrue(np.array_equal(ref_ekf.x, new_ekf.x), t)
+                self.assertTrue(np.array_equal(ref_ekf.P, new_ekf.P), t)
+                self.assertEqual(ref['imu_index'], new['imu_index'], t)   # absolute index
+                k += 1
+            try:
+                idle_step(new, buffer.tail_from, new_ekf.predict, rotation)
+            except ValueError:
+                self.fail('window lost a sample the consumer needs')
+        self.assertGreater(buffer.evicted, 2000)
+        self.assertEqual(buffer.dropped, 0)
+
+    def test_rolling_window_reports_loss_when_consumer_stalls(self):
+        from vio_imu_preintegration import oldest_needed_index
+        from vio_sensor_capture import BoundedRecords
+        imu = imu_stream(1.)
+        state = init_state(imu, .1)           # consumer stuck at .1 s
+        buffer = BoundedRecords(200, rolling=True)
+        buffer.consumer = lambda: oldest_needed_index(state)
+        for m in imu:
+            buffer.append(m)
+        self.assertGreater(buffer.dropped, 0)
+        with self.assertRaises(ValueError):
+            buffer.tail_from(state['imu_index'])
+        state['reset_after'] = 2.            # awaiting recovery: old position no longer needed
+        self.assertIsNone(oldest_needed_index(state))
+        state['reset_after'] = None; state['last_imu'] = None
+        self.assertIsNone(oldest_needed_index(state))
+
     def test_bit_identical_to_frame_path_integration(self):
         imu = imu_stream()
         frames = [round(.1*k, 6) for k in range(1, 30)]

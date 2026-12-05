@@ -14,6 +14,61 @@ from collections import deque
 
 QUEUE_BATCHES = 32
 MAX_BATCH_ROWS = 128
+FLUSH_TARGET_S = .003
+# Worker-side ordered backlog while the consumer process is stalled (vioprobe4:
+# a 154 ms GIL stall in the source overflowed 32 batches). Expiry is a fault.
+MAX_BACKLOG_S = 1.0
+
+
+class FaultLatch:
+    """Event-compatible fault latch that keeps the FIRST writer for diagnostics.
+
+    Several paths (queue.Full, worker exception/exit, IPC validation, drain)
+    raise the same symptom; this records which one fired first, when (host
+    CLOCK_MONOTONIC, comparable across processes) and at which IPC sequence.
+    Later set() calls keep the latch set but never overwrite the first record.
+    """
+    def __init__(self, context):
+        self.event = context.Event()
+        self.source = context.Array('c', 96)
+        self.monotonic_s = context.Value('d', -1.)
+        self.sequence = context.Value('q', -1)
+        self.backlog_peak_batches = context.Value('Q', 0)
+        self.backlog_peak_age_s = context.Value('d', 0.)
+        self.backlog_unsent_batches = context.Value('Q', 0)
+
+    def note_backlog(self, batches, age_s):
+        with self.backlog_peak_batches.get_lock():
+            self.backlog_peak_batches.value = max(self.backlog_peak_batches.value, batches)
+            self.backlog_peak_age_s.value = max(self.backlog_peak_age_s.value, age_s)
+
+    def set(self, source='unspecified', sequence=-1):
+        # Bounded wait: a worker killed while holding this lock must never hang
+        # the source. The latch itself (event) is always set.
+        lock = self.source.get_lock()
+        if lock.acquire(timeout=.1):
+            try:
+                if not self.source.value:
+                    self.source.value = str(source).encode('ascii', 'replace')[:95]
+                    self.monotonic_s.value = time.monotonic()
+                    self.sequence.value = -1 if sequence is None else int(sequence)
+            finally:
+                lock.release()
+        self.event.set()
+
+    def is_set(self):
+        return self.event.is_set()
+
+    def backlog(self):
+        return dict(peak_batches=self.backlog_peak_batches.value,
+                    peak_age_s=self.backlog_peak_age_s.value,
+                    unsent_batches_at_exit=self.backlog_unsent_batches.value)
+
+    def first(self):
+        if not self.source.value:
+            return None
+        return dict(source=self.source.value.decode('ascii', 'replace'),
+                    monotonic_s=self.monotonic_s.value, sequence=self.sequence.value)
 
 
 def isolated_imu_args(enabled):
@@ -25,15 +80,52 @@ def put_batch(output, fault, produced, packet):
     try:
         output.put_nowait(packet)
     except queue.Full:
-        fault.set()
+        fault.set('queue_full', packet.get('sequence') if isinstance(packet, dict) else None)
         return False
     with produced.get_lock():
         produced.value += 1
     return True
 
 
+class Outbox:
+    """Ordered, bounded producer side of the IPC queue.
+
+    The IPC queue keeps its 32-batch bound; packets that do not fit wait here,
+    in the worker process, which a GIL stall of the source does not pause.
+    They are sent strictly in sequence order once the consumer drains; none is
+    dropped or reordered. When the oldest waiting packet is older than
+    max_age_s (host monotonic), the latch fires as before for queue.Full.
+    """
+    def __init__(self, output, fault, produced, max_age_s=MAX_BACKLOG_S):
+        self.output, self.fault, self.produced = output, fault, produced
+        self.max_age_s = max_age_s
+        self.waiting = deque()
+
+    def send(self, packet=None, now=None):
+        if packet is not None:
+            self.waiting.append(packet)
+        while self.waiting:
+            try:
+                self.output.put_nowait(self.waiting[0])
+            except queue.Full:
+                break
+            self.waiting.popleft()
+            with self.produced.get_lock():
+                self.produced.value += 1
+        if not self.waiting:
+            return True
+        now = time.monotonic() if now is None else now
+        oldest = self.waiting[0]
+        age = now-oldest['sent_monotonic_s']
+        self.fault.note_backlog(len(self.waiting), age)
+        if age > self.max_age_s:
+            self.fault.set('queue_full_backlog_expired', oldest['sequence'])
+            return False
+        return True
+
+
 def ros_imu_clock_worker(output, stop, fault, produced, session, imu_topic, profile):
-    node = executor = None
+    node = executor = outbox = None
     try:
         import rclpy
         from rclpy.executors import SingleThreadedExecutor
@@ -54,7 +146,8 @@ def ros_imu_clock_worker(output, stop, fault, produced, session, imu_topic, prof
             row = dict(t=msg.header.stamp.sec+msg.header.stamp.nanosec*1e-9,
                        stamp_ns=msg.header.stamp.sec*10**9+msg.header.stamp.nanosec,
                        arrival_monotonic_s=arrived, frame=msg.header.frame_id,
-                       f=[a.x, a.y, a.z], gyro=[g.x, g.y, g.z], q=[q.x, q.y, q.z, q.w])
+                       # Tuples, not lists: flat records become GC-untracked (see runtime_gc).
+                       f=(a.x, a.y, a.z), gyro=(g.x, g.y, g.z), q=(q.x, q.y, q.z, q.w))
             row['callback_build_s'] = time.monotonic()-arrived
             if profile:
                 row['callback_thread_cpu_ns'] = time.thread_time_ns()-cpu
@@ -69,30 +162,35 @@ def ros_imu_clock_worker(output, stop, fault, produced, session, imu_topic, prof
         node.create_subscription(Clock, '/clock', clock_cb, qos)
         executor = SingleThreadedExecutor()
         executor.add_node(node)
+        outbox = Outbox(output, fault, produced)
         sequence = 0
         sent = time.monotonic()
         while not stop.is_set():
             executor.spin_once(timeout_sec=.002)
             now = time.monotonic()
             size = sum(map(len, pending.values()))
-            # 10ms is a flush target, NOT a guaranteed delivery bound.
+            # FLUSH_TARGET_S is a flush target, NOT a guaranteed delivery bound.
             # Batch all acquired samples without dropping or replacing timestamps.
-            if size and (now-sent >= .010 or size >= MAX_BATCH_ROWS):
+            if size and (now-sent >= FLUSH_TARGET_S or size >= MAX_BATCH_ROWS):
                 packet = dict(session=session, sequence=sequence, sent_monotonic_s=now, **pending)
-                if not put_batch(output, fault, produced, packet):
+                if not outbox.send(packet, now):
                     break
                 sequence += 1
                 pending = {'imu': [], 'clocks': []}
                 sent = now
-    except BaseException:
+            elif outbox.waiting and not outbox.send(now=now):
+                break
+    except BaseException as exc:
         if not stop.is_set():
-            fault.set()
+            fault.set('worker_exception:'+type(exc).__name__)
         raise
     finally:
         # Shutdown never blocks trying to flush a full IPC channel. No unconsumed
         # tail is represented as an accepted sample or silently resumed later.
         if not stop.is_set():
-            fault.set()
+            fault.set('worker_exit_without_stop')
+        if outbox is not None:
+            fault.backlog_unsent_batches.value = len(outbox.waiting)
         if executor is not None:
             executor.shutdown()
         if node is not None:
@@ -104,7 +202,7 @@ def ros_imu_clock_worker(output, stop, fault, produced, session, imu_topic, prof
 
 
 class IsolatedImuReceiver:
-    def __init__(self, buffers, imu_topic, profile=False, *, target=ros_imu_clock_worker):
+    def __init__(self, buffers, imu_topic, profile=False, *, target=ros_imu_clock_worker, duration_s=None):
         self.buffers = buffers
         self.session = str(uuid.uuid4())
         self.sequence = 0
@@ -112,17 +210,19 @@ class IsolatedImuReceiver:
         self.reason = None
         self.closed = False
         self.profile = profile
-        self.metrics = deque(maxlen=20000)
+        # One profile record per batch (~1 per FLUSH_TARGET_S): >= 90 s, or 1.5x the requested run.
+        self.metrics = deque(maxlen=max(40000, math.ceil(1.5*(duration_s or 0)/FLUSH_TARGET_S)))
         self.metric_overflows = 0
         self.row_counts = dict(imu=0, clocks=0)
         self.context = multiprocessing.get_context('spawn')
         self.output = self.context.Queue(maxsize=QUEUE_BATCHES)
         self.stop = self.context.Event()
-        self.fault = self.context.Event()
+        self.fault = FaultLatch(self.context)
         self.produced = self.context.Value('Q', 0)
         self.process = self.context.Process(target=target, args=(self.output, self.stop, self.fault,
             self.produced, self.session, imu_topic, profile), daemon=True)
         self.thread = None
+        self.last_drain_get_monotonic_s = None
 
     def start(self):
         self.process.start()
@@ -176,27 +276,36 @@ class IsolatedImuReceiver:
             self.sequence += 1
         except (KeyError, TypeError, ValueError) as exc:
             self.reason = 'isolated IMU IPC invalid: '+str(exc)
-            self.fault.set()
+            self.fault.set('receiver_invalid', self.sequence)
             raise ValueError(self.reason) from exc
 
     def _drain(self):
         while not self.stop.is_set():
             try:
                 packet=self.output.get(timeout=.05)
+                self.last_drain_get_monotonic_s = time.monotonic()
                 if self.stop.is_set():
                     return
                 self.accept(packet)
             except queue.Empty:
+                if self.stop.is_set():   # close() asked the worker to exit
+                    return
                 if not self.process.is_alive():
                     self.reason = 'isolated IMU worker exited'
-                    self.fault.set()
+                    self.fault.set('drain_saw_worker_exit', self.sequence)
                     return
             except (ValueError, EOFError, OSError) as exc:
                 if self.stop.is_set():
                     return
                 self.reason = self.reason or str(exc)
-                self.fault.set()
+                self.fault.set('drain_error:'+type(exc).__name__, self.sequence)
                 return
+
+    def diagnostics(self):
+        """First-fault record and worker exit status; readable after close()."""
+        return dict(first_fault=self.fault.first(), worker_exitcode=self.process.exitcode,
+                    worker_backlog=self.fault.backlog(), backlog_max_age_s=MAX_BACKLOG_S,
+                    last_drain_get_monotonic_s=self.last_drain_get_monotonic_s)
 
     def close(self):
         if self.closed:
