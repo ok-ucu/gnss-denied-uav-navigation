@@ -32,6 +32,7 @@ class SourceRuntimeTests(unittest.TestCase):
             override=json.loads((run/'device.override.yaml').read_text())
             self.assertEqual(set(override['services']),{'physics'})
             physics=override['services']['physics'];env=physics['environment']
+            self.assertIs(physics['init'], True)
             self.assertEqual(physics['volumes'],[dict(type='bind',source=str(vendor),target=str(vendor),
                 read_only=True,bind=dict(create_host_path=False))])
             self.assertEqual(env['__EGL_VENDOR_LIBRARY_FILENAMES'],plan['egl_vendor'])
