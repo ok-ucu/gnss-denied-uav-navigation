@@ -1,0 +1,5 @@
+Owned process group 595 required forced shutdown
+Owned group 595 not confirmed stopped; skipping unbounded wait
+pid=593 exit=0
+pid=540 exit=0
+pid=491 exit=0

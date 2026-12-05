@@ -1,0 +1,8 @@
+{
+  "run_directory": "/tmp/gnss-vio-source-20261205-vioprobe4",
+  "files": {
+    "native.jsonl": 9985769,
+    "resources.json": 430924,
+    "witness.json": 319
+  }
+}

@@ -1,0 +1,54 @@
++ date -Ins
+2026-12-05T02:01:02,316035953+02:00
++ export PHASE1_SOURCE_SHA=13906d34b42b6581a860918b19fb94d7f30ae4fc
++ PHASE1_SOURCE_SHA=13906d34b42b6581a860918b19fb94d7f30ae4fc
+++ git branch --show-current
++ test gazebo-sitl-integration = gazebo-sitl-integration
++ test 40 -eq 40
+++ git rev-parse HEAD
++ test 13906d34b42b6581a860918b19fb94d7f30ae4fc = 13906d34b42b6581a860918b19fb94d7f30ae4fc
+++ git status --porcelain=v1
++ test -z ''
++ git cat-file -e 'd33f66008fd7b6de332c96dd324b8ddbd320c194^{commit}'
++ test -f integration/linux_gpu/verified_disarmed.py
++ printf '%s\n' 'b2e68a53acc2a2d5045c2bfca28e7a29eca9f44a334ac32a2d4995baba3cc416  integration/linux_gpu/run_source_runtime.py'
++ sha256sum -c -
+integration/linux_gpu/run_source_runtime.py: OK
++ docker compose version
+Docker Compose version 2.40.3+ds1-0ubuntu1
+++ docker image inspect --format '{{.Id}} {{.Os}}/{{.Architecture}}' gnss-phase1-camera:linux-gpu
++ test 'sha256:1653eb3241db282628fab9a528328aede57d556c0f16bdaa3e0d7ef3c49faed9 linux/amd64' = 'sha256:1653eb3241db282628fab9a528328aede57d556c0f16bdaa3e0d7ef3c49faed9 linux/amd64'
+++ docker image inspect --format '{{.Id}} {{.Os}}/{{.Architecture}}' gnss-phase1-sitl:linux-gpu
++ test 'sha256:9fd0c162fa51496d6456fb52001307e56030bf5ed325755a2797e5661435784a linux/amd64' = 'sha256:9fd0c162fa51496d6456fb52001307e56030bf5ed325755a2797e5661435784a linux/amd64'
++ test -r /usr/share/glvnd/egl_vendor.d/10_nvidia.json
++ test '!' -e integration/linux_gpu_runs/20261205-vioprobe3
++ rc=0
++ python3 -B integration/linux_gpu/run_source_runtime.py --run-id 20261205-vioprobe3 --ros-domain 123 --egl-vendor-file /usr/share/glvnd/egl_vendor.d/10_nvidia.json --execute --probe
+<OPERATOR_HOME>/visual/gnss-phase1-guarded-13906d3/integration/linux_gpu_runs/20261205-vioprobe3
+Traceback (most recent call last):
+  File "<OPERATOR_HOME>/visual/gnss-phase1-guarded-13906d3/integration/linux_gpu/run_source_runtime.py", line 371, in <module>
+    if __name__=='__main__':main()
+                            ~~~~^^
+  File "<OPERATOR_HOME>/visual/gnss-phase1-guarded-13906d3/integration/linux_gpu/run_source_runtime.py", line 367, in main
+    execute(run,plan,compose,args.probe)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<OPERATOR_HOME>/visual/gnss-phase1-guarded-13906d3/integration/linux_gpu/run_source_runtime.py", line 325, in execute
+    shell('bash /opt/integration/run_vio_source_probe.sh '+shlex.quote(plan['run_id'])+
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+          ' /run/integration/artifacts/vio','source-probe',240)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<OPERATOR_HOME>/visual/gnss-phase1-guarded-13906d3/integration/linux_gpu/run_source_runtime.py", line 261, in shell
+    call(['docker','exec',physics,'bash','-lc','set -e; source /opt/ros/jazzy/setup.bash; '+code],label,timeout)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<OPERATOR_HOME>/visual/gnss-phase1-guarded-13906d3/integration/linux_gpu/run_source_runtime.py", line 259, in call
+    recorded_command(evidence,audit,cmd,label,timeout)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<OPERATOR_HOME>/visual/gnss-phase1-guarded-13906d3/integration/linux_gpu/run_source_runtime.py", line 39, in recorded_command
+    raise RuntimeError(f'{label} failed (exit {answer.returncode}); STOP, evidence retained')
+RuntimeError: source-probe failed (exit 1); STOP, evidence retained
++ rc=1
++ date -Ins
+2026-12-05T02:04:03,032114362+02:00
++ printf 'launcher_exit=%s\n' 1
+launcher_exit=1
++ exit 1

@@ -1,0 +1,4 @@
+put_nowait raises queue.Full before 32 False
+export signature (True, 32, 'isolated IMU receiver closed/failed')
+worker fault latch before another put before 32 False
+export signature (True, 32, 'isolated IMU receiver closed/failed')

@@ -1,0 +1,27 @@
+2026-12-04T21:38:11.103649060Z Setting SIM_SPEEDUP=1.000000
+2026-12-04T21:38:11.103693272Z Starting SITL: JSON
+2026-12-04T21:38:11.103742059Z Home: -35.363261 149.165230 alt=584.000000m hdg=0.000000
+2026-12-04T21:38:11.103751803Z JSON control interface set to 127.0.0.1:9002
+2026-12-04T21:38:11.103754615Z Starting sketch 'ArduCopter'
+2026-12-04T21:38:11.103757729Z Starting SITL input
+2026-12-04T21:38:11.103764491Z Using Irlock at port : 9005
+2026-12-04T21:38:11.110705625Z Loaded defaults from /home/docker/ardupilot/Tools/autotest/default_params/copter.parm,/home/docker/ardupilot/Tools/autotest/default_params/gazebo-iris.parm,/run/integration/artifacts/camera.parm
+2026-12-04T21:38:12.212084506Z No JSON sensor message received, resending servos
+2026-12-04T21:38:13.313199449Z No JSON sensor message received, resending servos
+2026-12-04T21:38:13.822530139Z 
+2026-12-04T21:38:13.822554023Z JSON received:
+2026-12-04T21:38:13.822557608Z 	timestamp
+2026-12-04T21:38:13.822560063Z 	imu: gyro
+2026-12-04T21:38:13.822561891Z 	imu: accel_body
+2026-12-04T21:38:13.822563863Z 	position
+2026-12-04T21:38:13.822565749Z 	quaternion
+2026-12-04T21:38:13.822567653Z 	velocity
+2026-12-04T21:38:13.822569718Z 	no_time_sync
+2026-12-04T21:38:13.822571643Z 
+2026-12-04T21:38:14.987031629Z No JSON sensor message received, resending servos
+2026-12-04T21:38:15.369856914Z Loaded defaults from /home/docker/ardupilot/Tools/autotest/default_params/copter.parm,/home/docker/ardupilot/Tools/autotest/default_params/gazebo-iris.parm,/run/integration/artifacts/camera.parm
+2026-12-04T21:38:16.581875186Z No JSON sensor message received, resending servos
+2026-12-04T21:38:18.165859325Z New connection on serial port 0
+2026-12-04T21:38:23.169553983Z Closed connection on serial port 0
+2026-12-04T21:38:59.209423617Z New connection on serial port 0
+2026-12-04T21:39:04.273219638Z Closed connection on serial port 0

@@ -1,0 +1,8 @@
+++ docker create --name legacy-passive-20261204 --network none --init --gpus all --memory 2g --cpus 3 --env NVIDIA_DRIVER_CAPABILITIES=graphics,utility,compute --env __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/10_nvidia.json --env LIBGL_ALWAYS_SOFTWARE=0 --env QT_QPA_PLATFORM=offscreen --env GZ_PARTITION=legacy-passive-20261204 --env ROS_DOMAIN_ID=143 --mount type=bind,src=<OPERATOR_HOME>/visual/legacy-simulation-bringup-20261204,dst=/evidence --mount type=bind,src=/usr/share/glvnd/egl_vendor.d/10_nvidia.json,dst=/usr/share/glvnd/egl_vendor.d/10_nvidia.json,readonly --entrypoint /usr/bin/timeout sha256:1653eb3241db282628fab9a528328aede57d556c0f16bdaa3e0d7ef3c49faed9 -k 12 65 /bin/bash /evidence/passive.sh
++ id=e54a5135e3665b8fb5d9987d6060defeb50d6059c8ff183c34afc83709788f38
++ printf '%s\n' e54a5135e3665b8fb5d9987d6060defeb50d6059c8ff183c34afc83709788f38
++ rc=0
++ docker start -a e54a5135e3665b8fb5d9987d6060defeb50d6059c8ff183c34afc83709788f38
++ rc=1
++ docker inspect --format 'id={{.Id}} image={{.Image}} state={{json .State}} network={{.HostConfig.NetworkMode}} ports={{json .HostConfig.PortBindings}}' e54a5135e3665b8fb5d9987d6060defeb50d6059c8ff183c34afc83709788f38
++ exit 1

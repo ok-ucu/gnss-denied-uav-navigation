@@ -1,0 +1,3 @@
+Publishers [Address, Message Type]:
+  tcp://172.21.0.2:46149, gz.msgs.Clock
+No subscribers on topic [/clock]

@@ -1,0 +1,4 @@
+Publishers [Address, Message Type]:
+  tcp://172.22.0.2:37149, gz.msgs.IMU
+Subscribers [Address, Message Type]:
+  tcp://172.22.0.2:37149, gz.msgs.IMU

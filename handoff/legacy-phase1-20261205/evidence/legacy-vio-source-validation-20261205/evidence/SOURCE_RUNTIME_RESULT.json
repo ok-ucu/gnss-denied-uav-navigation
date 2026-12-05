@@ -1,0 +1,10 @@
+{
+  "decision": "HOLD",
+  "execution_allowed": false,
+  "forwarding_enabled": false,
+  "startup": "PASS",
+  "vio_source": "FAIL",
+  "cleanup": "PASS",
+  "error": "source-probe failed (exit 1); STOP, evidence retained",
+  "cleanup_errors": []
+}

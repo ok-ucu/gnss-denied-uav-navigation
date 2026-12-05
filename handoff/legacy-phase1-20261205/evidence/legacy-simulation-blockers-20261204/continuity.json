@@ -1,0 +1,85 @@
+{
+  "warmup_seen": [
+    "/camera/image_raw",
+    "/clock",
+    "/imu"
+  ],
+  "window_s": 20.0,
+  "topics": {
+    "/camera/image_raw": {
+      "messages": 605,
+      "invalid_stamps": 0,
+      "invalid_payloads": 0,
+      "first_arrival_ms_from_start": 32.20135,
+      "last_arrival_ms_before_end": 5.749436,
+      "arrival": {
+        "rate_hz": 30.257414633383238,
+        "duplicates": 0,
+        "backward": 0,
+        "median_gap_ms": 33.0067605,
+        "p95_gap_ms": 33.874487,
+        "max_gap_ms": 50.855422,
+        "gaps_over_100ms": 0
+      },
+      "stamp": {
+        "rate_hz": 30.303030303030305,
+        "duplicates": 0,
+        "backward": 0,
+        "median_gap_ms": 33.0,
+        "p95_gap_ms": 33.0,
+        "max_gap_ms": 33.0,
+        "gaps_over_100ms": 0
+      }
+    },
+    "/imu": {
+      "messages": 3995,
+      "invalid_stamps": 0,
+      "invalid_payloads": 0,
+      "first_arrival_ms_from_start": 0.407128,
+      "last_arrival_ms_before_end": 2.024549,
+      "arrival": {
+        "rate_hz": 199.7242832472957,
+        "duplicates": 0,
+        "backward": 0,
+        "median_gap_ms": 5.0014595,
+        "p95_gap_ms": 7.011622,
+        "max_gap_ms": 9.843174,
+        "gaps_over_100ms": 0
+      },
+      "stamp": {
+        "rate_hz": 200.0,
+        "duplicates": 0,
+        "backward": 0,
+        "median_gap_ms": 5.0,
+        "p95_gap_ms": 5.0,
+        "max_gap_ms": 5.0,
+        "gaps_over_100ms": 0
+      }
+    },
+    "/clock": {
+      "messages": 19967,
+      "invalid_stamps": 0,
+      "invalid_payloads": 0,
+      "first_arrival_ms_from_start": 0.553953,
+      "last_arrival_ms_before_end": 0.358336,
+      "arrival": {
+        "rate_hz": 998.3455389826706,
+        "duplicates": 0,
+        "backward": 0,
+        "median_gap_ms": 0.995469,
+        "p95_gap_ms": 1.088178,
+        "max_gap_ms": 8.490474,
+        "gaps_over_100ms": 0
+      },
+      "stamp": {
+        "rate_hz": 999.6495268612628,
+        "duplicates": 0,
+        "backward": 0,
+        "median_gap_ms": 1.0,
+        "p95_gap_ms": 1.0,
+        "max_gap_ms": 2.0,
+        "gaps_over_100ms": 0
+      }
+    }
+  }
+}

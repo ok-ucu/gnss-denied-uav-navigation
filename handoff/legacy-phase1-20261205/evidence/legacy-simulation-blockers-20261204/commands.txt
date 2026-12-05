@@ -1,0 +1,13 @@
+Active repository: <OPERATOR_HOME>/visual/gnss-denied-uav-navigation
+Passive runtime:
+  bash launch-container.sh > docker-launch.log 2>&1
+See launch-container.sh, docker-launch.log, passive.sh and collect.py for complete container and subscriber commands.
+Local image discovery:
+  docker image ls --no-trunc --digests --format '{{.Repository}} {{.Tag}} {{.Digest}} {{.ID}}'
+  docker image inspect --format '{{.Id}} {{.Os}}/{{.Architecture}} {{json .RepoTags}} {{json .RepoDigests}}' IMAGE
+Provenance for each local MAVROS candidate:
+  docker run --rm --pull=never --network none --read-only --cap-drop ALL --entrypoint /bin/bash IMAGE -c 'for f in /opt/phase1/{architecture.txt,base-image.txt,ros-versions.json,overlay-source.sha256}; do if test -f "$f"; then printf "\n%s\n" "$f"; cat "$f"; fi; done; dpkg-query -W "ros-jazzy-*mavros*" ros-jazzy-libmavconn; find /tmp/patch_install -name "*.so" -exec sha256sum {} +'
+Archive search (no matches):
+  find <OPERATOR_HOME>/visual <OPERATOR_HOME>/Downloads -maxdepth 5 -type f \( -iname '*mavros*.tar*' -o -iname '*transport*.tar*' -o -iname '*image*.oci*' \) -print
+Identity require-variable guard only:
+  bash -c ': "${PHASE1_SOURCE_SHA:?Set the full commit SHA from the Linux handoff}"'

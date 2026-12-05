@@ -1,0 +1,17 @@
+{
+  "decision": "HOLD",
+  "execution_allowed": false,
+  "forwarding_enabled": false,
+  "run_id": "20261205-vioprobe1",
+  "partition": "gnss-gpu-20261205-vioprobe1",
+  "ros_domain": 123,
+  "names": [
+    "gnss-gpu-physics-20261205-vioprobe1",
+    "gnss-gpu-fcu-20261205-vioprobe1"
+  ],
+  "expected_system": 1,
+  "expected_component": 1,
+  "egl_vendor": "/usr/share/glvnd/egl_vendor.d/10_nvidia.json",
+  "vio_commit": "d33f66008fd7b6de332c96dd324b8ddbd320c194",
+  "scope": "DISARMED source-only; no transport/FCU vision route"
+}

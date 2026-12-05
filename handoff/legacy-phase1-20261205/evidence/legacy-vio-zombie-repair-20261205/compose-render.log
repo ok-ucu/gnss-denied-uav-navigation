@@ -1,0 +1,3 @@
+['docker', 'compose', '--env-file', '/tmp/tmp8dua8c65/linux_gpu_runs/20261205-reapcheck/compose.env', '-f', '/tmp/legacy-vio-zombie-fix-20261205/integration/linux_gpu/camera.compose.yaml', '-f', '/tmp/tmp8dua8c65/linux_gpu_runs/20261205-reapcheck/device.override.yaml', 'config', '--format', 'json']
+physics.init= True
+fcu.init= None

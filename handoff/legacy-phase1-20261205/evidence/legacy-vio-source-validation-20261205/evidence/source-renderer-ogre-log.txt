@@ -1,0 +1,750 @@
+{"path": "/root/.gz/rendering/ogre2.log", "is_file": true, "bytes": 44670}
+23:42:06: Creating resource group General
+23:42:06: Creating resource group Internal
+23:42:06: Creating resource group Autodetect
+23:42:06: SceneManagerFactory for type 'DefaultSceneManager' registered.
+23:42:06: Registering ResourceManager for type Material
+23:42:06: Registering ResourceManager for type Mesh
+23:42:06: Registering ResourceManager for type Mesh2
+23:42:06: Registering ResourceManager for type OldSkeleton
+23:42:06: MovableObjectFactory for type 'ParticleSystem' registered.
+23:42:06: ArchiveFactory for archive type FileSystem registered.
+23:42:06: ArchiveFactory for archive type Zip registered.
+23:42:06: ArchiveFactory for archive type EmbeddedZip registered.
+23:42:06: DDS codec registering
+23:42:06: FreeImage version: 3.18.0
+23:42:06: This program uses FreeImage, a free, open source image library supporting all common bitmap formats. See http://freeimage.sourceforge.net for details
+23:42:06: Supported formats: bmp,ico,jpg,jif,jpeg,jpe,jng,koa,iff,lbm,mng,pbm,pbm,pcd,pcx,pgm,pgm,png,ppm,ppm,ras,tga,targa,tif,tiff,wap,wbmp,wbm,psd,psb,cut,xbm,xpm,gif,hdr,g3,sgi,rgb,rgba,bw,exr,j2k,j2c,jp2,pfm,pct,pict,pic,3fr,arw,bay,bmq,cap,cine,cr2,crw,cs1,dc2,dcr,drf,dsc,dng,erf,fff,ia,iiq,k25,kc2,kdc,mdc,mef,mos,mrw,nef,nrw,orf,pef,ptx,pxn,qtk,raf,raw,rdc,rw2,rwl,rwz,sr2,srf,srw,sti,x3f,webp,jxr,wdp,hdp
+23:42:06: ETC codec registering
+23:42:06: OITD codec registering
+23:42:06: Registering ResourceManager for type HighLevelGpuProgram
+23:42:06: MovableObjectFactory for type 'Decal' registered.
+23:42:06: MovableObjectFactory for type 'InternalCubemapProbe' registered.
+23:42:06: MovableObjectFactory for type 'Entity' registered.
+23:42:06: MovableObjectFactory for type 'Item' registered.
+23:42:06: MovableObjectFactory for type 'Light' registered.
+23:42:06: MovableObjectFactory for type 'Rectangle2Dv2' registered.
+23:42:06: MovableObjectFactory for type 'BillboardSet' registered.
+23:42:06: MovableObjectFactory for type 'ManualObject2' registered.
+23:42:06: MovableObjectFactory for type 'BillboardChain' registered.
+23:42:06: MovableObjectFactory for type 'RibbonTrail' registered.
+23:42:06: MovableObjectFactory for type 'WireAabb' registered.
+23:42:06: *-*-* OGRE Initialising
+23:42:06: *-*-* Version 2.3.3 (Daedalus)
+23:42:06: OverlayElementFactory for type Panel registered.
+23:42:06: OverlayElementFactory for type BorderPanel registered.
+23:42:06: OverlayElementFactory for type TextArea registered.
+23:42:06: Registering ResourceManager for type Font
+23:42:06: Loading library /opt/ros/jazzy/opt/gz_ogre_next_vendor/lib/OGRE-Next/RenderSystem_GL3Plus.so
+23:42:06: Installing plugin: GL 3+ RenderSystem
+23:42:06: OpenGL 3+ Rendering Subsystem created.
+23:42:06: OGRE EXCEPTION(3:RenderingAPIException): Couldn`t open X display  in GLXGLSupport::getGLDisplay at ./.obj-x86_64-linux-gnu/gz_ogre_next_vendor-prefix/src/gz_ogre_next_vendor/RenderSystems/GL3Plus/src/windowing/GLX/OgreGLXGLSupport.cpp (line 808)
+23:42:06: GLX raised an exception. Won't be available. Is X11 running?
+23:42:06: OGRE EXCEPTION(3:RenderingAPIException): Couldn`t open X display  in GLXGLSupport::getGLDisplay at ./.obj-x86_64-linux-gnu/gz_ogre_next_vendor-prefix/src/gz_ogre_next_vendor/RenderSystems/GL3Plus/src/windowing/GLX/OgreGLXGLSupport.cpp (line 808)
+23:42:06: Found Num EGL Devices: 1
+23:42:06: EGL Device: EGL_NV_device_cuda EGL_EXT_device_drm EGL_EXT_device_drm_render_node EGL_EXT_device_query_name EGL_EXT_device_persistent_id #0
+23:42:06: Trying to init device: EGL_NV_device_cuda EGL_EXT_device_drm EGL_EXT_device_drm_render_node EGL_EXT_device_query_name EGL_EXT_device_persistent_id #0...
+23:42:06: Created GL 4.5 context for device EGL_NV_device_cuda EGL_EXT_device_drm EGL_EXT_device_drm_render_node EGL_EXT_device_query_name EGL_EXT_device_persistent_id #0
+23:42:06: Destroying device: EGL_NV_device_cuda EGL_EXT_device_drm EGL_EXT_device_drm_render_node EGL_EXT_device_query_name EGL_EXT_device_persistent_id #0...
+23:42:06: Plugin successfully installed
+23:42:06: Loading library /opt/ros/jazzy/opt/gz_ogre_next_vendor/lib/OGRE-Next/Plugin_ParticleFX.so
+23:42:06: Installing plugin: ParticleFX
+23:42:06: Particle Emitter Type 'Point' registered
+23:42:06: Particle Emitter Type 'Box' registered
+23:42:06: Particle Emitter Type 'Ellipsoid' registered
+23:42:06: Particle Emitter Type 'Cylinder' registered
+23:42:06: Particle Emitter Type 'Ring' registered
+23:42:06: Particle Emitter Type 'HollowEllipsoid' registered
+23:42:06: Particle Affector Type 'LinearForce' registered
+23:42:06: Particle Affector Type 'ColourFader' registered
+23:42:06: Particle Affector Type 'ColourFader2' registered
+23:42:06: Particle Affector Type 'ColourImage' registered
+23:42:06: Particle Affector Type 'ColourInterpolator' registered
+23:42:06: Particle Affector Type 'Scaler' registered
+23:42:06: Particle Affector Type 'Rotator' registered
+23:42:06: Particle Affector Type 'DirectionRandomiser' registered
+23:42:06: Particle Affector Type 'DeflectorPlane' registered
+23:42:06: Plugin successfully installed
+23:42:06: CPU Identifier & Features
+23:42:06: -------------------------
+23:42:06:  *   CPU ID: GenuineIntel: Intel(R) Core(TM) i9-10885H CPU @ 2.40GHz
+23:42:06:  *   Logical cores: 16
+23:42:06:  *      SSE: yes
+23:42:06:  *     SSE2: yes
+23:42:06:  *     SSE3: yes
+23:42:06:  *      MMX: yes
+23:42:06:  *   MMXEXT: yes
+23:42:06:  *    3DNOW: no
+23:42:06:  * 3DNOWEXT: no
+23:42:06:  *     CMOV: yes
+23:42:06:  *      TSC: yes
+23:42:06:  *      FPU: yes
+23:42:06:  *      PRO: yes
+23:42:06:  *       HT: no
+23:42:06: -------------------------
+23:42:06: ******************************
+*** Starting EGL Subsystem ***
+******************************
+23:42:06: GL3PlusRenderSystem::_createRenderWindow "OgreWindow(0)_0", 1x1 windowed  miscParams: FSAA=0 border=none contentScalingFactor=1.000000 gamma=Yes parentWindowHandle=0 stereoMode=Frame Sequential 
+23:42:06: Trying to init device: EGL_NV_device_cuda EGL_EXT_device_drm EGL_EXT_device_drm_render_node EGL_EXT_device_query_name EGL_EXT_device_persistent_id #0...
+23:42:06: Created GL 4.5 context for device EGL_NV_device_cuda EGL_EXT_device_drm EGL_EXT_device_drm_render_node EGL_EXT_device_query_name EGL_EXT_device_persistent_id #0
+23:42:06: GL Version = 4.5.0.0
+23:42:06: GL_VERSION = 4.5.0 NVIDIA 595.99.02
+23:42:06: GL_VENDOR = NVIDIA Corporation
+23:42:06: GL_RENDERER = Quadro T2000 with Max-Q Design/PCIe/SSE2
+23:42:06: GL_EXTENSIONS = 
+23:42:06: GL_AMD_multi_draw_indirect
+23:42:06: GL_AMD_seamless_cubemap_per_texture
+23:42:06: GL_AMD_vertex_shader_viewport_index
+23:42:06: GL_AMD_vertex_shader_layer
+23:42:06: GL_ARB_arrays_of_arrays
+23:42:06: GL_ARB_base_instance
+23:42:06: GL_ARB_bindless_texture
+23:42:06: GL_ARB_blend_func_extended
+23:42:06: GL_ARB_buffer_storage
+23:42:06: GL_ARB_cl_event
+23:42:06: GL_ARB_clear_buffer_object
+23:42:06: GL_ARB_clear_texture
+23:42:06: GL_ARB_clip_control
+23:42:06: GL_ARB_color_buffer_float
+23:42:06: GL_ARB_compressed_texture_pixel_storage
+23:42:06: GL_ARB_conservative_depth
+23:42:06: GL_ARB_compute_shader
+23:42:06: GL_ARB_compute_variable_group_size
+23:42:06: GL_ARB_conditional_render_inverted
+23:42:06: GL_ARB_copy_buffer
+23:42:06: GL_ARB_copy_image
+23:42:06: GL_ARB_cull_distance
+23:42:06: GL_ARB_debug_output
+23:42:06: GL_ARB_depth_buffer_float
+23:42:06: GL_ARB_depth_clamp
+23:42:06: GL_ARB_depth_texture
+23:42:06: GL_ARB_derivative_control
+23:42:06: GL_ARB_direct_state_access
+23:42:06: GL_ARB_draw_buffers
+23:42:06: GL_ARB_draw_buffers_blend
+23:42:06: GL_ARB_draw_indirect
+23:42:06: GL_ARB_draw_elements_base_vertex
+23:42:06: GL_ARB_draw_instanced
+23:42:06: GL_ARB_enhanced_layouts
+23:42:06: GL_ARB_ES2_compatibility
+23:42:06: GL_ARB_ES3_compatibility
+23:42:06: GL_ARB_ES3_1_compatibility
+23:42:06: GL_ARB_ES3_2_compatibility
+23:42:06: GL_ARB_explicit_attrib_location
+23:42:06: GL_ARB_explicit_uniform_location
+23:42:06: GL_ARB_fragment_coord_conventions
+23:42:06: GL_ARB_fragment_layer_viewport
+23:42:06: GL_ARB_fragment_program
+23:42:06: GL_ARB_fragment_program_shadow
+23:42:06: GL_ARB_fragment_shader
+23:42:06: GL_ARB_fragment_shader_interlock
+23:42:06: GL_ARB_framebuffer_no_attachments
+23:42:06: GL_ARB_framebuffer_object
+23:42:06: GL_ARB_framebuffer_sRGB
+23:42:06: GL_ARB_geometry_shader4
+23:42:06: GL_ARB_get_program_binary
+23:42:06: GL_ARB_get_texture_sub_image
+23:42:06: GL_ARB_gl_spirv
+23:42:06: GL_ARB_gpu_shader5
+23:42:06: GL_ARB_gpu_shader_fp64
+23:42:06: GL_ARB_gpu_shader_int64
+23:42:06: GL_ARB_half_float_pixel
+23:42:06: GL_ARB_half_float_vertex
+23:42:06: GL_ARB_imaging
+23:42:06: GL_ARB_indirect_parameters
+23:42:06: GL_ARB_instanced_arrays
+23:42:06: GL_ARB_internalformat_query
+23:42:06: GL_ARB_internalformat_query2
+23:42:06: GL_ARB_invalidate_subdata
+23:42:06: GL_ARB_map_buffer_alignment
+23:42:06: GL_ARB_map_buffer_range
+23:42:06: GL_ARB_multi_bind
+23:42:06: GL_ARB_multi_draw_indirect
+23:42:06: GL_ARB_multisample
+23:42:06: GL_ARB_multitexture
+23:42:06: GL_ARB_occlusion_query
+23:42:06: GL_ARB_occlusion_query2
+23:42:06: GL_ARB_parallel_shader_compile
+23:42:06: GL_ARB_pipeline_statistics_query
+23:42:06: GL_ARB_pixel_buffer_object
+23:42:06: GL_ARB_point_parameters
+23:42:06: GL_ARB_point_sprite
+23:42:06: GL_ARB_polygon_offset_clamp
+23:42:06: GL_ARB_post_depth_coverage
+23:42:06: GL_ARB_program_interface_query
+23:42:06: GL_ARB_provoking_vertex
+23:42:06: GL_ARB_query_buffer_object
+23:42:06: GL_ARB_robust_buffer_access_behavior
+23:42:06: GL_ARB_robustness
+23:42:06: GL_ARB_sample_locations
+23:42:06: GL_ARB_sample_shading
+23:42:06: GL_ARB_sampler_objects
+23:42:06: GL_ARB_seamless_cube_map
+23:42:06: GL_ARB_seamless_cubemap_per_texture
+23:42:06: GL_ARB_separate_shader_objects
+23:42:06: GL_ARB_shader_atomic_counter_ops
+23:42:06: GL_ARB_shader_atomic_counters
+23:42:06: GL_ARB_shader_ballot
+23:42:06: GL_ARB_shader_bit_encoding
+23:42:06: GL_ARB_shader_clock
+23:42:06: GL_ARB_shader_draw_parameters
+23:42:06: GL_ARB_shader_group_vote
+23:42:06: GL_ARB_shader_image_load_store
+23:42:06: GL_ARB_shader_image_size
+23:42:06: GL_ARB_shader_objects
+23:42:06: GL_ARB_shader_precision
+23:42:06: GL_ARB_shader_storage_buffer_object
+23:42:06: GL_ARB_shader_subroutine
+23:42:06: GL_ARB_shader_texture_image_samples
+23:42:06: GL_ARB_shader_texture_lod
+23:42:06: GL_ARB_shading_language_100
+23:42:06: GL_ARB_shader_viewport_layer_array
+23:42:06: GL_ARB_shading_language_420pack
+23:42:06: GL_ARB_shading_language_include
+23:42:06: GL_ARB_shading_language_packing
+23:42:06: GL_ARB_shadow
+23:42:06: GL_ARB_sparse_buffer
+23:42:06: GL_ARB_sparse_texture
+23:42:06: GL_ARB_sparse_texture2
+23:42:06: GL_ARB_sparse_texture_clamp
+23:42:06: GL_ARB_spirv_extensions
+23:42:06: GL_ARB_stencil_texturing
+23:42:06: GL_ARB_sync
+23:42:06: GL_ARB_tessellation_shader
+23:42:06: GL_ARB_texture_barrier
+23:42:06: GL_ARB_texture_border_clamp
+23:42:06: GL_ARB_texture_buffer_object
+23:42:06: GL_ARB_texture_buffer_object_rgb32
+23:42:06: GL_ARB_texture_buffer_range
+23:42:06: GL_ARB_texture_compression
+23:42:06: GL_ARB_texture_compression_bptc
+23:42:06: GL_ARB_texture_compression_rgtc
+23:42:06: GL_ARB_texture_cube_map
+23:42:06: GL_ARB_texture_cube_map_array
+23:42:06: GL_ARB_texture_env_add
+23:42:06: GL_ARB_texture_env_combine
+23:42:06: GL_ARB_texture_env_crossbar
+23:42:06: GL_ARB_texture_env_dot3
+23:42:06: GL_ARB_texture_filter_anisotropic
+23:42:06: GL_ARB_texture_filter_minmax
+23:42:06: GL_ARB_texture_float
+23:42:06: GL_ARB_texture_gather
+23:42:06: GL_ARB_texture_mirror_clamp_to_edge
+23:42:06: GL_ARB_texture_mirrored_repeat
+23:42:06: GL_ARB_texture_multisample
+23:42:06: GL_ARB_texture_non_power_of_two
+23:42:06: GL_ARB_texture_query_levels
+23:42:06: GL_ARB_texture_query_lod
+23:42:06: GL_ARB_texture_rectangle
+23:42:06: GL_ARB_texture_rg
+23:42:06: GL_ARB_texture_rgb10_a2ui
+23:42:06: GL_ARB_texture_stencil8
+23:42:06: GL_ARB_texture_storage
+23:42:06: GL_ARB_texture_storage_multisample
+23:42:06: GL_ARB_texture_swizzle
+23:42:06: GL_ARB_texture_view
+23:42:06: GL_ARB_timer_query
+23:42:06: GL_ARB_transform_feedback2
+23:42:06: GL_ARB_transform_feedback3
+23:42:06: GL_ARB_transform_feedback_instanced
+23:42:06: GL_ARB_transform_feedback_overflow_query
+23:42:06: GL_ARB_transpose_matrix
+23:42:06: GL_ARB_uniform_buffer_object
+23:42:06: GL_ARB_vertex_array_bgra
+23:42:06: GL_ARB_vertex_array_object
+23:42:06: GL_ARB_vertex_attrib_64bit
+23:42:06: GL_ARB_vertex_attrib_binding
+23:42:06: GL_ARB_vertex_buffer_object
+23:42:06: GL_ARB_vertex_program
+23:42:06: GL_ARB_vertex_shader
+23:42:06: GL_ARB_vertex_type_10f_11f_11f_rev
+23:42:06: GL_ARB_vertex_type_2_10_10_10_rev
+23:42:06: GL_ARB_viewport_array
+23:42:06: GL_ARB_window_pos
+23:42:06: GL_ATI_draw_buffers
+23:42:06: GL_ATI_texture_float
+23:42:06: GL_ATI_texture_mirror_once
+23:42:06: GL_S3_s3tc
+23:42:06: GL_EXT_texture_env_add
+23:42:06: GL_EXT_abgr
+23:42:06: GL_EXT_bgra
+23:42:06: GL_EXT_bindable_uniform
+23:42:06: GL_EXT_blend_color
+23:42:06: GL_EXT_blend_equation_separate
+23:42:06: GL_EXT_blend_func_separate
+23:42:06: GL_EXT_blend_minmax
+23:42:06: GL_EXT_blend_subtract
+23:42:06: GL_EXT_compiled_vertex_array
+23:42:06: GL_EXT_Cg_shader
+23:42:06: GL_EXT_depth_bounds_test
+23:42:06: GL_EXT_direct_state_access
+23:42:06: GL_EXT_draw_buffers2
+23:42:06: GL_EXT_draw_instanced
+23:42:06: GL_EXT_draw_range_elements
+23:42:06: GL_EXT_EGL_image_storage
+23:42:06: GL_EXT_fog_coord
+23:42:06: GL_EXT_framebuffer_blit
+23:42:06: GL_EXT_framebuffer_multisample
+23:42:06: GL_EXTX_framebuffer_mixed_formats
+23:42:06: GL_EXT_framebuffer_multisample_blit_scaled
+23:42:06: GL_EXT_framebuffer_object
+23:42:06: GL_EXT_framebuffer_sRGB
+23:42:06: GL_EXT_geometry_shader4
+23:42:06: GL_EXT_gpu_program_parameters
+23:42:06: GL_EXT_gpu_shader4
+23:42:06: GL_EXT_multi_draw_arrays
+23:42:06: GL_EXT_multiview_tessellation_geometry_shader
+23:42:06: GL_EXT_multiview_texture_multisample
+23:42:06: GL_EXT_multiview_timer_query
+23:42:06: GL_EXT_packed_depth_stencil
+23:42:06: GL_EXT_packed_float
+23:42:06: GL_EXT_packed_pixels
+23:42:06: GL_EXT_pixel_buffer_object
+23:42:06: GL_EXT_point_parameters
+23:42:06: GL_EXT_polygon_offset_clamp
+23:42:06: GL_EXT_post_depth_coverage
+23:42:06: GL_EXT_provoking_vertex
+23:42:06: GL_EXT_raster_multisample
+23:42:06: GL_EXT_rescale_normal
+23:42:06: GL_EXT_secondary_color
+23:42:06: GL_EXT_separate_shader_objects
+23:42:06: GL_EXT_separate_specular_color
+23:42:06: GL_EXT_shader_image_load_formatted
+23:42:06: GL_EXT_shader_image_load_store
+23:42:06: GL_EXT_shader_integer_mix
+23:42:06: GL_EXT_shadow_funcs
+23:42:06: GL_EXT_sparse_texture2
+23:42:06: GL_EXT_stencil_two_side
+23:42:06: GL_EXT_stencil_wrap
+23:42:06: GL_EXT_texture3D
+23:42:06: GL_EXT_texture_array
+23:42:06: GL_EXT_texture_buffer_object
+23:42:06: GL_EXT_texture_compression_dxt1
+23:42:06: GL_EXT_texture_compression_latc
+23:42:06: GL_EXT_texture_compression_rgtc
+23:42:06: GL_EXT_texture_compression_s3tc
+23:42:06: GL_EXT_texture_cube_map
+23:42:06: GL_EXT_texture_edge_clamp
+23:42:06: GL_EXT_texture_env_combine
+23:42:06: GL_EXT_texture_env_dot3
+23:42:06: GL_EXT_texture_filter_anisotropic
+23:42:06: GL_EXT_texture_filter_minmax
+23:42:06: GL_EXT_texture_integer
+23:42:06: GL_EXT_texture_lod
+23:42:06: GL_EXT_texture_lod_bias
+23:42:06: GL_EXT_texture_mirror_clamp
+23:42:06: GL_EXT_texture_object
+23:42:06: GL_EXT_texture_shadow_lod
+23:42:06: GL_EXT_texture_shared_exponent
+23:42:06: GL_EXT_texture_sRGB
+23:42:06: GL_EXT_texture_sRGB_R8
+23:42:06: GL_EXT_texture_sRGB_decode
+23:42:06: GL_EXT_texture_storage
+23:42:06: GL_EXT_texture_swizzle
+23:42:06: GL_EXT_timer_query
+23:42:06: GL_EXT_transform_feedback2
+23:42:06: GL_EXT_vertex_array
+23:42:06: GL_EXT_vertex_array_bgra
+23:42:06: GL_EXT_vertex_attrib_64bit
+23:42:06: GL_EXT_window_rectangles
+23:42:06: GL_EXT_import_sync_object
+23:42:06: GL_NV_robustness_video_memory_purge
+23:42:06: GL_IBM_rasterpos_clip
+23:42:06: GL_IBM_texture_mirrored_repeat
+23:42:06: GL_KHR_context_flush_control
+23:42:06: GL_KHR_debug
+23:42:06: GL_EXT_memory_object
+23:42:06: GL_EXT_memory_object_fd
+23:42:06: GL_NV_memory_object_sparse
+23:42:06: GL_KHR_parallel_shader_compile
+23:42:06: GL_KHR_no_error
+23:42:06: GL_KHR_robust_buffer_access_behavior
+23:42:06: GL_KHR_robustness
+23:42:06: GL_EXT_semaphore
+23:42:06: GL_EXT_semaphore_fd
+23:42:06: GL_NV_timeline_semaphore
+23:42:06: GL_KHR_shader_subgroup
+23:42:06: GL_KTX_buffer_region
+23:42:06: GL_NV_alpha_to_coverage_dither_control
+23:42:06: GL_NV_bindless_multi_draw_indirect
+23:42:06: GL_NV_bindless_multi_draw_indirect_count
+23:42:06: GL_NV_bindless_texture
+23:42:06: GL_NV_blend_equation_advanced
+23:42:06: GL_NV_blend_equation_advanced_coherent
+23:42:06: GL_NVX_blend_equation_advanced_multi_draw_buffers
+23:42:06: GL_NV_blend_minmax_factor
+23:42:06: GL_NV_blend_square
+23:42:06: GL_NV_clip_space_w_scaling
+23:42:06: GL_NV_command_list
+23:42:06: GL_NV_compute_program5
+23:42:06: GL_NV_compute_shader_derivatives
+23:42:06: GL_NV_conditional_render
+23:42:06: GL_NV_conservative_raster
+23:42:06: GL_NV_conservative_raster_dilate
+23:42:06: GL_NV_conservative_raster_pre_snap
+23:42:06: GL_NV_conservative_raster_pre_snap_triangles
+23:42:06: GL_NV_conservative_raster_underestimation
+23:42:06: GL_NV_copy_depth_to_color
+23:42:06: GL_NV_copy_image
+23:42:06: GL_NV_deep_texture3D
+23:42:06: GL_NV_depth_buffer_float
+23:42:06: GL_NV_depth_clamp
+23:42:06: GL_NV_draw_texture
+23:42:06: GL_NV_draw_vulkan_image
+23:42:06: GL_NV_ES1_1_compatibility
+23:42:06: GL_NV_ES3_1_compatibility
+23:42:06: GL_NV_explicit_multisample
+23:42:06: GL_NV_feature_query
+23:42:06: GL_NV_fence
+23:42:06: GL_NV_fill_rectangle
+23:42:06: GL_NV_float_buffer
+23:42:06: GL_NV_fog_distance
+23:42:06: GL_NV_fragment_coverage_to_color
+23:42:06: GL_NV_fragment_program
+23:42:06: GL_NV_fragment_program_option
+23:42:06: GL_NV_fragment_program2
+23:42:06: GL_NV_fragment_shader_barycentric
+23:42:06: GL_NV_fragment_shader_interlock
+23:42:06: GL_NV_framebuffer_mixed_samples
+23:42:06: GL_NV_framebuffer_multisample_coverage
+23:42:06: GL_NV_geometry_shader4
+23:42:06: GL_NV_geometry_shader_passthrough
+23:42:06: GL_NV_gpu_program4
+23:42:06: GL_NV_internalformat_sample_query
+23:42:06: GL_NV_gpu_program4_1
+23:42:06: GL_NV_gpu_program5
+23:42:06: GL_NV_gpu_program5_mem_extended
+23:42:06: GL_NV_gpu_program_fp64
+23:42:06: GL_NV_gpu_program_multiview
+23:42:06: GL_NV_gpu_shader5
+23:42:06: GL_NV_half_float
+23:42:06: GL_NV_light_max_exponent
+23:42:06: GL_NV_memory_attachment
+23:42:06: GL_NV_mesh_shader
+23:42:06: GL_NV_multisample_coverage
+23:42:06: GL_NV_multisample_filter_hint
+23:42:06: GL_NV_occlusion_query
+23:42:06: GL_NV_packed_depth_stencil
+23:42:06: GL_NV_parameter_buffer_object
+23:42:06: GL_NV_parameter_buffer_object2
+23:42:06: GL_NV_path_rendering
+23:42:06: GL_NV_path_rendering_shared_edge
+23:42:06: GL_NV_point_sprite
+23:42:06: GL_NV_primitive_restart
+23:42:06: GL_NV_query_resource
+23:42:06: GL_NV_query_resource_tag
+23:42:06: GL_NV_register_combiners
+23:42:06: GL_NV_register_combiners2
+23:42:06: GL_NV_representative_fragment_test
+23:42:06: GL_NV_sample_locations
+23:42:06: GL_NV_sample_mask_override_coverage
+23:42:06: GL_NV_scissor_exclusive
+23:42:06: GL_NV_shader_atomic_counters
+23:42:06: GL_NV_shader_atomic_float
+23:42:06: GL_NV_shader_atomic_float64
+23:42:06: GL_NV_shader_atomic_fp16_vector
+23:42:06: GL_NV_shader_atomic_int64
+23:42:06: GL_NV_shader_buffer_load
+23:42:06: GL_NV_shader_storage_buffer_object
+23:42:06: GL_NV_shader_subgroup_partitioned
+23:42:06: GL_NV_shader_texture_footprint
+23:42:06: GL_NV_shading_rate_image
+23:42:06: GL_NV_stereo_view_rendering
+23:42:06: GL_NV_texgen_reflection
+23:42:06: GL_NV_texture_barrier
+23:42:06: GL_NV_texture_compression_vtc
+23:42:06: GL_NV_texture_env_combine4
+23:42:06: GL_NV_texture_multisample
+23:42:06: GL_NV_texture_rectangle
+23:42:06: GL_NV_texture_rectangle_compressed
+23:42:06: GL_NV_texture_shader
+23:42:06: GL_NV_texture_shader2
+23:42:06: GL_NV_texture_shader3
+23:42:06: GL_NV_transform_feedback
+23:42:06: GL_NV_transform_feedback2
+23:42:06: GL_NV_uniform_buffer_unified_memory
+23:42:06: GL_NV_uniform_buffer_std430_layout
+23:42:06: GL_NV_vertex_attrib_integer_64bit
+23:42:06: GL_NV_vertex_buffer_unified_memory
+23:42:06: GL_NV_vertex_program
+23:42:06: GL_NV_vertex_program1_1
+23:42:06: GL_NV_vertex_program2
+23:42:06: GL_NV_vertex_program2_option
+23:42:06: GL_NV_vertex_program3
+23:42:06: GL_NV_viewport_array2
+23:42:06: GL_NV_viewport_swizzle
+23:42:06: GL_NVX_conditional_render
+23:42:06: GL_NV_gpu_multicast
+23:42:06: GL_NVX_progress_fence
+23:42:06: GL_NVX_gpu_memory_info
+23:42:06: GL_NVX_nvenc_interop
+23:42:06: GL_NV_shader_thread_group
+23:42:06: GL_NV_shader_thread_shuffle
+23:42:06: GL_KHR_blend_equation_advanced
+23:42:06: GL_KHR_blend_equation_advanced_coherent
+23:42:06: GL_OES_EGL_image
+23:42:06: GL_OVR_multiview
+23:42:06: GL_OVR_multiview2
+23:42:06: GL_SGIS_generate_mipmap
+23:42:06: GL_SGIS_texture_lod
+23:42:06: GL_SGIX_depth_texture
+23:42:06: GL_SGIX_shadow
+23:42:06: GL_SUN_slice_accum
+23:42:06: **************************************
+23:42:06: ***   OpenGL 3+ Renderer Started   ***
+23:42:06: **************************************
+23:42:06: Registering ResourceManager for type GpuProgram
+23:42:06: RenderSystem capabilities
+23:42:06: -------------------------
+23:42:06: RenderSystem Name: OpenGL 3+ Rendering Subsystem
+23:42:06: GPU Vendor: nvidia
+23:42:06: Device Name: Quadro T2000 with Max-Q Design/PCIe/SSE2
+23:42:06: Driver Version: 4.5.0.0
+23:42:06:  * Fixed function pipeline: no
+23:42:06:  * Hardware generation of mipmaps: yes
+23:42:06:  * Texture blending: yes
+23:42:06:  * Anisotropic texture filtering: yes
+23:42:06:  * Dot product texture operation: yes
+23:42:06:  * Cube mapping: yes
+23:42:06:  * Hardware stencil buffer: yes
+23:42:06:    - Stencil depth: 8
+23:42:06:    - Two sided stencil support: yes
+23:42:06:    - Wrap stencil values: yes
+23:42:06:  * Hardware vertex / index buffers: yes
+23:42:06:  * 32-bit index buffers: yes
+23:42:06:  * Vertex programs: yes
+23:42:06:  * Number of floating-point constants for vertex programs: 4096
+23:42:06:  * Number of integer constants for vertex programs: 4096
+23:42:06:  * Number of boolean constants for vertex programs: 4096
+23:42:06:  * Fragment programs: yes
+23:42:06:  * Number of floating-point constants for fragment programs: 4096
+23:42:06:  * Number of integer constants for fragment programs: 4096
+23:42:06:  * Number of boolean constants for fragment programs: 4096
+23:42:06:  * Geometry programs: yes
+23:42:06:  * Number of floating-point constants for geometry programs: 2048
+23:42:06:  * Number of integer constants for geometry programs: 2048
+23:42:06:  * Number of boolean constants for geometry programs: 2048
+23:42:06:  * Tessellation Hull programs: yes
+23:42:06:  * Number of floating-point constants for tessellation hull programs: 2048
+23:42:06:  * Number of integer constants for tessellation hull programs: 2048
+23:42:06:  * Number of boolean constants for tessellation hull programs: 2048
+23:42:06:  * Tessellation Domain programs: yes
+23:42:06:  * Number of floating-point constants for tessellation domain programs: 2048
+23:42:06:  * Number of integer constants for tessellation domain programs: 2048
+23:42:06:  * Number of boolean constants for tessellation domain programs: 2048
+23:42:06:  * Compute programs: yes
+23:42:06:  * Number of floating-point constants for compute programs: 2048
+23:42:06:  * Number of integer constants for compute programs: 2048
+23:42:06:  * Number of boolean constants for compute programs: 2048
+23:42:06:  * Supported Shader Profiles: glsl glsl130 glsl140 glsl150 glsl330 glsl400 glsl410 glsl420 glsl430 glsl440
+23:42:06:  * Texture Compression: yes
+23:42:06:    - DXT: yes
+23:42:06:    - VTC: yes
+23:42:06:    - PVRTC: no
+23:42:06:    - ATC: no
+23:42:06:    - ETC1: no
+23:42:06:    - ETC2: yes
+23:42:06:    - BC4/BC5: yes
+23:42:06:    - BC6H/BC7: yes
+23:42:06:    - ASTC: no
+23:42:06:  * Hardware Occlusion Query: yes
+23:42:06:  * User clip planes: yes
+23:42:06:  * VET_UBYTE4 vertex element type: yes
+23:42:06:  * Infinite far plane projection: yes
+23:42:06:  * Hardware render-to-texture: yes
+23:42:06:  * Floating point textures: yes
+23:42:06:  * Non-power-of-two textures: yes
+23:42:06:  * 1d textures: yes
+23:42:06:  * Volume textures: yes
+23:42:06:  * Max Texture resolution (2D) 32768
+23:42:06:  * Max Texture resolution (3D) 16384
+23:42:06:  * Max Texture resolution (Cubemaps) 32768
+23:42:06:  * Multiple Render Targets: 8
+23:42:06:    - With different bit depths: yes
+23:42:06:  * Point Sprites: yes
+23:42:06:  * Extended point parameters: yes
+23:42:06:  * Max Point Size: 2047
+23:42:06:  * Vertex texture fetch: yes
+23:42:06:  * Number of world matrices: 0
+23:42:06:  * Number of texture units: 16
+23:42:06:  * Stencil buffer depth: 8
+23:42:06:  * Number of vertex blend matrices: 0
+23:42:06:    - Max vertex textures: 32
+23:42:06:    - Vertex textures shared: yes
+23:42:06:  * Render to Vertex Buffer : yes
+23:42:06:  * Hardware Atomic Counters: yes
+23:42:06:  * Compute max threads per threadgroup per axis: 1024, 1024, 64
+23:42:06:  * Compute max threads per threadgroup total: 1024
+23:42:06:  * GL 1.5 without VBO workaround: no
+23:42:06:  * Frame Buffer objects: yes
+23:42:06:  * Frame Buffer objects (ARB extension): no
+23:42:06:  * Frame Buffer objects (ATI extension): no
+23:42:06:  * PBuffer support: no
+23:42:06:  * GL 1.5 without HW-occlusion workaround: no
+23:42:06:  * Vertex Array Objects: yes
+23:42:06:  * Separate shader objects: no
+23:42:06:  * Using Reverse Z: yes
+23:42:06: DefaultWorkQueue('Root') initialising on thread main.
+23:42:06: Particle Renderer Type 'billboard' registered
+23:42:06: Added resource location '/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz/gz-rendering8/ogre2/media/2.0/scripts/Compositors' of type 'FileSystem' to resource group 'General'
+23:42:06: Added resource location '/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz/gz-rendering8/ogre2/media/2.0/scripts/materials/Common' of type 'FileSystem' to resource group 'General'
+23:42:06: Added resource location '/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz/gz-rendering8/ogre2/media/2.0/scripts/materials/Common/GLSL' of type 'FileSystem' to resource group 'General'
+23:42:06: Added resource location '/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz/gz-rendering8/ogre2/media/2.0/scripts/materials/Terra' of type 'FileSystem' to resource group 'General'
+23:42:06: Added resource location '/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz/gz-rendering8/ogre2/media/2.0/scripts/materials/Terra/GLSL' of type 'FileSystem' to resource group 'General'
+23:42:06: HLMS Library path '/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz/gz-rendering8/ogre2/media/Hlms/Gz' has no piece files. Are you sure you provided the right path with read access?
+23:42:06: HLMS Library path '/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz/gz-rendering8/ogre2/media/Hlms/Gz' has no piece files. Are you sure you provided the right path with read access?
+23:42:06: Added resource location '/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz/gz-rendering8/ogre2/media' of type 'FileSystem' to resource group 'General'
+23:42:06: Added resource location '/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz/gz-rendering8/ogre2/media/materials/programs' of type 'FileSystem' to resource group 'General'
+23:42:06: Added resource location '/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz/gz-rendering8/ogre2/media/materials/programs/GLSL' of type 'FileSystem' to resource group 'General'
+23:42:06: Added resource location '/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz/gz-rendering8/ogre2/media/materials/programs/Metal' of type 'FileSystem' to resource group 'General'
+23:42:06: Added resource location '/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz/gz-rendering8/ogre2/media/materials/scripts' of type 'FileSystem' to resource group 'General'
+23:42:06: Added resource location '/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz/gz-rendering8/ogre2/media/materials/textures' of type 'FileSystem' to resource group 'General'
+23:42:06: Added resource location '/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz/gz-rendering8/ogre2/media/Compute/Tools' of type 'FileSystem' to resource group 'General'
+23:42:06: Added resource location '/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz/gz-rendering8/ogre2/media/Compute/Tools/Any' of type 'FileSystem' to resource group 'General'
+23:42:06: Added resource location '/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz/gz-rendering8/ogre2/media/Compute/Tools/GLSL' of type 'FileSystem' to resource group 'General'
+23:42:06: Added resource location '/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz/gz-rendering8/ogre2/media/Compute/Tools/HLSL' of type 'FileSystem' to resource group 'General'
+23:42:06: Added resource location '/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz/gz-rendering8/ogre2/media/Compute/Tools/Metal' of type 'FileSystem' to resource group 'General'
+23:42:06: Added resource location '/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz/gz-rendering8/ogre2/media/VCT' of type 'FileSystem' to resource group 'General'
+23:42:06: Added resource location '/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz/gz-rendering8/ogre2/media/VCT/ImageVoxelizer' of type 'FileSystem' to resource group 'General'
+23:42:06: Added resource location '/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz/gz-rendering8/ogre2/media/VCT/Visualizer' of type 'FileSystem' to resource group 'General'
+23:42:06: Added resource location '/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz/gz-rendering8/ogre2/media/Hlms/Common/Any' of type 'FileSystem' to resource group 'General'
+23:42:06: Added resource location '/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz/gz-rendering8/ogre2/media/Hlms/Common/GLSL' of type 'FileSystem' to resource group 'General'
+23:42:06: Added resource location '/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz/gz-rendering8/ogre2/media/Hlms/Pbs/Any' of type 'FileSystem' to resource group 'General'
+23:42:06: Parsing scripts for resource group Autodetect
+23:42:06: Finished parsing scripts for resource group Autodetect
+23:42:06: Creating resources for group Autodetect
+23:42:06: All done
+23:42:06: Parsing scripts for resource group General
+23:42:06: Parsing script Quad.program
+23:42:06: Parsing script picker.program
+23:42:06: Parsing script DepthUtils.material
+23:42:06: Parsing script EsmGaussianBlurLogFilter.material
+23:42:06: Parsing script Copyback.material
+23:42:06: Parsing script DPSM.material
+23:42:06: Parsing script GpuNormalMapper.material
+23:42:06: Parsing script thermal.material
+23:42:06: Parsing script gpu_rays.material
+23:42:06: Parsing script wide_angle_camera.material
+23:42:06: Parsing script picker.material
+23:42:06: Parsing script point_cloud_point.material
+23:42:06: Parsing script depth_camera.material
+23:42:06: Parsing script gaussian_noise.material
+23:42:06: Parsing script skybox.material
+23:42:06: Parsing script lens_flare.material
+23:42:06: Parsing script selection_buffer.material
+23:42:06: Parsing script VoxelVisualizer.material
+23:42:06: Parsing script GpuNormalMapper.compositor
+23:42:06: Parsing script TerraShadowGenerator.compositor
+23:42:06: Parsing script GpuRays.compositor
+23:42:06: Parsing script wide_angle_camera.compositor
+23:42:06: Parsing script lens_flare.compositor
+23:42:06: Parsing script VctTexDownsample.compositor
+23:42:06: Parsing script EsmGaussianBlurLogFilter.material.json
+23:42:06: Parsing script Mipmaps.material.json
+23:42:06: Parsing script TerraShadowGenerator.material.json
+23:42:06: Parsing script ClearUav.material.json
+23:42:06: Parsing script Voxelizer.material.json
+23:42:06: Finished parsing scripts for resource group General
+23:42:06: Creating resources for group General
+23:42:06: All done
+23:42:06: Parsing scripts for resource group Internal
+23:42:06: Finished parsing scripts for resource group Internal
+23:42:06: Creating resources for group Internal
+23:42:06: All done
+23:42:06: Added resource location '/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz/gz-rendering8/media/materials/textures/' of type 'FileSystem' to resource group 'General'
+23:42:06: Can't assign material scene::Material(65507) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:06: Can't assign material scene::Material(65507) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:06: Can't assign material scene::Material(65507) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:06: Can't assign material scene::Material(65491) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:06: Added resource location '/opt/ardupilot_gazebo/models/runway/materials/textures/' of type 'FileSystem' to resource group 'General'
+23:42:06: Texture memory budget exceeded. Stalling GPU.
+23:42:06: Stalling was not enough. Freeing memory.
+23:42:06: Added resource location '/opt/ardupilot_gazebo/models/runway/meshes' of type 'FileSystem' to resource group 'General' with recursive option
+23:42:06: Initialising resource group General
+23:42:06: Texture memory budget exceeded. Stalling GPU.
+23:42:06: Texture memory budget exceeded. Stalling GPU.
+23:42:06: Stalling was not enough. Freeing memory.
+23:42:06: Can't assign material scene::Material(65485) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Added resource location '/opt/ardupilot_gazebo/models/iris_with_standoffs/meshes' of type 'FileSystem' to resource group 'General' with recursive option
+23:42:07: Initialising resource group General
+23:42:07: Can't assign material scene::Material(65479) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65473) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65473) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65473) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65473) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65452) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65452) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65441) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65441) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Added resource location '/opt/ardupilot_gazebo/models/gimbal_small_3d/meshes' of type 'FileSystem' to resource group 'General' with recursive option
+23:42:07: Initialising resource group General
+23:42:07: Can't assign material scene::Material(65430) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65429) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65428) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65427) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65426) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65425) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65424) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65423) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65422) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65421) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65420) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65419) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65418) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65417) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65416) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65415) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65414) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65413) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65412) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65411) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65386) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65385) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65384) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65383) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65382) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65381) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65380) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65379) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65378) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65377) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65376) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65375) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65374) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65373) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65372) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65371) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65350) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65349) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65348) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65347) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65346) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65345) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65344) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65343) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65342) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65341) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65340) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65339) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65338) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65337) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65336) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65316) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65315) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65314) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65313) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65312) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65311) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65310) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65309) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65308) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65307) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65306) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65305) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Can't assign material scene::Material(65473) because this Material does not exist. Have you forgotten to define it in a .material script?
+23:42:07: Texture memory budget exceeded. Stalling GPU.
+23:42:07: Texture memory budget exceeded. Stalling GPU.
+23:42:07: Stalling was not enough. Freeing memory.
+23:42:07: Texture memory budget exceeded. Stalling GPU.
+23:42:07: Stalling was not enough. Freeing memory.

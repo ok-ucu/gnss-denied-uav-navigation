@@ -1,0 +1,5 @@
+errexit        	on
+nounset        	on
+pipefail       	on
+ROS_DISTRO=jazzy
+exit=0

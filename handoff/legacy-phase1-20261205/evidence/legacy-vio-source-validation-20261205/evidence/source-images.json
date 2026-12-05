@@ -1,0 +1,125 @@
+[
+  {
+    "Id": "sha256:1653eb3241db282628fab9a528328aede57d556c0f16bdaa3e0d7ef3c49faed9",
+    "RepoTags": [
+      "gnss-phase1-camera:linux-gpu"
+    ],
+    "RepoDigests": [
+      "gnss-phase1-camera@sha256:1653eb3241db282628fab9a528328aede57d556c0f16bdaa3e0d7ef3c49faed9"
+    ],
+    "Comment": "buildkit.dockerfile.v0",
+    "Created": "2026-11-18T18:30:37.177145167+02:00",
+    "Config": {
+      "User": "root",
+      "Env": [
+        "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "LANG=C.UTF-8",
+        "LC_ALL=C.UTF-8",
+        "ROS_DISTRO=jazzy",
+        "GZ_SIM_SYSTEM_PLUGIN_PATH=/opt/ardupilot_gazebo/build",
+        "QT_QPA_PLATFORM=offscreen"
+      ],
+      "Entrypoint": [
+        "sleep"
+      ],
+      "Cmd": [
+        "infinity"
+      ],
+      "Labels": {
+        "org.opencontainers.image.version": "24.04"
+      },
+      "ArgsEscaped": true
+    },
+    "Architecture": "amd64",
+    "Os": "linux",
+    "Size": 1167977228,
+    "RootFS": {
+      "Type": "layers",
+      "Layers": [
+        "sha256:21210938f5a37a9887b2d0a20428917b923a636ca6efe038c3c7d9cd9f1f9b61",
+        "sha256:a33bd60f72b309c618ec80bc3fe18d4547d3110fa0628e3ad1a5b34bbc412936",
+        "sha256:91e09bff76d111c42ef15f71271d7f105db09f1c8f8852109e875766e848a700",
+        "sha256:076a647af34dba17e39987d41528299ca74fefa9424349486ffec838cc034aeb",
+        "sha256:f1fdb7b0f39fbe834978b0e3755a369b63f5e8d517fc267f149a2c1dae9e3214",
+        "sha256:2142cc20156d52a7aac1edd798c8170a3315eb24421c47358dbfd6de5117f107",
+        "sha256:d86ca49534edd196b07392076c2e5494ebe6603174d64f7a2d28f8d147a464de",
+        "sha256:7067475948285b0822b8bca0e28d49987e76773b976f1a19d7c786bcbb327647",
+        "sha256:e0af4e4a4f3b9d866156083a683b6a679d63aa5d322e388df5e054a49aca9789",
+        "sha256:a2d5a68f7951394da026af6ad0ab2e0a82f7ec4b94fa9538e0d4dd841838c578",
+        "sha256:8369c9123bcd7ac85962075317e68ae52a72cf4ae91664dfb779c550d17f75c9",
+        "sha256:2ba1eecfd369a24d9f1637122176a8487de6b4dcf75950858a4247e45a2021c4",
+        "sha256:20cce08b2d4d53ed438a9391c410d2f49d9de43527547f99f0a9fe25de7acef6",
+        "sha256:1c3b5ac2bb875707bf44c0fb0d35224aa0a89e4846e9afc973d76956db389515",
+        "sha256:66798413a7d10446360b408e610cefa21010b6af9c78fdfbc136882430796ea9",
+        "sha256:43b70013fd934513f9f68ece7d9815685b083506ae748ca207e124787d221695",
+        "sha256:fbf8b2e70d45f878fb31e44b9f136d74fd96419bea47820ad676428f55fc021f"
+      ]
+    },
+    "Metadata": {
+      "LastTagTime": "2026-11-18T23:47:08.570340817Z"
+    },
+    "Descriptor": {
+      "mediaType": "application/vnd.oci.image.index.v1+json",
+      "digest": "sha256:1653eb3241db282628fab9a528328aede57d556c0f16bdaa3e0d7ef3c49faed9",
+      "size": 856
+    }
+  },
+  {
+    "Id": "sha256:9fd0c162fa51496d6456fb52001307e56030bf5ed325755a2797e5661435784a",
+    "RepoTags": [
+      "gnss-phase1-sitl:linux-gpu"
+    ],
+    "RepoDigests": [
+      "gnss-phase1-sitl@sha256:9fd0c162fa51496d6456fb52001307e56030bf5ed325755a2797e5661435784a"
+    ],
+    "Comment": "buildkit.dockerfile.v0",
+    "Created": "2026-11-14T16:34:19.281678407+02:00",
+    "Config": {
+      "User": "root",
+      "Env": [
+        "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+      ],
+      "Entrypoint": [
+        "sleep"
+      ],
+      "Cmd": [
+        "infinity"
+      ],
+      "WorkingDir": "/tmp",
+      "Labels": {
+        "org.opencontainers.image.version": "22.04"
+      },
+      "ArgsEscaped": true
+    },
+    "Architecture": "amd64",
+    "Os": "linux",
+    "Size": 1301419015,
+    "RootFS": {
+      "Type": "layers",
+      "Layers": [
+        "sha256:cbaf391e670933f026c05c7dedec3faf8f194b6c2d83b0d5694ad68323c8077c",
+        "sha256:5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+        "sha256:2facbb304c8e66cbe46fe1208370509ff2522b629e7b3c94ce22704235b81eef",
+        "sha256:5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+        "sha256:da4917ffb8b9a5129ed90177900325186174d3a7c41c568d6e8e8c1622655cf8",
+        "sha256:5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+        "sha256:e66742ffedd8a1dfee1b5bbd00f1c9201f9d01d69d02dac52ec96934636cc0e8",
+        "sha256:f0ec87e0e1b07505644a8f073ad3f61d9d9bd1c6e68c7a5f63fcdf78ba1867b1",
+        "sha256:f2cec2a9dd645473b2d32ff1a0d0f8728a31652fb2efc31e93509c1f8f9ed3cb",
+        "sha256:96ed9e88eec8c63fe0b91ac423f198e2cf14f232212aff0b8fc4963ae81e0d19",
+        "sha256:f2bf7855b66cb8d3acceee53519d08b0b8305ecbe5b55c7af5b10ae9722e89e7",
+        "sha256:d00ecddebf8bc49f84dcf9b44c4a54970c8f1ca9c5e622f7cfe774e973a310e0",
+        "sha256:8b9ed404e0502bfef68ff53338942eaf9c64efa0bf687ed1608d884a0033d72d",
+        "sha256:5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef"
+      ]
+    },
+    "Metadata": {
+      "LastTagTime": "2026-11-14T14:36:13.646047682Z"
+    },
+    "Descriptor": {
+      "mediaType": "application/vnd.oci.image.index.v1+json",
+      "digest": "sha256:9fd0c162fa51496d6456fb52001307e56030bf5ed325755a2797e5661435784a",
+      "size": 856
+    }
+  }
+]

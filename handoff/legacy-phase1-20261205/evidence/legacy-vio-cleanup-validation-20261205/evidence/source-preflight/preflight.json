@@ -1,0 +1,30 @@
+{
+  "execution_allowed": false,
+  "forwarding_enabled": false,
+  "boot_id": "5aacc97a-c9f0-499e-a90d-429fb2d13283",
+  "monotonic_clock": "clock_gettime(CLOCK_MONOTONIC)",
+  "renderer": "Quadro T2000 with Max-Q Design/PCIe/SSE2",
+  "identity": "host_monotonic_ns=18496801988623\nvendor=NVIDIA Corporation\nrenderer=Quadro T2000 with Max-Q Design/PCIe/SSE2\nversion=4.5.0 NVIDIA 595.99.02\n",
+  "ros_domain": "123",
+  "partition": "gnss-gpu-20261205-vioprobe3",
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "opencv": "4.6.0",
+  "numpy": "1.26.4",
+  "source_sha256": {
+    "/opt/integration/run_vio_stream.py": "04f4225ea88de9da036504460e0c4f79a32e148377480aea8ddd0bf8364f4d56",
+    "/opt/integration/vio_sensor_capture.py": "b067bac553b7b338aab31f692e51833c60c68edfbd7bdbb3586f77f385f1a2f7",
+    "/opt/integration/isolated_imu.py": "25552b631e46f099002b54f47cb84a7a6fe6c5d12b35dfabf94e0ae8b3b068f0",
+    "/opt/integration/observe_frame_bridge.py": "80db3faa043a38dffc81b5cd75d7ab10e56a90e97b89d5d5b933b83ec7b47c93",
+    "/opt/integration/stage_timing.py": "e2543ec201f51df00affc036062c685526b236324c3f26027dabde1c78b43be6",
+    "/opt/integration/vio_source_probe.py": "9c6d26bf4d452bf1f20b52b9233a2e610ff15461948250f5f941cacc0dd02a93",
+    "/opt/integration/run_vio_source_probe.sh": "88f39b4a1ced9284c21fe8081e56394e7a5293dabc99956886f069faf7e99378",
+    "/opt/integration/linux_gpu/verified_disarmed.py": "909af66bd23f63982cd3b985b7c5a51cc929a34ed7b464c20f1d9390369250ce",
+    "/opt/integration/linux_gpu/run_source_runtime.py": "b2e68a53acc2a2d5045c2bfca28e7a29eca9f44a334ac32a2d4995baba3cc416"
+  },
+  "vio_sha256": {
+    "vio_core.py": "1bddfbbcf12fad27bf5c769a1718f11d9592f2bee54bdb238781b11f5dc40efa",
+    "vio_frontend.py": "db69d2c5a11ce2ad20cc3f94d78f35aa2b07b6755931372b7e5f3fc0a3d11682",
+    "vio_ros_out.py": "2356fdb2e75652e08fcefdeaf97cc6cb9b79ade710117cc9aeaaea94cb35d3b3",
+    "vio_ros_source.py": "a7957f2c8973227cd0754a549d1c9ad403e1c3f7a49e24aa1a092d2d4d984bbe"
+  }
+}
