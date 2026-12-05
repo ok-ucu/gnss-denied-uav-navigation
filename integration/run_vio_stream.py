@@ -17,10 +17,11 @@ import threading
 import contextvars
 from concurrent.futures import ThreadPoolExecutor
 from stage_timing import activate,stage,sample,mark,FaultFile,critical_stage
+from runtime_gc import defer_full_gc, watch_gc_pauses
 from skip_log import SkipLog
 from vio_admission import Admission, keep_as_reference
 import vio_flow_consistency
-from vio_imu_preintegration import (new_pending, frame_step, idle_step, observe_frame_stamp, advance,
+from vio_imu_preintegration import (new_pending, frame_step, oldest_needed_index, idle_step, observe_frame_stamp, advance,
                                     ImuGapError, PreintegrationOverrun, PROPAGATION_STEP_S)
 
 
@@ -84,7 +85,9 @@ def main():
         p.error('Invalid finite configuration')
     if min(a.min_odom_subscribers,a.min_epoch_subscribers)<0:p.error('Negative discovery requirement')
     a.output_dir.mkdir(parents=True, exist_ok=False)
-    timing=activate(a.output_dir/'stages.jsonl') if a.profile else None
+    timing=activate(a.output_dir/'stages.jsonl',a.duration) if a.profile else None
+    if a.profile:
+        watch_gc_pauses(mark)
     fault_control=FaultFile(a.fault_file)
     def stop(signum, frame):
         raise KeyboardInterrupt('controlled stream shutdown')
@@ -104,6 +107,8 @@ def main():
     from vio_quality_gate import QualityGate, covariance_ok, fresh, ekf_ready
     from vio_quality_gate import measure_distributed_flow, judge_distributed_flow
     from vio_scale_compensation import predicted_scale, compensate_previous
+    # Always on (safety owner, 2026-11-25): no automatic full GC pauses (runtime_gc).
+    defer_full_gc()
     cv2.setNumThreads(1)
     rclpy.init()
     ros_node = rclpy.create_node('vio_gated_output')
@@ -367,7 +372,7 @@ def main():
                 block('camera timestamp reset', t, reset=True)
                 raise ValueError('camera timestamp reset')
             with critical_stage('source_snapshot'):
-                imu = buffers['imu'].snapshot()
+                imu_base, imu = buffers['imu'].window()
                 poses = buffers['poses'].snapshot()
                 clocks = buffers['clocks'].snapshot()
             if any(buf.dropped for buf in buffers.values()):
@@ -408,12 +413,12 @@ def main():
                 epoch_start[0]=round(t*1e9)
                 row['position_epoch_reset'] = True
             if state['last_imu'] is None:
-                state['imu_index'] = next((i for i in range(len(imu)-1, -1, -1) if imu[i]['t'] <= t), -1)
-                if state['imu_index'] < 0:
+                first = next((i for i in range(len(imu)-1, -1, -1) if imu[i]['t'] <= t), -1)
+                if first < 0:
                     raise ValueError('waiting for first causal IMU')
-                state['last_imu'] = imu[state['imu_index']]
+                state['last_imu'] = imu[first]
                 state['filter_t'] = state['last_imu']['t']
-                state['imu_index'] += 1
+                state['imu_index'] = imu_base+first+1   # absolute index (rolling window)
                 state.update(new_pending())
             imu_start_index=state['imu_index']
             imu_process_begin=time.monotonic()
@@ -423,7 +428,7 @@ def main():
             with critical_stage('source_imu_processing'):
                 try:
                     # r: verified spawn ENU yaw90 + sensor Rx(pi) -> NED identity.
-                    gyro_samples, max_gap, last, r, imu_age = frame_step(state, imu, t, ekf.predict, rotation,
+                    gyro_samples, max_gap, last, r, imu_age = frame_step(state, imu, t, ekf.predict, rotation, base=imu_base,
                                                                          step_s=PROPAGATION_STEP_S)
                 except (ImuGapError, PreintegrationOverrun) as exc:
                     block(str(exc), t, reset=True)  # new estimator epoch, as before for gaps
@@ -434,8 +439,8 @@ def main():
                 row['imu_preintegration_wall_s']=state['preintegration_wall_s']
                 state['preintegration_wall_s']=0.
             if a.profile:
-                processed=imu[imu_start_index:state['imu_index']]
-                row['imu_batch']=dict(count=len(processed),preintegrated=preintegrated,pending=len(imu)-state['imu_index'],
+                processed=imu[imu_start_index-imu_base:state['imu_index']-imu_base]
+                row['imu_batch']=dict(count=len(processed),preintegrated=preintegrated,pending=len(imu)-(state['imu_index']-imu_base),
                     max_receipt_wait_s=max((imu_process_begin-v['arrival_monotonic_s'] for v in processed),default=None))
             gyro = sum(dt*g for dt, g in gyro_samples)/sum(dt for dt, g in gyro_samples) if gyro_samples else np.asarray(last['gyro'])
             lever = np.asarray(gimbal['p'])+rg@np.asarray(pitch['p'])
@@ -480,7 +485,8 @@ def main():
                 def timed_measure(previous, gray, dt, scale):
                     begin=time.monotonic()
                     with critical_stage('source_spatial_audit'):
-                        measured=measure_distributed_flow(previous, gray, dt, scale)
+                        # Same pair-mean gyro the frontend subtracts (derotation, see vio_quality_gate.derotate).
+                        measured=measure_distributed_flow(previous, gray, dt, scale, gyro, 205.4696)
                     with critical_stage('source_texture_periods'):
                         # Image-only, on the audit worker, off the frame thread.
                         periods=vio_flow_consistency.texture_periods(previous)
@@ -611,12 +617,13 @@ def main():
     try:
         data = capture(camera, imu_topic, a.duration, a.output_dir, handle, tick, superseded_handler=on_superseded,
                        profile=a.profile,async_diagnostics=a.async_diagnostics,reliable_camera=a.reliable_camera,
-                       isolated_imu=a.isolated_imu,probe_owned_bridge=a.probe_owned_bridge)
+                       isolated_imu=a.isolated_imu,probe_owned_bridge=a.probe_owned_bridge,
+                       imu_consumer=lambda: oldest_needed_index(state))
         for key in ('imu', 'native_imu', 'poses', 'clocks'):
             with (a.output_dir/(key+'.jsonl')).open('x') as f:
                 for row in data[key]:
                     f.write(json.dumps(row)+'\n')
-        (a.output_dir/'capture_meta.json').write_text(json.dumps(dict(qos=data['qos'], overflows=data['buffer_overflows'],camera_slot=data['camera_slot'],camera_profile=data['camera_profile'],isolated_imu=data.get('isolated_imu')), indent=2)+'\n')
+        (a.output_dir/'capture_meta.json').write_text(json.dumps(dict(qos=data['qos'], overflows=data['buffer_overflows'],evicted=data['buffer_evicted'],camera_slot=data['camera_slot'],camera_profile=data['camera_profile'],isolated_imu=data.get('isolated_imu')), indent=2)+'\n')
     finally:
         # capture owns shutdown; destroy publisher node before process exits.
         audit_pool.shutdown(wait=True)

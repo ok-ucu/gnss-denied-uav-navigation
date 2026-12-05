@@ -43,6 +43,14 @@ class SourceRuntimeTests(unittest.TestCase):
             self.assertFalse(plan['execution_allowed']);self.assertFalse(plan['forwarding_enabled'])
             with self.assertRaises(ValueError):runtime.prepare('20261114-unit1','c','f',plan['egl_vendor'],123)
 
+    def test_probe_command_carries_duration_and_bounded_timeout(self):
+        command,timeout=runtime.probe_command('20261205-x',60)
+        self.assertEqual(command,'PROBE_DURATION_S=60 bash /opt/integration/run_vio_source_probe.sh 20261205-x /run/integration/artifacts/vio')
+        self.assertEqual(timeout,240)        # unchanged default
+        self.assertEqual(runtime.probe_command('20261205-x',300)[1],480)
+        for bad in (59,301,1.5):
+            with self.assertRaises(ValueError):runtime.probe_command('20261205-x',bad)
+
     def test_invalid_vendor_domain_rejected_before_preparation(self):
         for vendor,domain in (('',123),('10_nvidia.json',123),('/tmp/a.json;bad',123),
                               ('/tmp/../a.json',123),('/tmp/a.json',0),('/tmp/a.json',233)):

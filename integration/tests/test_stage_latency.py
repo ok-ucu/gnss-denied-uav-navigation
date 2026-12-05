@@ -235,6 +235,36 @@ class ProfilingTests(unittest.TestCase):
             self.assertGreaterEqual(rows[-1]['dropped'],1)
             with self.assertRaises(ValueError):Recorder(path)
 
+    def test_close_while_other_threads_still_mark(self):
+        # Long rog run: close() iterated the deque while another thread added a
+        # row -> RuntimeError('deque mutated during iteration'), stages lost.
+        import threading
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'stages.jsonl'
+            recorder=Recorder(path,capacity=1000)
+            for i in range(1000):recorder.add(dict(stage='fill',i=i))
+            stop=threading.Event()
+            def writer():
+                while not stop.is_set():recorder.add(dict(stage='late'))
+            thread=threading.Thread(target=writer);thread.start()
+            try:
+                for _ in range(20):
+                    path.unlink(missing_ok=True)
+                    recorder.close()
+            finally:
+                stop.set();thread.join()
+            rows=[json.loads(line) for line in path.read_text().splitlines()]
+            self.assertEqual(rows[-1]['stage'],'profile_summary')
+            self.assertEqual(len(rows),1001)
+
+    def test_profile_capacity_scales_with_run_duration(self):
+        # ~285 stage rows/s on rog: the fixed 100k rows end at ~350 s.
+        from stage_timing import stage_capacity, STAGE_ROWS_PER_S
+        self.assertEqual(stage_capacity(None),100000)
+        self.assertEqual(stage_capacity(60),100000)
+        self.assertGreaterEqual(stage_capacity(1800),1.5*1800*STAGE_ROWS_PER_S)
+        self.assertGreaterEqual(STAGE_ROWS_PER_S,400)
+
     def test_fault_control_is_explicit_and_unknown_value_fails(self):
         self.assertEqual(FaultFile(None).read(),{})
         with tempfile.TemporaryDirectory() as folder:

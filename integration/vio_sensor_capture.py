@@ -6,14 +6,36 @@ import subprocess
 import threading
 import time
 from stage_timing import sample,stage,mark,critical_stage,trace_span,FrameQueueLock
+from isolated_imu import QUEUE_BATCHES, FLUSH_TARGET_S
+
+
+def frame_record(frame):
+    """(stamp, wall, age) of a polled (gray, stamp, wall, age) frame, without the image.
+
+    The frames buffer is only counted (overflow is a fault) and never read back,
+    so it must not keep each image alive.
+    """
+    return tuple(frame[1:])
 
 
 class BoundedRecords:
-    def __init__(self, capacity, label=None):
+    """Bounded record buffer with absolute indices (base = index of items[0]).
+
+    Default: a full buffer is an overflow (dropped), a fault for consumers.
+    rolling=True: a full buffer evicts its oldest record (evicted), so a run is
+    not limited by capacity. Eviction is still a loss (dropped) when consumer()
+    returns an index <= the evicted record's, i.e. it was not yet consumed.
+    consumer() returns None when no record is needed (warmup, reset).
+    """
+    def __init__(self, capacity, label=None, rolling=False):
         if capacity <= 0:
             raise ValueError('capacity must be positive')
         self.items = deque(maxlen=capacity)
         self.dropped = 0
+        self.evicted = 0
+        self.base = 0
+        self.rolling = rolling
+        self.consumer = None
         self.lock = threading.Lock()
         self.label=label
         self.check_health = None
@@ -21,8 +43,20 @@ class BoundedRecords:
     def append(self, item):
         with self.lock:
             if len(self.items) == self.items.maxlen:
-                self.dropped += 1
+                needed = self.consumer() if self.rolling and self.consumer is not None else None
+                if self.rolling and (needed is None or needed > self.base):
+                    self.evicted += 1
+                else:
+                    self.dropped += 1
+                self.base += 1
             self.items.append(item)
+
+    def window(self):
+        """(base, records): one consistent copy with the absolute index of its first record."""
+        if self.check_health is not None:
+            self.check_health()
+        with self.lock:
+            return self.base, list(self.items)
 
     def snapshot(self):
         if self.check_health is not None:
@@ -40,17 +74,20 @@ class BoundedRecords:
             return self.items[-1] if self.items else None
 
     def tail_from(self, index, limit=None):
-        """Items at buffer index >= index, without copying the whole buffer.
+        """Items at absolute index >= index, without copying the whole buffer.
 
-        Same indices as snapshot() while nothing has been dropped (callers
-        check .dropped, as the frame path does). Cost is O(new items), so the
+        Absolute indices: window() base + position. An index before the
+        window raises ValueError (fail closed). Cost is O(new items), so the
         between-frame IMU pre-integration can call it every loop iteration.
         """
         if self.check_health is not None:
             self.check_health()
         with self.lock:
-            n = len(self.items) if limit is None else min(len(self.items), max(0, index)+limit)
-            return [self.items[i] for i in range(max(0, index), n)]
+            start = max(0, index)-self.base
+            if start < 0:
+                raise ValueError('index before buffer window')
+            n = len(self.items) if limit is None else min(len(self.items), start+limit)
+            return [self.items[i] for i in range(start, n)]
 
 
 def recovery_ready(samples, now, not_before, stable_span=.25, max_gap=.02):
@@ -96,7 +133,7 @@ def stop_sensor_bridge(bridge, probe_owned=False):
 
 def capture(camera, imu_topic, duration, output_dir, frame_handler=None, tick_handler=None,
             profile=False, async_diagnostics=False, reliable_camera=False, isolated_imu=False,
-            probe_owned_bridge=False, superseded_handler=None):
+            probe_owned_bridge=False, superseded_handler=None, imu_consumer=None):
     import cv2
     import rclpy
     from rclpy.executors import SingleThreadedExecutor
@@ -108,8 +145,11 @@ def capture(camera, imu_topic, duration, output_dir, frame_handler=None, tick_ha
     from gz.msgs10.imu_pb2 import IMU
     from vio_ros_source import RosFrameSource
     cv2.setNumThreads(1)
-    buffers = {key: BoundedRecords(size,key) for key, size in
+    # Rolling windows (~120 s at 1 kHz): old records are evicted, so a run is not
+    # limited by capacity; only an unconsumed IMU record lost is an overflow.
+    buffers = {key: BoundedRecords(size,key,rolling=True) for key, size in
                [('imu',120000),('native_imu',120000),('poses',20000),('clocks',120000),('frames',1500)]}
+    buffers['imu'].consumer=imu_consumer
     dedicated_topic='/integration/vio_imu'
     bridge_config=output_dir/'sensor_bridge.yaml'
     bridge_config.write_text(f"""- ros_topic_name: {dedicated_topic}
@@ -215,13 +255,15 @@ def capture(camera, imu_topic, duration, output_dir, frame_handler=None, tick_ha
                 frame=frame.f_back
             mark('source_consumer_stack',stack=stack)
 
-    def q(q):return [q.x,q.y,q.z,q.w]
-    def vec(v):return [v.x,v.y,v.z]
+    # Tuples, not lists: buffered records hold only immutable atoms, so CPython
+    # untracks them before the old generation and a full GC need not walk them.
+    def q(q):return (q.x,q.y,q.z,q.w)
+    def vec(v):return (v.x,v.y,v.z)
     def pose_cb(msg):
         buffers['poses'].append({'t':msg.header.stamp.sec+msg.header.stamp.nsec*1e-9,
                                 'arrival_monotonic_s':time.monotonic(),
-                                'poses':[{'name':p.name,'id':p.id,'p':vec(p.position),
-                                          'q':q(p.orientation)} for p in msg.pose]})
+                                'poses':tuple({'name':p.name,'id':p.id,'p':vec(p.position),
+                                               'q':q(p.orientation)} for p in msg.pose)})
     def native_cb(msg):
         buffers['native_imu'].append({'t':msg.header.stamp.sec+msg.header.stamp.nsec*1e-9,
                                       'arrival_monotonic_s':time.monotonic(),
@@ -258,7 +300,7 @@ def capture(camera, imu_topic, duration, output_dir, frame_handler=None, tick_ha
                        durability=DurabilityPolicy.VOLATILE)
         if isolated_imu:
             from isolated_imu import IsolatedImuReceiver
-            isolated=IsolatedImuReceiver(buffers,dedicated_topic,profile)
+            isolated=IsolatedImuReceiver(buffers,dedicated_topic,profile,duration_s=duration)
             isolated.start()
             for name in ('imu','clocks'):
                 buffers[name].check_health=isolated.check
@@ -279,7 +321,7 @@ def capture(camera, imu_topic, duration, output_dir, frame_handler=None, tick_ha
                 frame=source.poll()
                 if frame is not None:poll_trace['source_ns']=round(frame[1]*1e9)
             if frame is not None:
-                buffers['frames'].append(frame)
+                buffers['frames'].append(frame_record(frame))
                 replaced=slot.consumed(round(frame[1]*1e9))
                 if replaced and superseded_handler is not None:
                     superseded_handler(replaced, frame)
@@ -343,6 +385,7 @@ def capture(camera, imu_topic, duration, output_dir, frame_handler=None, tick_ha
                 for row in buffer.snapshot():f.write(json.dumps(row)+'\n')
     result={name:buffer.snapshot() for name,buffer in buffers.items()}
     result['buffer_overflows']={name:buffer.dropped for name,buffer in buffers.items()}
+    result['buffer_evicted']={name:buffer.evicted for name,buffer in buffers.items()}
     result['qos']={'depth':4096,'reliability':'RELIABLE','publisher_endpoints':endpoints,'imu_topic':dedicated_topic,'publisher_queue':4096,'subscriber_queue':4096,'executor':'dedicated IMU+clock, separate from image conversion'}
     result['qos']['isolated_imu_process']=isolated_imu
     result['camera_slot']=dict(policy='latest-only (older frames superseded)',superseded=slot.superseded,
@@ -354,7 +397,8 @@ def capture(camera, imu_topic, duration, output_dir, frame_handler=None, tick_ha
         produced_batches=isolated.produced.value,
         queued_unconsumed_batches=max(0,isolated.produced.value-isolated.sequence),
         shutdown_tail_flushed=False,
-        queue_batch_bound=32,flush_target_s=.003,delivery_bound_established=False,
+        queue_batch_bound=QUEUE_BATCHES,flush_target_s=FLUSH_TARGET_S,delivery_bound_established=False,
+        **isolated.diagnostics(),
         ipc_metrics=list(isolated.metrics),metric_overflows=isolated.metric_overflows,
         worker_stopped=not isolated.process.is_alive())
     result['camera_profile']=dict(enabled=profile,ros_callbacks=source.n_frames,

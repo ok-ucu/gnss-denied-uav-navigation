@@ -118,6 +118,7 @@ integration/run_simulated_flight.py
 integration/run_vio_source_probe.sh
 integration/run_vio_stream.py
 integration/runtime_candidate.py
+integration/runtime_gc.py
 integration/simulation_flight.py
 integration/simulation_vision.py
 integration/skip_log.py
@@ -153,6 +154,7 @@ integration/tests/test_phase1_pipeline.py
 integration/tests/test_pi5_vio.py
 integration/tests/test_reset_safety.py
 integration/tests/test_runtime_candidate.py
+integration/tests/test_runtime_gc.py
 integration/tests/test_simulated_flight_report.py
 integration/tests/test_simulation_flight.py
 integration/tests/test_simulation_vision.py
