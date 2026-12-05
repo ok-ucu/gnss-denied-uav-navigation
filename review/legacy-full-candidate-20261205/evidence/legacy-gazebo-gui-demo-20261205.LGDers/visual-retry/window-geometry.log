@@ -1,0 +1,24 @@
+
+xwininfo: Window id: 0x1200012 "Gazebo Sim"
+
+  Absolute upper-left X:  393
+  Absolute upper-left Y:  75
+  Relative upper-left X:  25
+  Relative upper-left Y:  62
+  Width: 1200
+  Height: 1000
+  Depth: 24
+  Visual: 0x377
+  Visual Class: TrueColor
+  Border width: 0
+  Class: InputOutput
+  Colormap: 0x1200011 (not installed)
+  Bit Gravity State: NorthWestGravity
+  Window Gravity State: NorthWestGravity
+  Backing Store State: NotUseful
+  Save Under State: no
+  Map State: IsViewable
+  Override Redirect State: no
+  Corners:  +393+75  -327+75  -327-5  +393-5
+  -geometry 1200x1000+393-5
+

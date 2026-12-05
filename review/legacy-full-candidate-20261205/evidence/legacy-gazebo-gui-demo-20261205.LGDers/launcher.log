@@ -1,0 +1,32 @@
++++ hostname
+++ docker run -d --init --pull=never --network none --name legacy-gui-demo-20261205 --hostname solomiia-HP-ZBook-Studio-G7-Mobile-Workstation --gpus all -e NVIDIA_DRIVER_CAPABILITIES=graphics,utility,display -e DISPLAY -e XAUTHORITY=/tmp/demo.xauth -e QT_QPA_PLATFORM=xcb -e QT_X11_NO_MITSHM=1 -e GZ_PARTITION=legacy-gui-demo-20261205 --mount type=bind,src=/tmp/.X11-unix,dst=/tmp/.X11-unix,readonly --mount type=bind,src=<XAUTH_TMP>/client,dst=/tmp/demo.xauth,readonly --mount type=bind,src=<OPERATOR_HOME>/visual/legacy-gazebo-gui-demo-20261205.LGDers/camera_world.sdf,dst=/demo/camera_world.sdf,readonly --entrypoint /bin/bash sha256:1653eb3241db282628fab9a528328aede57d556c0f16bdaa3e0d7ef3c49faed9 -lc 'set -e; source /opt/ros/jazzy/setup.bash; unset LIBGL_ALWAYS_SOFTWARE; exec gz sim -r -v 4 /demo/camera_world.sdf'
++ cid=1d44ec19a7992d2331548898f1f2395c098927e885721682219fd1e164503159
++ printf '%s\n' 1d44ec19a7992d2331548898f1f2395c098927e885721682219fd1e164503159
++ (( i=0 ))
++ (( i<25 ))
++ xwininfo -root -tree
++ grep -Ei 'Gazebo Sim|Gazebo GUI' <OPERATOR_HOME>/visual/legacy-gazebo-gui-demo-20261205.LGDers/windows.log
+++ docker inspect --format '{{.State.Running}}' 1d44ec19a7992d2331548898f1f2395c098927e885721682219fd1e164503159
++ test true = true
++ sleep 1
++ (( i++ ))
++ (( i<25 ))
++ xwininfo -root -tree
++ grep -Ei 'Gazebo Sim|Gazebo GUI' <OPERATOR_HOME>/visual/legacy-gazebo-gui-demo-20261205.LGDers/windows.log
+++ docker inspect --format '{{.State.Running}}' 1d44ec19a7992d2331548898f1f2395c098927e885721682219fd1e164503159
++ test true = true
++ sleep 1
++ (( i++ ))
++ (( i<25 ))
++ xwininfo -root -tree
++ grep -Ei 'Gazebo Sim|Gazebo GUI' <OPERATOR_HOME>/visual/legacy-gazebo-gui-demo-20261205.LGDers/windows.log
+     0xa00004 "Gazebo Sim": ("mutter-x11-frames" "mutter-x11-frames")  1250x1087+368+13  +368+13
+        0x1200012 "Gazebo Sim": ("gz-sim-gui" "Gazebo GUI")  1200x1000+25+62  +393+75
+     0x1200014 "Gazebo GUI": ()  1x1+0+0  +0+0
++ break
++ docker inspect --format 'id={{.Id}} image={{.Image}} network={{.HostConfig.NetworkMode}} state={{json .State}} ports={{json .HostConfig.PortBindings}}' 1d44ec19a7992d2331548898f1f2395c098927e885721682219fd1e164503159
++ docker logs --timestamps 1d44ec19a7992d2331548898f1f2395c098927e885721682219fd1e164503159
++ docker exec 1d44ec19a7992d2331548898f1f2395c098927e885721682219fd1e164503159 timeout 6 gz model --list
++ :
++ rm -f -- <XAUTH_TMP>/client
++ rmdir -- <XAUTH_TMP>
