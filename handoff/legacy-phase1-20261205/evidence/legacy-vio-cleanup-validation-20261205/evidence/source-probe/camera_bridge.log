@@ -1,0 +1,2 @@
+[INFO] [1796428929.717126999] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/world/iris_runway/model/iris_with_gimbal/model/gimbal/link/pitch_link/sensor/camera/image (gz.msgs.Image) -> /world/iris_runway/model/iris_with_gimbal/model/gimbal/link/pitch_link/sensor/camera/image (sensor_msgs/msg/Image)] (Lazy 0)
+[INFO] [1796429014.105182399] [rclcpp]: signal_handler(SIGINT/SIGTERM)

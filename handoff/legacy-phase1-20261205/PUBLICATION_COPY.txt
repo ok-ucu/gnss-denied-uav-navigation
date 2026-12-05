@@ -1,0 +1,70 @@
+REDACTED TEXT (all other included copies are byte-identical)
+legacy-simulation-bringup-20261204/commands.txt
+legacy-simulation-bringup-20261204/docker-launch.log
+legacy-simulation-bringup-20261204/git-identity.txt
+legacy-simulation-bringup-20261204/retry-explicit-types/docker-launch.log
+legacy-simulation-blockers-20261204/commands.txt
+legacy-simulation-blockers-20261204/docker-launch.log
+legacy-simulation-blockers-20261204/git-and-source.log
+legacy-source-runtime-20261204/collect-terminal-logs.py
+legacy-source-runtime-20261204/evidence/source-owned-before.json
+legacy-source-runtime-20261204/evidence/source-owned-final.json
+legacy-source-runtime-20261204/evidence/source-runtime-commands.jsonl
+legacy-source-runtime-20261204/launcher.log
+legacy-source-runtime-20261204/run-once.sh
+legacy-source-runtime-20261204/source-resolved-compose.yaml
+legacy-vio-source-validation-20261205/collect-terminal-logs.py
+legacy-vio-source-validation-20261205/evidence/source-owned-before.json
+legacy-vio-source-validation-20261205/evidence/source-owned-final.json
+legacy-vio-source-validation-20261205/evidence/source-runtime-commands.jsonl
+legacy-vio-source-validation-20261205/launcher.log
+legacy-vio-source-validation-20261205/run-once.sh
+legacy-vio-source-validation-20261205/source-resolved-compose.yaml
+legacy-ros-init-repair-20261205/original-zip.sha256
+legacy-vio-ros-bootstrap-validation-20261205/checkout.log
+legacy-vio-ros-bootstrap-validation-20261205/collect-terminal-logs.py
+legacy-vio-ros-bootstrap-validation-20261205/evidence/source-owned-before.json
+legacy-vio-ros-bootstrap-validation-20261205/evidence/source-owned-final.json
+legacy-vio-ros-bootstrap-validation-20261205/evidence/source-runtime-commands.jsonl
+legacy-vio-ros-bootstrap-validation-20261205/launcher.log
+legacy-vio-ros-bootstrap-validation-20261205/run-once.sh
+legacy-vio-ros-bootstrap-validation-20261205/source-resolved-compose.yaml
+legacy-vio-cleanup-repair-20261205/COMMANDS.txt
+legacy-vio-cleanup-repair-20261205/original-zip.sha256
+legacy-vio-cleanup-validation-20261205/checkout.log
+legacy-vio-cleanup-validation-20261205/collect-terminal-logs.py
+legacy-vio-cleanup-validation-20261205/evidence/source-owned-before.json
+legacy-vio-cleanup-validation-20261205/evidence/source-owned-final.json
+legacy-vio-cleanup-validation-20261205/evidence/source-runtime-commands.jsonl
+legacy-vio-cleanup-validation-20261205/launcher.log
+legacy-vio-cleanup-validation-20261205/observe-cleanup.sh
+legacy-vio-cleanup-validation-20261205/prior-evidence-verification.log
+legacy-vio-cleanup-validation-20261205/prior-evidence.sha256
+legacy-vio-cleanup-validation-20261205/run-once.sh
+legacy-vio-cleanup-validation-20261205/source-resolved-compose.yaml
+legacy-vio-zombie-repair-20261205/original-zip.sha256
+legacy-vio-orphan-reaping-validation-20261205/checkout.log
+legacy-vio-orphan-reaping-validation-20261205/collect-terminal-logs.py
+legacy-vio-orphan-reaping-validation-20261205/evidence/source-owned-before.json
+legacy-vio-orphan-reaping-validation-20261205/evidence/source-owned-final.json
+legacy-vio-orphan-reaping-validation-20261205/evidence/source-runtime-commands.jsonl
+legacy-vio-orphan-reaping-validation-20261205/launcher.log
+legacy-vio-orphan-reaping-validation-20261205/observe-cleanup.sh
+legacy-vio-orphan-reaping-validation-20261205/prior-evidence-verification.log
+legacy-vio-orphan-reaping-validation-20261205/prior-evidence.sha256
+legacy-vio-orphan-reaping-validation-20261205/run-once.sh
+legacy-vio-orphan-reaping-validation-20261205/source-resolved-compose.yaml
+legacy-vio-worker-fault-analysis-20261205/analyze.py
+legacy-vio-worker-fault-analysis-20261205/original-archive.sha256
+
+NOT INCLUDED IN GIT (retained in original evidence)
+legacy-runtime-admission-request-20261204/RUNTIME_APPROVAL_REQUEST.md — персональний запис або чернетка погодження
+legacy-source-runtime-20261204/authorization.txt — персональний запис або чернетка погодження
+legacy-vio-source-validation-20261205/authorization.txt — персональний запис або чернетка погодження
+legacy-vio-ros-bootstrap-validation-20261205/authorization.txt — персональний запис або чернетка погодження
+legacy-vio-ros-bootstrap-validation-20261205/evidence/source-probe/fixture/checker.png — похідний файл, кеш або формат поза публікаційним переліком
+legacy-vio-cleanup-repair-20261205/baseline-module/vio_sensor_capture.py — дубль тестового модуля, доступний як sensor-before.py
+legacy-vio-cleanup-validation-20261205/authorization.txt — персональний запис або чернетка погодження
+legacy-vio-cleanup-validation-20261205/evidence/source-probe/fixture/checker.png — похідний файл, кеш або формат поза публікаційним переліком
+legacy-vio-orphan-reaping-validation-20261205/authorization.txt — персональний запис або чернетка погодження
+legacy-vio-orphan-reaping-validation-20261205/evidence/source-probe/fixture/checker.png — похідний файл, кеш або формат поза публікаційним переліком

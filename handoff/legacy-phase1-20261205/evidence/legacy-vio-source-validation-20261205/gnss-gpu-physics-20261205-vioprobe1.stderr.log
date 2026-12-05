@@ -1,0 +1,8 @@
+2026-12-04T23:42:04.020792819Z [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="iris_with_standoffs"]/link[@name="imu_link"]/sensor[@name="imu_sensor"]/gz_frame_id:///opt/ardupilot_gazebo/models/iris_with_standoffs/model.sdf:L250]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+2026-12-04T23:42:04.074510357Z [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="gimbal_small_3d"]/link[@name="pitch_link"]/sensor[@name="camera"]/gz_frame_id:///opt/ardupilot_gazebo/models/gimbal_small_3d/model.sdf:L192]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+2026-12-04T23:42:05.979030516Z [1;33m[Wrn] [ArduPilotPlugin.cc:1459] [0m[1;33m[[0m[1;33miris_with_gimbal[0m[1;33m] [0m[1;33mDrained n packets: [0m[1;33m1[0m[1;33m[0m
+2026-12-04T23:42:06.179028621Z [1;33m[Wrn] [CameraZoomPlugin.cc:218] [0m[1;33mNo scene or camera sensors available.[0m
+2026-12-04T23:42:06.235821973Z [1;33m[Wrn] [CameraZoomPlugin.cc:218] [0m[1;33mNo scene or camera sensors available.[0m
+2026-12-04T23:42:07.529728368Z [1;33m[Wrn] [Ogre2Camera.cc:423] [0m[1;33mOgre2Camera::SetVisibilityMask: Mask bits [0m[1;33mc0000000[0m[1;33m are set but will be ignored as they conflict with the [0m[1;33mreserved bits used internally by the ogre2 backend.[0m[1;33m[0m
+2026-12-04T23:42:07.646055564Z [1;33m[Wrn] [ArduPilotPlugin.cc:1459] [0m[1;33m[[0m[1;33miris_with_gimbal[0m[1;33m] [0m[1;33mDrained n packets: [0m[1;33m1[0m[1;33m[0m
+2026-12-04T23:42:08.893022437Z [1;33m[Wrn] [ArduPilotPlugin.cc:1459] [0m[1;33m[[0m[1;33miris_with_gimbal[0m[1;33m] [0m[1;33mDrained n packets: [0m[1;33m1[0m[1;33m[0m

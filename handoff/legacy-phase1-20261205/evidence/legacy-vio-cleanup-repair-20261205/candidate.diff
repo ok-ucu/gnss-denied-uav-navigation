@@ -1,0 +1,119 @@
+diff --git a/integration/observe_frame_bridge.py b/integration/observe_frame_bridge.py
+index 5cf7364..c7b0ead 100644
+--- a/integration/observe_frame_bridge.py
++++ b/integration/observe_frame_bridge.py
+@@ -2,6 +2,7 @@
+ import argparse
+ import json
+ from pathlib import Path
++import signal
+ import time
+ 
+ 
+@@ -17,7 +18,17 @@ def main():
+     import rclpy
+     from nav_msgs.msg import Odometry
+     from rosgraph_msgs.msg import Clock
+-    rclpy.init()
++    from rclpy.signals import SignalHandlerOptions
++
++    stopping = False
++
++    def request_stop(_signum, _frame):
++        nonlocal stopping
++        stopping = True
++
++    signal.signal(signal.SIGINT, request_stop)
++    signal.signal(signal.SIGTERM, request_stop)
++    rclpy.init(signal_handler_options=SignalHandlerOptions.NO)
+     node = rclpy.create_node('isolated_frame_bridge_observer')
+     clock = [None, None]
+     last = dict(input=None, output=None)
+@@ -57,11 +68,12 @@ def main():
+     node.create_subscription(Odometry,a.output_topic,callback('output'),100)
+     start=time.monotonic()
+     try:
+-        while time.monotonic()-start<a.duration:
++        while not stopping and time.monotonic()-start<a.duration:
+             rclpy.spin_once(node,timeout_sec=.05)
+     finally:
+         for log in logs.values():log.close()
+-        node.destroy_node();rclpy.shutdown()
++        node.destroy_node()
++        rclpy.try_shutdown()
+ 
+ 
+ if __name__=='__main__':main()
+diff --git a/integration/tests/test_source_cleanup.py b/integration/tests/test_source_cleanup.py
+index aea18e1..a2cbcf3 100644
+--- a/integration/tests/test_source_cleanup.py
++++ b/integration/tests/test_source_cleanup.py
+@@ -13,6 +13,7 @@ import sys
+ import tempfile
+ import time
+ import unittest
++from unittest.mock import Mock
+ 
+ import vio_source_probe as probe
+ 
+@@ -337,6 +338,26 @@ exit 1
+                 self.assertEqual((run/'parent.after-stop').read_text(),'0')
+                 with self.assertRaises(ProcessLookupError):os.kill(family['child'],0)
+ 
++    def test_probe_bridge_cleanup_propagates_child_failure_and_forced_stop(self):
++        from vio_sensor_capture import stop_sensor_bridge
++
++        bridge = Mock(args=["bridge"])
++        bridge.poll.return_value = 7
++        bridge.wait.return_value = 7
++        with self.assertRaises(subprocess.CalledProcessError) as error:
++            stop_sensor_bridge(bridge, probe_owned=True)
++        self.assertEqual(error.exception.returncode, 7)
++        bridge.terminate.assert_not_called()
++
++        bridge = Mock(args=["bridge"])
++        bridge.poll.return_value = None
++        bridge.wait.side_effect = [subprocess.TimeoutExpired(bridge.args, 5), -signal.SIGKILL]
++        with self.assertRaises(subprocess.TimeoutExpired):
++            stop_sensor_bridge(bridge, probe_owned=True)
++        bridge.terminate.assert_called_once_with()
++        bridge.kill.assert_called_once_with()
++        self.assertEqual(bridge.wait.call_count, 2)
++
+     def test_shared_bridge_without_dedicated_source_session_is_rejected_before_spawn(self):
+         code='''from vio_sensor_capture import start_sensor_bridge
+ import subprocess,sys
+diff --git a/integration/vio_sensor_capture.py b/integration/vio_sensor_capture.py
+index 2905cb1..37affc5 100644
+--- a/integration/vio_sensor_capture.py
++++ b/integration/vio_sensor_capture.py
+@@ -72,10 +72,13 @@ def stop_sensor_bridge(bridge, probe_owned=False):
+     if bridge.poll() is None:
+         bridge.terminate()
+     try:
+-        bridge.wait(timeout=5)
++        status = bridge.wait(timeout=5)
+     except subprocess.TimeoutExpired:
+         bridge.kill()
+         bridge.wait(timeout=5)
++        raise
++    if status not in (0, -signal.SIGTERM):
++        raise subprocess.CalledProcessError(status, bridge.args)
+ 
+ 
+ def capture(camera, imu_topic, duration, output_dir, frame_handler=None, tick_handler=None,
+@@ -112,9 +115,11 @@ def capture(camera, imu_topic, duration, output_dir, frame_handler=None, tick_ha
+   subscriber_queue: 4096
+ """)
+     bridge_log=(output_dir/'clock_bridge.log').open('x')
+-    bridge=start_sensor_bridge(['ros2','run','ros_gz_bridge','parameter_bridge',
+-                              '--ros-args','-r','__node:=vio_sensor_bridge','-p','config_file:='+str(bridge_config)],
+-                              bridge_log,probe_owned=probe_owned_bridge)
++    # In the probe, own the bridge itself so wait() reaps it, not a ros2 run wrapper.
++    bridge_command = (['/opt/ros/jazzy/lib/ros_gz_bridge/parameter_bridge'] if probe_owned_bridge
++                      else ['ros2', 'run', 'ros_gz_bridge', 'parameter_bridge'])
++    bridge_command += ['--ros-args', '-r', '__node:=vio_sensor_bridge', '-p', 'config_file:=' + str(bridge_config)]
++    bridge = start_sensor_bridge(bridge_command, bridge_log, probe_owned=probe_owned_bridge)
+     source=None; receiver=None; executor=None; thread=None; isolated=None
+     load_records=[]; next_load=0.; endpoints=[];camera_endpoints=[];clock_endpoints=[];clock_graph=[]
+     buffers['clocks'].publishers=[]

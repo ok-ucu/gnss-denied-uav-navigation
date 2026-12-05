@@ -1,0 +1,522 @@
+[
+  {
+    "Id": "efcb413ff89e835874744aa7e5d5492521c1af051117eb89d8bad1405ec960f5",
+    "Created": "2026-12-04T23:50:31.666709036Z",
+    "Path": "bash",
+    "Args": [
+      "-lc",
+      "source /opt/ros/jazzy/setup.bash; export LD_PRELOAD=/opt/phase1/native_parts_render.so; export CAMERA_TRACE_PREFIX=/tmp/phase1_camera_boundary; exec gz sim -s -r --headless-rendering -v 3 /run/integration/models/world.sdf"
+    ],
+    "State": {
+      "Status": "running",
+      "Running": true,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 255703,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-12-04T23:50:31.844562591Z",
+      "FinishedAt": "0001-01-01T00:00:00Z"
+    },
+    "Image": "sha256:1653eb3241db282628fab9a528328aede57d556c0f16bdaa3e0d7ef3c49faed9",
+    "ResolvConfPath": "/var/lib/docker/containers/efcb413ff89e835874744aa7e5d5492521c1af051117eb89d8bad1405ec960f5/resolv.conf",
+    "HostnamePath": "/var/lib/docker/containers/efcb413ff89e835874744aa7e5d5492521c1af051117eb89d8bad1405ec960f5/hostname",
+    "HostsPath": "/var/lib/docker/containers/efcb413ff89e835874744aa7e5d5492521c1af051117eb89d8bad1405ec960f5/hosts",
+    "LogPath": "/var/lib/docker/containers/efcb413ff89e835874744aa7e5d5492521c1af051117eb89d8bad1405ec960f5/efcb413ff89e835874744aa7e5d5492521c1af051117eb89d8bad1405ec960f5-json.log",
+    "Name": "/gnss-gpu-physics-20261205-vioprobe2",
+    "RestartCount": 0,
+    "Driver": "overlayfs",
+    "Platform": "linux",
+    "MountLabel": "",
+    "ProcessLabel": "",
+    "AppArmorProfile": "docker-default",
+    "ExecIDs": null,
+    "HostConfig": {
+      "Binds": [
+        "<OPERATOR_HOME>/visual/gnss-phase1-guarded-b71c118/integration:/opt/integration:ro",
+        "<OPERATOR_HOME>/visual/gnss-phase1-guarded-b71c118/integration/linux_gpu_runs/20261205-vioprobe2:/run/integration:rw"
+      ],
+      "ContainerIDFile": "",
+      "LogConfig": {
+        "Type": "json-file",
+        "Config": {}
+      },
+      "NetworkMode": "gnss-gpu-20261205-vioprobe2",
+      "PortBindings": {},
+      "RestartPolicy": {
+        "Name": "no",
+        "MaximumRetryCount": 0
+      },
+      "AutoRemove": false,
+      "VolumeDriver": "",
+      "VolumesFrom": null,
+      "ConsoleSize": [
+        0,
+        0
+      ],
+      "CapAdd": null,
+      "CapDrop": null,
+      "CgroupnsMode": "private",
+      "Dns": null,
+      "DnsOptions": null,
+      "DnsSearch": null,
+      "ExtraHosts": [],
+      "GroupAdd": null,
+      "IpcMode": "private",
+      "Cgroup": "",
+      "Links": null,
+      "OomScoreAdj": 0,
+      "PidMode": "",
+      "Privileged": false,
+      "PublishAllPorts": false,
+      "ReadonlyRootfs": false,
+      "SecurityOpt": null,
+      "UTSMode": "",
+      "UsernsMode": "",
+      "ShmSize": 67108864,
+      "Runtime": "runc",
+      "Isolation": "",
+      "CpuShares": 0,
+      "Memory": 2147483648,
+      "NanoCpus": 3000000000,
+      "CgroupParent": "",
+      "BlkioWeight": 0,
+      "BlkioWeightDevice": null,
+      "BlkioDeviceReadBps": null,
+      "BlkioDeviceWriteBps": null,
+      "BlkioDeviceReadIOps": null,
+      "BlkioDeviceWriteIOps": null,
+      "CpuPeriod": 0,
+      "CpuQuota": 0,
+      "CpuRealtimePeriod": 0,
+      "CpuRealtimeRuntime": 0,
+      "CpusetCpus": "",
+      "CpusetMems": "",
+      "Devices": null,
+      "DeviceCgroupRules": null,
+      "DeviceRequests": [
+        {
+          "Driver": "",
+          "Count": -1,
+          "DeviceIDs": null,
+          "Capabilities": [
+            [
+              "gpu"
+            ]
+          ],
+          "Options": null
+        }
+      ],
+      "MemoryReservation": 0,
+      "MemorySwap": 4294967296,
+      "MemorySwappiness": null,
+      "OomKillDisable": null,
+      "PidsLimit": null,
+      "Ulimits": null,
+      "CpuCount": 0,
+      "CpuPercent": 0,
+      "IOMaximumIOps": 0,
+      "IOMaximumBandwidth": 0,
+      "Mounts": [
+        {
+          "Type": "bind",
+          "Source": "/usr/share/glvnd/egl_vendor.d/10_nvidia.json",
+          "Target": "/usr/share/glvnd/egl_vendor.d/10_nvidia.json",
+          "ReadOnly": true,
+          "BindOptions": {}
+        }
+      ],
+      "MaskedPaths": [
+        "/proc/acpi",
+        "/proc/asound",
+        "/proc/interrupts",
+        "/proc/kcore",
+        "/proc/keys",
+        "/proc/latency_stats",
+        "/proc/sched_debug",
+        "/proc/scsi",
+        "/proc/timer_list",
+        "/proc/timer_stats",
+        "/sys/devices/virtual/powercap",
+        "/sys/firmware",
+        "/sys/devices/system/cpu/cpu0/thermal_throttle",
+        "/sys/devices/system/cpu/cpu1/thermal_throttle",
+        "/sys/devices/system/cpu/cpu2/thermal_throttle",
+        "/sys/devices/system/cpu/cpu3/thermal_throttle",
+        "/sys/devices/system/cpu/cpu4/thermal_throttle",
+        "/sys/devices/system/cpu/cpu5/thermal_throttle",
+        "/sys/devices/system/cpu/cpu6/thermal_throttle",
+        "/sys/devices/system/cpu/cpu7/thermal_throttle",
+        "/sys/devices/system/cpu/cpu8/thermal_throttle",
+        "/sys/devices/system/cpu/cpu9/thermal_throttle",
+        "/sys/devices/system/cpu/cpu10/thermal_throttle",
+        "/sys/devices/system/cpu/cpu11/thermal_throttle",
+        "/sys/devices/system/cpu/cpu12/thermal_throttle",
+        "/sys/devices/system/cpu/cpu13/thermal_throttle",
+        "/sys/devices/system/cpu/cpu14/thermal_throttle",
+        "/sys/devices/system/cpu/cpu15/thermal_throttle"
+      ],
+      "ReadonlyPaths": [
+        "/proc/bus",
+        "/proc/fs",
+        "/proc/irq",
+        "/proc/sys",
+        "/proc/sysrq-trigger"
+      ]
+    },
+    "Storage": {
+      "RootFS": {
+        "Snapshot": {
+          "Name": "overlayfs"
+        }
+      }
+    },
+    "Mounts": [
+      {
+        "Type": "bind",
+        "Source": "<OPERATOR_HOME>/visual/gnss-phase1-guarded-b71c118/integration/linux_gpu_runs/20261205-vioprobe2",
+        "Destination": "/run/integration",
+        "Mode": "rw",
+        "RW": true,
+        "Propagation": "rprivate"
+      },
+      {
+        "Type": "bind",
+        "Source": "/usr/share/glvnd/egl_vendor.d/10_nvidia.json",
+        "Destination": "/usr/share/glvnd/egl_vendor.d/10_nvidia.json",
+        "Mode": "",
+        "RW": false,
+        "Propagation": "rprivate"
+      },
+      {
+        "Type": "bind",
+        "Source": "<OPERATOR_HOME>/visual/gnss-phase1-guarded-b71c118/integration",
+        "Destination": "/opt/integration",
+        "Mode": "ro",
+        "RW": false,
+        "Propagation": "rprivate"
+      }
+    ],
+    "Config": {
+      "Hostname": "efcb413ff89e",
+      "Domainname": "",
+      "User": "root",
+      "AttachStdin": false,
+      "AttachStdout": true,
+      "AttachStderr": true,
+      "Tty": false,
+      "OpenStdin": false,
+      "StdinOnce": false,
+      "Env": [
+        "QT_QPA_PLATFORM=offscreen",
+        "GNSS_EXPECTED_COMPONENT=1",
+        "NVIDIA_DRIVER_CAPABILITIES=graphics,utility,compute",
+        "__EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/10_nvidia.json",
+        "NVIDIA_VISIBLE_DEVICES=all",
+        "ROS_DOMAIN_ID=123",
+        "LIBGL_ALWAYS_SOFTWARE=0",
+        "__GLX_VENDOR_LIBRARY_NAME=nvidia",
+        "GZ_PARTITION=gnss-gpu-20261205-vioprobe2",
+        "GZ_SIM_RESOURCE_PATH=/run/integration/models:/opt/ardupilot_gazebo/models:/opt/ardupilot_gazebo/worlds",
+        "GZ_SIM_SYSTEM_PLUGIN_PATH=/opt/ardupilot_gazebo/build",
+        "GNSS_EXPECTED_SYSTEM=1",
+        "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "LANG=C.UTF-8",
+        "LC_ALL=C.UTF-8",
+        "ROS_DISTRO=jazzy"
+      ],
+      "Cmd": [
+        "source /opt/ros/jazzy/setup.bash; export LD_PRELOAD=/opt/phase1/native_parts_render.so; export CAMERA_TRACE_PREFIX=/tmp/phase1_camera_boundary; exec gz sim -s -r --headless-rendering -v 3 /run/integration/models/world.sdf"
+      ],
+      "Image": "gnss-phase1-camera:linux-gpu",
+      "Volumes": null,
+      "WorkingDir": "",
+      "Entrypoint": [
+        "bash",
+        "-lc"
+      ],
+      "Labels": {
+        "com.docker.compose.config-hash": "4628c79b896e6dd5dd2498c35278b44efd62a78c50b822e27c672a84e8db5fbf",
+        "com.docker.compose.container-number": "1",
+        "com.docker.compose.depends_on": "",
+        "com.docker.compose.image": "sha256:1653eb3241db282628fab9a528328aede57d556c0f16bdaa3e0d7ef3c49faed9",
+        "com.docker.compose.oneoff": "False",
+        "com.docker.compose.project": "gnss-gpu-20261205-vioprobe2",
+        "com.docker.compose.project.config_files": "<OPERATOR_HOME>/visual/gnss-phase1-guarded-b71c118/integration/linux_gpu/camera.compose.yaml,<OPERATOR_HOME>/visual/gnss-phase1-guarded-b71c118/integration/linux_gpu_runs/20261205-vioprobe2/device.override.yaml",
+        "com.docker.compose.project.environment_file": "<OPERATOR_HOME>/visual/gnss-phase1-guarded-b71c118/integration/linux_gpu_runs/20261205-vioprobe2/compose.env",
+        "com.docker.compose.project.working_dir": "<OPERATOR_HOME>/visual/gnss-phase1-guarded-b71c118/integration/linux_gpu",
+        "com.docker.compose.service": "physics",
+        "com.docker.compose.version": "2.40.3",
+        "org.opencontainers.image.version": "24.04"
+      }
+    },
+    "NetworkSettings": {
+      "SandboxID": "cdc69c63f4a63bdb96d288bf166b6f5bca834a5cc66ad78927e348c96853b680",
+      "SandboxKey": "/var/run/docker/netns/cdc69c63f4a6",
+      "Ports": {},
+      "Networks": {
+        "gnss-gpu-20261205-vioprobe2": {
+          "IPAMConfig": null,
+          "Links": null,
+          "Aliases": [
+            "gnss-gpu-physics-20261205-vioprobe2",
+            "physics"
+          ],
+          "DriverOpts": null,
+          "GwPriority": 0,
+          "NetworkID": "8a605fb64e0517ef7c7c56ae7e02a82f443248e0294b5e0188d15cb6d90d538b",
+          "EndpointID": "c868ecbfa6bb0964d71321d205dfbba72ee7d41678b293680c120a1d38885dd2",
+          "Gateway": "",
+          "IPAddress": "172.23.0.2",
+          "MacAddress": "82:95:36:3e:27:00",
+          "IPPrefixLen": 16,
+          "IPv6Gateway": "",
+          "GlobalIPv6Address": "",
+          "GlobalIPv6PrefixLen": 0,
+          "DNSNames": [
+            "gnss-gpu-physics-20261205-vioprobe2",
+            "physics",
+            "efcb413ff89e"
+          ]
+        }
+      }
+    },
+    "ImageManifestDescriptor": {
+      "mediaType": "application/vnd.oci.image.manifest.v1+json",
+      "digest": "sha256:5714cd18143ae9260cbffac1e97f526abfea78e4d7e0b7a6de640e875ef1a493",
+      "size": 3539,
+      "platform": {
+        "architecture": "amd64",
+        "os": "linux"
+      }
+    }
+  },
+  {
+    "Id": "e4b5fa011fbff64bba3d0d10dc4ef241d156cd262402bdf619190bcc814b8b52",
+    "Created": "2026-12-04T23:50:31.775212574Z",
+    "Path": "bash",
+    "Args": [
+      "-lc",
+      "cd /run/integration/state/fcu; exec /opt/phase1/arducopter --model JSON --speedup 1 --home=-35.363261,149.165230,584,0 --defaults /home/docker/ardupilot/Tools/autotest/default_params/copter.parm,/home/docker/ardupilot/Tools/autotest/default_params/gazebo-iris.parm,/run/integration/artifacts/camera.parm --serial0 tcp:5760 --sim-port-out 9002"
+    ],
+    "State": {
+      "Status": "running",
+      "Running": true,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 255836,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-12-04T23:50:32.628410855Z",
+      "FinishedAt": "0001-01-01T00:00:00Z"
+    },
+    "Image": "sha256:9fd0c162fa51496d6456fb52001307e56030bf5ed325755a2797e5661435784a",
+    "ResolvConfPath": "/var/lib/docker/containers/efcb413ff89e835874744aa7e5d5492521c1af051117eb89d8bad1405ec960f5/resolv.conf",
+    "HostnamePath": "/var/lib/docker/containers/efcb413ff89e835874744aa7e5d5492521c1af051117eb89d8bad1405ec960f5/hostname",
+    "HostsPath": "/var/lib/docker/containers/efcb413ff89e835874744aa7e5d5492521c1af051117eb89d8bad1405ec960f5/hosts",
+    "LogPath": "/var/lib/docker/containers/e4b5fa011fbff64bba3d0d10dc4ef241d156cd262402bdf619190bcc814b8b52/e4b5fa011fbff64bba3d0d10dc4ef241d156cd262402bdf619190bcc814b8b52-json.log",
+    "Name": "/gnss-gpu-fcu-20261205-vioprobe2",
+    "RestartCount": 0,
+    "Driver": "overlayfs",
+    "Platform": "linux",
+    "MountLabel": "",
+    "ProcessLabel": "",
+    "AppArmorProfile": "docker-default",
+    "ExecIDs": null,
+    "HostConfig": {
+      "Binds": [
+        "<OPERATOR_HOME>/visual/gnss-phase1-guarded-b71c118/integration:/opt/integration:ro",
+        "<OPERATOR_HOME>/visual/gnss-phase1-guarded-b71c118/integration/linux_gpu_runs/20261205-vioprobe2:/run/integration:rw"
+      ],
+      "ContainerIDFile": "",
+      "LogConfig": {
+        "Type": "json-file",
+        "Config": {}
+      },
+      "NetworkMode": "container:efcb413ff89e835874744aa7e5d5492521c1af051117eb89d8bad1405ec960f5",
+      "PortBindings": {},
+      "RestartPolicy": {
+        "Name": "no",
+        "MaximumRetryCount": 0
+      },
+      "AutoRemove": false,
+      "VolumeDriver": "",
+      "VolumesFrom": null,
+      "ConsoleSize": [
+        0,
+        0
+      ],
+      "CapAdd": null,
+      "CapDrop": null,
+      "CgroupnsMode": "private",
+      "Dns": null,
+      "DnsOptions": null,
+      "DnsSearch": null,
+      "ExtraHosts": [],
+      "GroupAdd": null,
+      "IpcMode": "private",
+      "Cgroup": "",
+      "Links": null,
+      "OomScoreAdj": 0,
+      "PidMode": "",
+      "Privileged": false,
+      "PublishAllPorts": false,
+      "ReadonlyRootfs": false,
+      "SecurityOpt": null,
+      "UTSMode": "",
+      "UsernsMode": "",
+      "ShmSize": 67108864,
+      "Runtime": "runc",
+      "Isolation": "",
+      "CpuShares": 0,
+      "Memory": 536870912,
+      "NanoCpus": 200000000,
+      "CgroupParent": "",
+      "BlkioWeight": 0,
+      "BlkioWeightDevice": null,
+      "BlkioDeviceReadBps": null,
+      "BlkioDeviceWriteBps": null,
+      "BlkioDeviceReadIOps": null,
+      "BlkioDeviceWriteIOps": null,
+      "CpuPeriod": 0,
+      "CpuQuota": 0,
+      "CpuRealtimePeriod": 0,
+      "CpuRealtimeRuntime": 0,
+      "CpusetCpus": "",
+      "CpusetMems": "",
+      "Devices": null,
+      "DeviceCgroupRules": null,
+      "DeviceRequests": null,
+      "MemoryReservation": 0,
+      "MemorySwap": 1073741824,
+      "MemorySwappiness": null,
+      "OomKillDisable": null,
+      "PidsLimit": null,
+      "Ulimits": null,
+      "CpuCount": 0,
+      "CpuPercent": 0,
+      "IOMaximumIOps": 0,
+      "IOMaximumBandwidth": 0,
+      "MaskedPaths": [
+        "/proc/acpi",
+        "/proc/asound",
+        "/proc/interrupts",
+        "/proc/kcore",
+        "/proc/keys",
+        "/proc/latency_stats",
+        "/proc/sched_debug",
+        "/proc/scsi",
+        "/proc/timer_list",
+        "/proc/timer_stats",
+        "/sys/devices/virtual/powercap",
+        "/sys/firmware",
+        "/sys/devices/system/cpu/cpu0/thermal_throttle",
+        "/sys/devices/system/cpu/cpu1/thermal_throttle",
+        "/sys/devices/system/cpu/cpu2/thermal_throttle",
+        "/sys/devices/system/cpu/cpu3/thermal_throttle",
+        "/sys/devices/system/cpu/cpu4/thermal_throttle",
+        "/sys/devices/system/cpu/cpu5/thermal_throttle",
+        "/sys/devices/system/cpu/cpu6/thermal_throttle",
+        "/sys/devices/system/cpu/cpu7/thermal_throttle",
+        "/sys/devices/system/cpu/cpu8/thermal_throttle",
+        "/sys/devices/system/cpu/cpu9/thermal_throttle",
+        "/sys/devices/system/cpu/cpu10/thermal_throttle",
+        "/sys/devices/system/cpu/cpu11/thermal_throttle",
+        "/sys/devices/system/cpu/cpu12/thermal_throttle",
+        "/sys/devices/system/cpu/cpu13/thermal_throttle",
+        "/sys/devices/system/cpu/cpu14/thermal_throttle",
+        "/sys/devices/system/cpu/cpu15/thermal_throttle"
+      ],
+      "ReadonlyPaths": [
+        "/proc/bus",
+        "/proc/fs",
+        "/proc/irq",
+        "/proc/sys",
+        "/proc/sysrq-trigger"
+      ]
+    },
+    "Storage": {
+      "RootFS": {
+        "Snapshot": {
+          "Name": "overlayfs"
+        }
+      }
+    },
+    "Mounts": [
+      {
+        "Type": "bind",
+        "Source": "<OPERATOR_HOME>/visual/gnss-phase1-guarded-b71c118/integration",
+        "Destination": "/opt/integration",
+        "Mode": "ro",
+        "RW": false,
+        "Propagation": "rprivate"
+      },
+      {
+        "Type": "bind",
+        "Source": "<OPERATOR_HOME>/visual/gnss-phase1-guarded-b71c118/integration/linux_gpu_runs/20261205-vioprobe2",
+        "Destination": "/run/integration",
+        "Mode": "rw",
+        "RW": true,
+        "Propagation": "rprivate"
+      }
+    ],
+    "Config": {
+      "Hostname": "efcb413ff89e",
+      "Domainname": "",
+      "User": "root",
+      "AttachStdin": false,
+      "AttachStdout": true,
+      "AttachStderr": true,
+      "Tty": false,
+      "OpenStdin": false,
+      "StdinOnce": false,
+      "Env": [
+        "GNSS_EXPERIMENT_TRACE=/run/integration/evidence/applied.csv",
+        "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+      ],
+      "Cmd": [
+        "cd /run/integration/state/fcu; exec /opt/phase1/arducopter --model JSON --speedup 1 --home=-35.363261,149.165230,584,0 --defaults /home/docker/ardupilot/Tools/autotest/default_params/copter.parm,/home/docker/ardupilot/Tools/autotest/default_params/gazebo-iris.parm,/run/integration/artifacts/camera.parm --serial0 tcp:5760 --sim-port-out 9002"
+      ],
+      "Image": "gnss-phase1-sitl:linux-gpu",
+      "Volumes": null,
+      "WorkingDir": "/tmp",
+      "Entrypoint": [
+        "bash",
+        "-lc"
+      ],
+      "Labels": {
+        "com.docker.compose.config-hash": "d6b54367940886344ef2d6473c4ad26f6e0c5e28e254b6e93af8d22dbad9133d",
+        "com.docker.compose.container-number": "1",
+        "com.docker.compose.depends_on": "physics:service_started:false",
+        "com.docker.compose.image": "sha256:9fd0c162fa51496d6456fb52001307e56030bf5ed325755a2797e5661435784a",
+        "com.docker.compose.oneoff": "False",
+        "com.docker.compose.project": "gnss-gpu-20261205-vioprobe2",
+        "com.docker.compose.project.config_files": "<OPERATOR_HOME>/visual/gnss-phase1-guarded-b71c118/integration/linux_gpu/camera.compose.yaml,<OPERATOR_HOME>/visual/gnss-phase1-guarded-b71c118/integration/linux_gpu_runs/20261205-vioprobe2/device.override.yaml",
+        "com.docker.compose.project.environment_file": "<OPERATOR_HOME>/visual/gnss-phase1-guarded-b71c118/integration/linux_gpu_runs/20261205-vioprobe2/compose.env",
+        "com.docker.compose.project.working_dir": "<OPERATOR_HOME>/visual/gnss-phase1-guarded-b71c118/integration/linux_gpu",
+        "com.docker.compose.service": "fcu",
+        "com.docker.compose.version": "2.40.3",
+        "org.opencontainers.image.version": "22.04"
+      }
+    },
+    "NetworkSettings": {
+      "SandboxID": "",
+      "SandboxKey": "",
+      "Ports": {},
+      "Networks": {}
+    },
+    "ImageManifestDescriptor": {
+      "mediaType": "application/vnd.oci.image.manifest.v1+json",
+      "digest": "sha256:fe72acc28dda796f3a22ce9230a04fed3a2f94164710bc3704a56ac19ccf3fb1",
+      "size": 2950,
+      "platform": {
+        "architecture": "amd64",
+        "os": "linux"
+      }
+    }
+  }
+]

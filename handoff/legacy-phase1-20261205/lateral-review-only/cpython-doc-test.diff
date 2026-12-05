@@ -1,0 +1,58 @@
+diff --git a/integration/SOURCE_DEPENDENCIES.md b/integration/SOURCE_DEPENDENCIES.md
+index 5da40c5..b0e7660 100644
+--- a/integration/SOURCE_DEPENDENCIES.md
++++ b/integration/SOURCE_DEPENDENCIES.md
+@@ -22,6 +22,24 @@ procedure grants FCU forwarding or a native firmware admission.
+ | Teammate VIO | `vio_core.py`, `vio_frontend.py`, `vio_ros_source.py`, `vio_ros_out.py` | Pinned at `d33f66008fd7b6de332c96dd324b8ddbd320c194`; the verified `linux_gpu/prepare_vio.py` exports four files to a new ignored dependency directory, separately from teammates' files. `vio/` is untracked here and **not** included or modified by this allowlist |
+ | MAVLink codec | v2 ardupilotmega, generated file SHA-256 `011577d7432f6e5e2cb8fe6c15ab4637175ac09ad663bb1e951a09c5d9a872ff` | Explicit single-file protocol-source exception at its current path; not a pymavlink repository or captured data |
+ 
++### Python and GC-sensitive changes
++
++The Python 3.10+ dependency entry is a generic host requirement. The
++Ubuntu 24.04 / ROS 2 Jazzy reference runtime uses CPython 3.12. Check
++GC-sensitive producer changes against that runtime before extending support
++to another interpreter. In CPython 3.12, `gc.set_threshold` honors the third
++argument. CPython 3.14.0 through 3.14.4 ignore it. CPython 3.14.5
++restores it, which alone establishes no producer compatibility.
++
++Raising the third threshold delays automatic full collections on interpreters
++that honor it. Explicit full collection remains possible. A startup
++`gc.freeze()` separately moves currently tracked objects to the permanent
++generation. Any adoption of these settings needs measurements of pause
++percentiles and memory growth on the intended runtime.
++
++[CPython 3.12 GC documentation](https://docs.python.org/3.12/library/gc.html)
++· [CPython 3.14 GC version notes](https://docs.python.org/3.14/library/gc.html)
++
+ The codec is 2,263,701 bytes and is the largest proposed file. Keeping these exact
+ generated **source** bytes preserves the current importlib-based runtime without
+ silently replacing the protocol implementation. Its generator version is not
+diff --git a/integration/tests/test_cpython_gc_contract.py b/integration/tests/test_cpython_gc_contract.py
+new file mode 100644
+index 0000000..bc85ab8
+--- /dev/null
++++ b/integration/tests/test_cpython_gc_contract.py
+@@ -0,0 +1,23 @@
++"""Verify the documented threshold capability independently of either runner."""
++
++import gc
++import sys
++import unittest
++
++
++class CPythonGcContractTests(unittest.TestCase):
++    def test_third_threshold_matches_documented_version(self):
++        version = sys.version_info[:3]
++        honors_threshold = version[:2] == (3, 12) or version[:2] == (3, 14) and version[2] >= 5
++        ignores_threshold = version[:2] == (3, 14) and version[2] < 5
++        if sys.implementation.name != "cpython" or not (honors_threshold or ignores_threshold):
++            self.skipTest("No documented threshold expectation for this runtime")
++
++        before = gc.get_threshold()
++        requested = before[2] + 1000
++        try:
++            gc.set_threshold(*before[:2], requested)
++            expected = (*before[:2], requested) if honors_threshold else before
++            self.assertEqual(gc.get_threshold(), expected)
++        finally:
++            gc.set_threshold(*before)

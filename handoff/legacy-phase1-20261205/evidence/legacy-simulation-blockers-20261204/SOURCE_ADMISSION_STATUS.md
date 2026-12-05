@@ -1,0 +1,9 @@
+# Source admission status
+
+**BLOCKED for joint guarded Gazebo + SITL.**
+
+- `integration/VIO_SOURCE_PROBE.md:67–99` and `integration/LINUX_GPU_HANDOFF.md:19–31` require the branch `gazebo-sitl-integration`, the exact 40-character SHA supplied in the approved Linux handoff, and equality with `git rev-parse HEAD`. This is a documented caller gate, not an environment-variable gate inside `run_source_runtime.py`.
+- Available checkout `fix/codex-repository-repair` is clean at `17138b18946199a5120456329e24fdfa8c32be01`. Local remote-tracking `origin/gazebo-sitl-integration` resolves to `1fb0afd39e39d661accaa90d135f3fdb23d0da7b`. The historical source evidence commit is `35355f4f5489b8f16aa32fa93cb5cc242b7fc952`; `f2afe82dcf1a06b4020a058749f7dade6845e323` is the archive candidate base. These identities have distinct roles. The independently pinned VIO dependency `d33f66008fd7b6de332c96dd324b8ddbd320c194` is present as a local Git object.
+- Invoked the handoff shell guard in isolation. It returned `PHASE1_SOURCE_SHA: Set the full commit SHA from the Linux handoff`, exit 127. The launch input remains unspecified by the approving handoff. An owner needs to supply the exact reviewed SHA and authorize that source-only DISARMED stage, including which images and scope to use. If the branch has moved, reconcile the exact approved checkout with the owner before starting.
+- Source-only checks require the camera and SITL images. MAVROS is a separate transport prerequisite. The parent still checks isolated network and ownership, pinned firmware and parser receipt, NVIDIA context/Ogre, exact model, expected-source DISARMED heartbeat, pinned VIO files and source preflight. No joint launcher command was executed.
+- Existing scope covers the documented standalone passive scene and Gazebo → ROS 2 bridge. The new measurement used that scope and validation-only subscribers in a Docker container with network mode `none`. No commands were sent to a vehicle.

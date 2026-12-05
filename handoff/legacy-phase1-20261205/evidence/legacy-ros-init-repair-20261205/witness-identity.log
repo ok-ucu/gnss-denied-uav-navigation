@@ -1,0 +1,6 @@
+test_shell_dispatch_precedes_prerequisites_and_preserves_legacy_body (test_heartbeat_witness.WitnessAdmissionTests.test_shell_dispatch_precedes_prerequisites_and_preserves_legacy_body) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.012s
+
+OK

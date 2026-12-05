@@ -1,0 +1,4 @@
+Publishers [Address, Message Type]:
+  tcp://172.24.0.2:43065, gz.msgs.Image
+Subscribers [Address, Message Type]:
+  tcp://172.24.0.2:43065, gz.msgs.Image

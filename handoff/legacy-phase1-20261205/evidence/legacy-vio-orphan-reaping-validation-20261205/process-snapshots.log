@@ -1,0 +1,188 @@
+physics_init=true image=sha256:1653eb3241db282628fab9a528328aede57d556c0f16bdaa3e0d7ef3c49faed9
+PID 1 cmdline: /sbin/docker-init -- bash -lc source /opt/ros/jazzy/setup.bash; export LD_PRELOAD=/opt/phase1/native_parts_render.so; export CAMERA_TRACE_PREFIX=/tmp/phase1_camera_boundary; exec gz sim -s -r --headless-rendering -v 3 /run/integration/models/world.sdf 
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Ss   docker-init
+snapshot watcher pid=428
+2026-12-05T00:14:46,066159534+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Ss   docker-init
+      7       1       7       1 Rl   ruby
+    335       1     318     318 Sl   python3
+    398       0     398     398 Ss   bash
+    422       0     422     422 Ss   timeout
+    428     422     422     422 S    bash
+    494     398     494     494 Rsl  python3
+   1528     398     398     398 S    sleep
+   1531     428     422     422 R    ps
+2026-12-05T00:14:46,472116017+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Ss   docker-init
+      7       1       7       1 Rl   ruby
+    335       1     318     318 Sl   python3
+    398       0     398     398 Ss   bash
+    422       0     422     422 Ss   timeout
+    428     422     422     422 S    bash
+   1536     398     398     398 R    python3
+   1538     428     422     422 R    ps
+2026-12-05T00:14:46,878148864+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Ss   docker-init
+      7       1       7       1 Sl   ruby
+    335       1     318     318 Sl   python3
+    398       0     398     398 Ss   bash
+    422       0     422     422 Ss   timeout
+    428     422     422     422 S    bash
+   1540     398     398     398 S    python3
+   1541    1540     398     398 Sl   gz-transport-se
+   1550     428     422     422 R    ps
+2026-12-05T00:14:47,284226199+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Ss   docker-init
+      7       1       7       1 Rl   ruby
+    335       1     318     318 Sl   python3
+    398       0     398     398 Ss   bash
+    422       0     422     422 Ss   timeout
+    428     422     422     422 S    bash
+   1552     398     398     398 R    python3
+   1554     428     422     422 R    ps
+2026-12-05T00:14:47,690712178+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Ss   docker-init
+      7       1       7       1 Rl   ruby
+    335       1     318     318 Sl   python3
+    398       0     398     398 Ss   bash
+    422       0     422     422 Ss   timeout
+    428     422     422     422 S    bash
+   1552     398     398     398 S    python3
+   1557     428     422     422 R    ps
+2026-12-05T00:14:48,096885374+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Ss   docker-init
+      7       1       7       1 Rl   ruby
+    335       1     318     318 Sl   python3
+    398       0     398     398 Ss   bash
+    422       0     422     422 Ss   timeout
+    428     422     422     422 S    bash
+   1552     398     398     398 S    python3
+   1560     428     422     422 R    ps
+2026-12-05T00:14:48,503124365+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Ss   docker-init
+      7       1       7       1 Rl   ruby
+    335       1     318     318 Sl   python3
+    398       0     398     398 Ss   bash
+    422       0     422     422 Ss   timeout
+    428     422     422     422 S    bash
+   1552     398     398     398 S    python3
+   1563     428     422     422 R    ps
+2026-12-05T00:14:48,909023223+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Ss   docker-init
+      7       1       7       1 Rl   ruby
+    335       1     318     318 Sl   python3
+    398       0     398     398 Ss   bash
+    422       0     422     422 Ss   timeout
+    428     422     422     422 S    bash
+   1552     398     398     398 S    python3
+   1566     428     422     422 R    ps
+2026-12-05T00:14:49,314990602+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Ss   docker-init
+      7       1       7       1 Rl   ruby
+    335       1     318     318 Sl   python3
+    398       0     398     398 Ss   bash
+    422       0     422     422 Ss   timeout
+    428     422     422     422 S    bash
+   1552     398     398     398 S    python3
+   1569     428     422     422 R    ps
+2026-12-05T00:14:49,721012678+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Ss   docker-init
+      7       1       7       1 Rl   ruby
+    335       1     318     318 Sl   python3
+    398       0     398     398 Ss   bash
+    422       0     422     422 Ss   timeout
+    428     422     422     422 S    bash
+   1552     398     398     398 S    python3
+   1572     428     422     422 R    ps
+2026-12-05T00:14:50,126937044+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Ss   docker-init
+      7       1       7       1 Rl   ruby
+    335       1     318     318 Sl   python3
+    398       0     398     398 Ss   bash
+    422       0     422     422 Ss   timeout
+    428     422     422     422 S    bash
+   1552     398     398     398 S    python3
+   1575     428     422     422 R    ps
+2026-12-05T00:14:50,532682190+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Ss   docker-init
+      7       1       7       1 Rl   ruby
+    335       1     318     318 Sl   python3
+    398       0     398     398 Ss   bash
+    422       0     422     422 Ss   timeout
+    428     422     422     422 S    bash
+   1552     398     398     398 S    python3
+   1578     428     422     422 R    ps
+2026-12-05T00:14:50,938615258+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Ss   docker-init
+      7       1       7       1 Rl   ruby
+    335       1     318     318 Sl   python3
+    398       0     398     398 Ss   bash
+    422       0     422     422 Ss   timeout
+    428     422     422     422 S    bash
+   1552     398     398     398 S    python3
+   1581     428     422     422 R    ps
+2026-12-05T00:14:51,344661106+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Ss   docker-init
+      7       1       7       1 Rl   ruby
+    335       1     318     318 Sl   python3
+    398       0     398     398 Ss   bash
+    422       0     422     422 Ss   timeout
+    428     422     422     422 S    bash
+   1552     398     398     398 S    python3
+   1584     428     422     422 R    ps
+2026-12-05T00:14:51,750694884+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Ss   docker-init
+      7       1       7       1 Rl   ruby
+    335       1     318     318 Sl   python3
+    398       0     398     398 Ss   bash
+    422       0     422     422 Ss   timeout
+    428     422     422     422 S    bash
+   1552     398     398     398 S    python3
+   1587     428     422     422 R    ps
+2026-12-05T00:14:52,156603881+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Ss   docker-init
+      7       1       7       1 Rl   ruby
+    335       1     318     318 Sl   python3
+    398       0     398     398 Ss   bash
+    422       0     422     422 Ss   timeout
+    428     422     422     422 S    bash
+   1552     398     398     398 S    python3
+   1590     428     422     422 R    ps
+2026-12-05T00:14:52,562836431+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Ss   docker-init
+      7       1       7       1 Rl   ruby
+    335       1     318     318 Sl   python3
+    398       0     398     398 Ss   bash
+    422       0     422     422 Ss   timeout
+    428     422     422     422 S    bash
+   1552     398     398     398 R    python3
+   1593     428     422     422 R    ps
+2026-12-05T00:14:52,968802302+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Ss   docker-init
+      7       1       7       1 Rl   ruby
+    335       1     318     318 Sl   python3
+    398       0     398     398 Ss   bash
+    422       0     422     422 Ss   timeout
+    428     422     422     422 S    bash
+   1595     398     398     398 R    python3
+   1597     428     422     422 R    ps
+0

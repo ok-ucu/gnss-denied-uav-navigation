@@ -1,0 +1,65 @@
+2026-12-05T00:12:14.982713956Z [1;32m[Msg] [0m[1;32mGazebo Sim Server v[0m[1;32m8.15.0[0m[1;32m[0m
+2026-12-05T00:12:14.982758655Z [1;32m[Msg] [0m[1;32mLoading SDF world file[[0m[1;32m/run/integration/models/world.sdf[0m[1;32m].[0m
+2026-12-05T00:12:15.292026403Z [1;32m[Msg] [0m[1;32mServing entity system service on [[0m[1;32m/[0m[1;32mentity/system/add[0m[1;32m][0m[1;32m[0m
+2026-12-05T00:12:15.292045897Z [1;32m[Msg] [0m[1;32mCreate[0m[1;32m service on [[0m[1;32m/world/iris_runway/create_multiple[0m[1;32m] (async)[0m[1;32m[0m
+2026-12-05T00:12:15.292049991Z [1;32m[Msg] [0m[1;32mCreate[0m[1;32m service on [[0m[1;32m/world/iris_runway/create_multiple/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+2026-12-05T00:12:15.292052968Z [1;32m[Msg] [0m[1;32mRemove[0m[1;32m service on [[0m[1;32m/world/iris_runway/remove[0m[1;32m] (async)[0m[1;32m[0m
+2026-12-05T00:12:15.292055854Z [1;32m[Msg] [0m[1;32mRemove[0m[1;32m service on [[0m[1;32m/world/iris_runway/remove/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+2026-12-05T00:12:15.292060101Z [1;32m[Msg] [0m[1;32mPose[0m[1;32m service on [[0m[1;32m/world/iris_runway/set_pose[0m[1;32m] (async)[0m[1;32m[0m
+2026-12-05T00:12:15.292062720Z [1;32m[Msg] [0m[1;32mPose[0m[1;32m service on [[0m[1;32m/world/iris_runway/set_pose/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+2026-12-05T00:12:15.292065402Z [1;32m[Msg] [0m[1;32mPose[0m[1;32m service on [[0m[1;32m/world/iris_runway/set_pose_vector[0m[1;32m] (async)[0m[1;32m[0m
+2026-12-05T00:12:15.292067820Z [1;32m[Msg] [0m[1;32mPose[0m[1;32m service on [[0m[1;32m/world/iris_runway/set_pose_vector/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+2026-12-05T00:12:15.292070380Z [1;32m[Msg] [0m[1;32mLight configuration[0m[1;32m service on [[0m[1;32m/world/iris_runway/light_config[0m[1;32m] (async)[0m[1;32m[0m
+2026-12-05T00:12:15.292072926Z [1;32m[Msg] [0m[1;32mLight configuration[0m[1;32m service on [[0m[1;32m/world/iris_runway/light_config/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+2026-12-05T00:12:15.292088433Z [1;32m[Msg] [0m[1;32mPhysics[0m[1;32m service on [[0m[1;32m/world/iris_runway/set_physics[0m[1;32m] (async)[0m[1;32m[0m
+2026-12-05T00:12:15.292091593Z [1;32m[Msg] [0m[1;32mPhysics[0m[1;32m service on [[0m[1;32m/world/iris_runway/set_physics/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+2026-12-05T00:12:15.292094073Z [1;32m[Msg] [0m[1;32mSphericalCoordinates[0m[1;32m service on [[0m[1;32m/world/iris_runway/set_spherical_coordinates[0m[1;32m] (async)[0m[1;32m[0m
+2026-12-05T00:12:15.292097728Z [1;32m[Msg] [0m[1;32mSphericalCoordinates[0m[1;32m service on [[0m[1;32m/world/iris_runway/set_spherical_coordinates/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+2026-12-05T00:12:15.292100322Z [1;32m[Msg] [0m[1;32mEnable collision[0m[1;32m service on [[0m[1;32m/world/iris_runway/enable_collision[0m[1;32m] (async)[0m[1;32m[0m
+2026-12-05T00:12:15.292102772Z [1;32m[Msg] [0m[1;32mEnable collision[0m[1;32m service on [[0m[1;32m/world/iris_runway/enable_collision/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+2026-12-05T00:12:15.292105312Z [1;32m[Msg] [0m[1;32mDisable collision[0m[1;32m service on [[0m[1;32m/world/iris_runway/disable_collision[0m[1;32m] (async)[0m[1;32m[0m
+2026-12-05T00:12:15.292107803Z [1;32m[Msg] [0m[1;32mDisable collision[0m[1;32m service on [[0m[1;32m/world/iris_runway/disable_collision/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+2026-12-05T00:12:15.292110315Z [1;32m[Msg] [0m[1;32mMaterial[0m[1;32m service on [[0m[1;32m/world/iris_runway/visual_config[0m[1;32m] (async)[0m[1;32m[0m
+2026-12-05T00:12:15.292112732Z [1;32m[Msg] [0m[1;32mMaterial[0m[1;32m service on [[0m[1;32m/world/iris_runway/visual_config/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+2026-12-05T00:12:15.292115197Z [1;32m[Msg] [0m[1;32mMaterial[0m[1;32m service on [[0m[1;32m/world/iris_runway/wheel_slip[0m[1;32m] (async)[0m[1;32m[0m
+2026-12-05T00:12:15.292117594Z [1;32m[Msg] [0m[1;32mMaterial[0m[1;32m service on [[0m[1;32m/world/iris_runway/wheel_slip/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+2026-12-05T00:12:15.292120048Z [1;32m[Msg] [0m[1;32mApplyJointForce subscribing to Double messages on [[0m[1;32m/model/iris_with_gimbal/joint/iris_with_standoffs::rotor_0_joint/cmd_force[0m[1;32m][0m[1;32m[0m
+2026-12-05T00:12:15.292122680Z [1;32m[Msg] [0m[1;32mApplyJointForce subscribing to Double messages on [[0m[1;32m/model/iris_with_gimbal/joint/iris_with_standoffs::rotor_1_joint/cmd_force[0m[1;32m][0m[1;32m[0m
+2026-12-05T00:12:15.292125355Z [1;32m[Msg] [0m[1;32mApplyJointForce subscribing to Double messages on [[0m[1;32m/model/iris_with_gimbal/joint/iris_with_standoffs::rotor_2_joint/cmd_force[0m[1;32m][0m[1;32m[0m
+2026-12-05T00:12:15.292141847Z [1;32m[Msg] [0m[1;32mApplyJointForce subscribing to Double messages on [[0m[1;32m/model/iris_with_gimbal/joint/iris_with_standoffs::rotor_3_joint/cmd_force[0m[1;32m][0m[1;32m[0m
+2026-12-05T00:12:16.960868197Z [1;32m[Msg] [0m[1;32m[[0m[1;32miris_with_gimbal[0m[1;32m] [0m[1;32mAdvertising on [0m[1;32m/experiment/unused/roll[0m[1;32m.[0m
+2026-12-05T00:12:16.960889674Z [1;32m[Msg] [0m[1;32m[[0m[1;32miris_with_gimbal[0m[1;32m] [0m[1;32mAdvertising on [0m[1;32m/experiment/unused/pitch[0m[1;32m.[0m
+2026-12-05T00:12:16.960893918Z [1;32m[Msg] [0m[1;32m[[0m[1;32miris_with_gimbal[0m[1;32m] [0m[1;32mAdvertising on [0m[1;32m/experiment/unused/yaw[0m[1;32m.[0m
+2026-12-05T00:12:16.960896824Z [1;32m[Msg] [0m[1;32mJointPositionController subscribing to Double messages on [[0m[1;32m/gimbal/cmd_roll[0m[1;32m][0m[1;32m[0m
+2026-12-05T00:12:16.960899559Z [1;32m[Msg] [0m[1;32mJointPositionController subscribing to Double messages on [[0m[1;32m/gimbal/cmd_pitch[0m[1;32m][0m[1;32m[0m
+2026-12-05T00:12:16.960902008Z [1;32m[Msg] [0m[1;32mJointPositionController subscribing to Double messages on [[0m[1;32m/gimbal/cmd_yaw[0m[1;32m][0m[1;32m[0m
+2026-12-05T00:12:16.960904462Z [1;32m[Msg] [0m[1;32mGstCameraPlugin: attached to sensor [[0m[1;32mcamera[0m[1;32m][0m[1;32m[0m
+2026-12-05T00:12:16.960907695Z [1;32m[Msg] [0m[1;32mGstCameraPlugin: streaming video to [0m[1;32m127.0.0.1[0m[1;32m:[0m[1;32m5600[0m[1;32m[0m
+2026-12-05T00:12:16.960912322Z [1;32m[Msg] [0m[1;32mLoaded level [[0m[1;32mdefault[0m[1;32m][0m[1;32m[0m
+2026-12-05T00:12:16.960916533Z [1;32m[Msg] [0m[1;32mServing world controls on [[0m[1;32m/world/iris_runway[0m[1;32m/control], [[0m[1;32m/world/iris_runway[0m[1;32m/control/state] and [[0m[1;32m/world/iris_runway[0m[1;32m/playback/control][0m[1;32m[0m
+2026-12-05T00:12:16.960921933Z [1;32m[Msg] [0m[1;32mServing GUI information on [[0m[1;32m/world/iris_runway[0m[1;32m/[0m[1;32mgui/info[0m[1;32m][0m[1;32m[0m
+2026-12-05T00:12:16.960925467Z [1;32m[Msg] [0m[1;32mWorld [[0m[1;32miris_runway[0m[1;32m] initialized with [[0m[1;32m1ms[0m[1;32m] physics profile.[0m[1;32m[0m
+2026-12-05T00:12:16.960928197Z [1;32m[Msg] [0m[1;32mServing world SDF generation service on [[0m[1;32m/world/iris_runway[0m[1;32m/[0m[1;32mgenerate_world_sdf[0m[1;32m][0m[1;32m[0m
+2026-12-05T00:12:16.960941533Z [1;32m[Msg] [0m[1;32mServing world names on [[0m[1;32m/gazebo/worlds[0m[1;32m][0m[1;32m[0m
+2026-12-05T00:12:16.960944545Z [1;32m[Msg] [0m[1;32mResource path add service on [[0m[1;32m/gazebo/resource_paths/add[0m[1;32m].[0m[1;32m[0m
+2026-12-05T00:12:16.960948378Z [1;32m[Msg] [0m[1;32mResource path get service on [[0m[1;32m/gazebo/resource_paths/get[0m[1;32m].[0m[1;32m[0m
+2026-12-05T00:12:16.960950893Z [1;32m[Msg] [0m[1;32mResource path resolve service on [[0m[1;32m/gazebo/resource_paths/resolve[0m[1;32m].[0m[1;32m[0m
+2026-12-05T00:12:16.960953317Z [1;32m[Msg] [0m[1;32mResource paths published on [[0m[1;32m/gazebo/resource_paths[0m[1;32m].[0m[1;32m[0m
+2026-12-05T00:12:16.960955673Z [1;32m[Msg] [0m[1;32mServer control service on [[0m[1;32m/server_control[0m[1;32m].[0m[1;32m[0m
+2026-12-05T00:12:16.960958109Z [1;32m[Msg] [0m[1;32mFound no publishers on /stats, adding root stats topic[0m[1;32m[0m
+2026-12-05T00:12:16.960960388Z [1;32m[Msg] [0m[1;32mFound no publishers on /clock, adding root clock topic[0m[1;32m[0m
+2026-12-05T00:12:16.960962633Z [1;32m[Msg] [0m[1;32mFound IMU sensor with name [[0m[1;32miris_with_standoffs::imu_link::imu_sensor[0m[1;32m][0m
+2026-12-05T00:12:16.960965058Z [1;32m[Msg] [0m[1;32mGstCameraPlugin: camera name [[0m[1;32miris_with_gimbal::gimbal::pitch_link::camera[0m[1;32m][0m[1;32m[0m
+2026-12-05T00:12:16.960967593Z [1;32mMsg[0m [NameManager::issueNewName] (Skeleton::BodyNode | iris_with_gimbal::iris_with_standoffs) The name [base_link] is a duplicate, so it has been renamed to [base_link(1)]
+2026-12-05T00:12:16.960970316Z [1;32m[Msg] [0m[1;32mLoading plugin [[0m[1;32mgz-rendering-ogre2[0m[1;32m][0m[1;32m[0m
+2026-12-05T00:12:16.960972613Z [1;32m[Msg] [0m[1;32mServing scene information on [[0m[1;32m/world/iris_runway[0m[1;32m/[0m[1;32mscene/info[0m[1;32m][0m[1;32m[0m
+2026-12-05T00:12:16.960975110Z [1;32m[Msg] [0m[1;32mServing graph information on [[0m[1;32m/world/iris_runway[0m[1;32m/[0m[1;32mscene/graph[0m[1;32m][0m[1;32m[0m
+2026-12-05T00:12:16.960977734Z [1;32m[Msg] [0m[1;32mServing full state on [[0m[1;32m/world/iris_runway[0m[1;32m/[0m[1;32mstate[0m[1;32m][0m[1;32m[0m
+2026-12-05T00:12:16.960980298Z [1;32m[Msg] [0m[1;32mServing full state (async) on [[0m[1;32m/world/iris_runway[0m[1;32m/[0m[1;32mstate_async[0m[1;32m][0m[1;32m[0m
+2026-12-05T00:12:16.960984879Z [1;32m[Msg] [0m[1;32mPublishing scene information on [[0m[1;32m/world/iris_runway/scene/info[0m[1;32m][0m[1;32m[0m
+2026-12-05T00:12:16.960993819Z [1;32m[Msg] [0m[1;32mPublishing entity deletions on [[0m[1;32m/world/iris_runway/scene/deletion[0m[1;32m][0m[1;32m[0m
+2026-12-05T00:14:54.653388953Z [1;32m[Msg] [0m[1;32mPublishing state changes on [[0m[1;32m/world/iris_runway/state[0m[1;32m][0m[1;32m[0m
+2026-12-05T00:14:54.653417116Z [1;32m[Msg] [0m[1;32mPublishing pose messages on [[0m[1;32m/world/iris_runway[0m[1;32m/[0m[1;32mpose/info[0m[1;32m][0m[1;32m[0m
+2026-12-05T00:14:54.653423291Z [1;32m[Msg] [0m[1;32mPublishing dynamic pose messages on [[0m[1;32m/world/iris_runway[0m[1;32m/[0m[1;32mdynamic_pose/info[0m[1;32m][0m[1;32m[0m
+2026-12-05T00:14:54.653427404Z [1;32m[Msg] [0m[1;32mGstCameraPlugin: image topic [[0m[1;32mworld/iris_runway/model/iris_with_gimbal/model/gimbal/link/pitch_link/sensor/camera/image[0m[1;32m][0m[1;32m[0m
+2026-12-05T00:14:54.653431051Z [1;32m[Msg] [0m[1;32mGstCameraPlugin: enable topic [[0m[1;32mworld/iris_runway/model/iris_with_gimbal/model/gimbal/link/pitch_link/sensor/camera/image/enable_streaming[0m[1;32m][0m[1;32m[0m

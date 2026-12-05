@@ -1,0 +1,21 @@
+test_errexit_and_pipefail_remain_active_during_setup (test_ros_source_bootstrap.RosSourceBootstrapTests.test_errexit_and_pipefail_remain_active_during_setup) ... ok
+test_missing_setup_is_fatal (test_ros_source_bootstrap.RosSourceBootstrapTests.test_missing_setup_is_fatal) ... ok
+test_nounset_is_restored (test_ros_source_bootstrap.RosSourceBootstrapTests.test_nounset_is_restored) ... ok
+test_setup_return_status_is_propagated (test_ros_source_bootstrap.RosSourceBootstrapTests.test_setup_return_status_is_propagated) ... ok
+test_unset_optional_hook_variable_and_environment_export (test_ros_source_bootstrap.RosSourceBootstrapTests.test_unset_optional_hook_variable_and_environment_export) ... FAIL
+
+======================================================================
+FAIL: test_unset_optional_hook_variable_and_environment_export (test_ros_source_bootstrap.RosSourceBootstrapTests.test_unset_optional_hook_variable_and_environment_export)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/tmp.ZeRzZsS8zh/tests/test_ros_source_bootstrap.py", line 40, in test_unset_optional_hook_variable_and_environment_export
+    self.assertEqual(result.returncode, 0, result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : /tmp/tmp773cyy28/setup.bash: line 1: AMENT_TRACE_SETUP_FILES: unbound variable
+
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.011s
+
+FAILED (failures=1)
+exit=1

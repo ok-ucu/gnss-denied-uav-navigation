@@ -1,0 +1,16 @@
+test_probe_bridge_cleanup_propagates_child_failure_and_forced_stop (test_source_cleanup.SourceCleanupTests.test_probe_bridge_cleanup_propagates_child_failure_and_forced_stop) ... FAIL
+
+======================================================================
+FAIL: test_probe_bridge_cleanup_propagates_child_failure_and_forced_stop (test_source_cleanup.SourceCleanupTests.test_probe_bridge_cleanup_propagates_child_failure_and_forced_stop)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/legacy-vio-cleanup-fix-20261205/integration/tests/test_source_cleanup.py", line 347, in test_probe_bridge_cleanup_propagates_child_failure_and_forced_stop
+    with self.assertRaises(subprocess.CalledProcessError) as error:
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: CalledProcessError not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.011s
+
+FAILED (failures=1)
+exit=1

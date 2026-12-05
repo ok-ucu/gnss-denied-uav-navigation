@@ -1,0 +1,16 @@
+GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)
+12556a2725a823c3841f8fbab50892c8b8c69df9654d2a74761407226ecca4df  /opt/ros/jazzy/setup.bash
+c6ee2a04aaaff54dd278b4bce7128000f13b145fbd2b2187fe428733005c25fb  /opt/ros/jazzy/local_setup.bash
+     1	# copied from ament_package/template/prefix_level/setup.bash
+     2	
+     3	AMENT_SHELL=bash
+     4	
+     5	# source setup.sh from same directory as this file
+     6	AMENT_CURRENT_PREFIX=$(builtin cd "`dirname "${BASH_SOURCE[0]}"`" && pwd)
+     7	# trace output
+     8	if [ -n "$AMENT_TRACE_SETUP_FILES" ]; then
+     9	  echo "# . \"$AMENT_CURRENT_PREFIX/setup.sh\""
+    10	fi
+    11	. "$AMENT_CURRENT_PREFIX/setup.sh"
+     5	# source local_setup.sh from same directory as this file
+     8	if [ -n "$AMENT_TRACE_SETUP_FILES" ]; then

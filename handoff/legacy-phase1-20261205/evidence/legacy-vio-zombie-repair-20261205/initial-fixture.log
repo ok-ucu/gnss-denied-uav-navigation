@@ -1,0 +1,19 @@
+image=sha256:1653eb3241db282628fab9a528328aede57d556c0f16bdaa3e0d7ef3c49faed9 init=<nil> network=none
+container PID 1 {'pid': 1, 'ppid': 0, 'pgid': 1, 'sid': 1, 'state': 'S', 'cmd': '/usr/bin/ruby -e trap("TERM") { exit 23 }; sleep 45 '}
+before stop normal {'pid': 14, 'ppid': 13, 'pgid': 14, 'sid': 14, 'state': 'S', 'cmd': '/usr/bin/python3 /fixture/lifecycle.py source /tmp/tmpo_rbbdi9 normal '} {'pid': 16, 'ppid': 14, 'pgid': 14, 'sid': 14, 'state': 'R', 'cmd': '/usr/bin/python3 -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=4, pipe_handle=6) --multiprocessing-fork '} {'pid': 15, 'ppid': 14, 'pgid': 14, 'sid': 14, 'state': 'R', 'cmd': '/usr/bin/python3 -c from multiprocessing.resource_tracker import main;main(3) '}
+after explicit worker join None {'pid': 15, 'ppid': 14, 'pgid': 14, 'sid': 14, 'state': 'S', 'cmd': '/usr/bin/python3 -c from multiprocessing.resource_tracker import main;main(3) '}
+after exit 0 {'pid': 15, 'ppid': 1, 'pgid': 14, 'sid': 14, 'state': 'Z', 'cmd': ''} kill -0 succeeds for zombie-only group
+before stop signal {'pid': 17, 'ppid': 13, 'pgid': 17, 'sid': 17, 'state': 'S', 'cmd': '/usr/bin/python3 /fixture/lifecycle.py source /tmp/tmp_rpp3qrb signal '} {'pid': 19, 'ppid': 17, 'pgid': 17, 'sid': 17, 'state': 'R', 'cmd': '/usr/bin/python3 -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=4, pipe_handle=6) --multiprocessing-fork '} {'pid': 18, 'ppid': 17, 'pgid': 17, 'sid': 17, 'state': 'R', 'cmd': '/usr/bin/python3 -c from multiprocessing.resource_tracker import main;main(3) '}
+Traceback (most recent call last):
+  File "/fixture/lifecycle.py", line 98, in <module>
+    run(mode, init=sys.argv[1]=="after")
+  File "/fixture/lifecycle.py", line 67, in run
+    code = proc.wait(timeout=12)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 1264, in wait
+    return self._wait(timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 2045, in _wait
+    raise TimeoutExpired(self.args, timeout)
+subprocess.TimeoutExpired: Command '['/usr/bin/python3', '/fixture/lifecycle.py', 'source', '/tmp/tmp_rpp3qrb', 'signal']' timed out after 12 seconds
+fixture_exit=1

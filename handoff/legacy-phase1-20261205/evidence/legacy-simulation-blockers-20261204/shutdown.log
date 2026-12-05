@@ -1,0 +1,49 @@
++ date -Ins
+2026-12-04T20:17:20,257570661+00:00
++ ps -eo pid,ppid,stat,comm
+    PID    PPID STAT COMMAND
+      1       0 Ss   docker-init
+      7       1 S    timeout
+      8       7 S    bash
+     34       8 Sl   ruby
+     35       8 Sl   parameter_bridg
+    133       8 R    ps
++ for pid in "${pids[@]}"
++ kill -0 34
++ kill -INT 34
++ for pid in "${pids[@]}"
++ kill -0 35
++ kill -INT 35
++ for pid in "${pids[@]}"
++ (( i=0 ))
++ (( i<50 ))
++ kill -0 34
++ sleep 0.1
++ (( i++ ))
++ (( i<50 ))
++ kill -0 34
++ sleep 0.1
++ (( i++ ))
++ (( i<50 ))
++ kill -0 34
++ break
++ kill -0 34
++ child=0
++ wait 34
++ echo 'pid=34 exit=0'
+pid=34 exit=0
++ for pid in "${pids[@]}"
++ (( i=0 ))
++ (( i<50 ))
++ kill -0 35
++ break
++ kill -0 35
++ child=0
++ wait 35
++ echo 'pid=35 exit=0'
+pid=35 exit=0
++ find /tmp/legacy-smoke-home/.gz -name ogre2.log -exec cp '{}' /evidence/ogre2.log ';'
++ '[' -d /tmp/legacy-smoke-ros ']'
++ cp -r /tmp/legacy-smoke-ros /evidence/ros-node-logs
++ echo probe_exit=0
+probe_exit=0

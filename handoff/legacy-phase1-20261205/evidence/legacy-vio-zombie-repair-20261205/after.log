@@ -1,0 +1,12 @@
+image=sha256:1653eb3241db282628fab9a528328aede57d556c0f16bdaa3e0d7ef3c49faed9 init=true network=none
+container PID 1 {'pid': 1, 'ppid': 0, 'pgid': 1, 'sid': 1, 'state': 'S', 'cmd': '/sbin/docker-init -- /usr/bin/ruby -e trap("TERM") { exit 23 }; sleep 45 '}
+before stop normal {'pid': 15, 'ppid': 14, 'pgid': 15, 'sid': 15, 'state': 'S', 'cmd': '/usr/bin/python3 /fixture/lifecycle.py source /tmp/tmpnjue1bma normal '} {'pid': 17, 'ppid': 15, 'pgid': 15, 'sid': 15, 'state': 'R', 'cmd': '/usr/bin/python3 -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=4, pipe_handle=6) --multiprocessing-fork '} {'pid': 16, 'ppid': 15, 'pgid': 15, 'sid': 15, 'state': 'R', 'cmd': '/usr/bin/python3 -c from multiprocessing.resource_tracker import main;main(3) '}
+after explicit worker join None {'pid': 16, 'ppid': 15, 'pgid': 15, 'sid': 15, 'state': 'S', 'cmd': '/usr/bin/python3 -c from multiprocessing.resource_tracker import main;main(3) '}
+after exit 0 source, worker and tracker reaped; group absent
+before stop signal {'pid': 18, 'ppid': 14, 'pgid': 18, 'sid': 18, 'state': 'S', 'cmd': '/usr/bin/python3 /fixture/lifecycle.py source /tmp/tmpygg2qg31 signal '} {'pid': 20, 'ppid': 18, 'pgid': 18, 'sid': 18, 'state': 'R', 'cmd': '/usr/bin/python3 -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=4, pipe_handle=6) --multiprocessing-fork '} {'pid': 19, 'ppid': 18, 'pgid': 18, 'sid': 18, 'state': 'R', 'cmd': '/usr/bin/python3 -c from multiprocessing.resource_tracker import main;main(3) '}
+after explicit worker join None {'pid': 19, 'ppid': 18, 'pgid': 18, 'sid': 18, 'state': 'S', 'cmd': '/usr/bin/python3 -c from multiprocessing.resource_tracker import main;main(3) '}
+after exit 0 source, worker and tracker reaped; group absent
+before stop failure {'pid': 21, 'ppid': 14, 'pgid': 21, 'sid': 21, 'state': 'S', 'cmd': '/usr/bin/python3 /fixture/lifecycle.py source /tmp/tmpqm4h2icb failure '} {'pid': 23, 'ppid': 21, 'pgid': 21, 'sid': 21, 'state': 'R', 'cmd': '/usr/bin/python3 -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=4, pipe_handle=6) --multiprocessing-fork '} {'pid': 22, 'ppid': 21, 'pgid': 21, 'sid': 21, 'state': 'R', 'cmd': '/usr/bin/python3 -c from multiprocessing.resource_tracker import main;main(3) '}
+after explicit worker join None {'pid': 22, 'ppid': 21, 'pgid': 21, 'sid': 21, 'state': 'S', 'cmd': '/usr/bin/python3 -c from multiprocessing.resource_tracker import main;main(3) '}
+after exit 7 source, worker and tracker reaped; group absent
+fixture_exit=0

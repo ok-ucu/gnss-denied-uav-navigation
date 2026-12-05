@@ -1,0 +1,14 @@
+# Isolated source and observer baselines
+git -C <OPERATOR_HOME>/visual/gnss-denied-uav-navigation worktree add -b fix/legacy-vio-probe-shutdown /tmp/legacy-vio-cleanup-fix-20261205 b71c118638385897b6de88468fb91afe76b918dd
+# Run each variant using the pinned camera image, no network or simulator
+out=<OPERATOR_HOME>/visual/legacy-vio-cleanup-repair-20261205
+candidate=/tmp/legacy-vio-cleanup-fix-20261205/integration
+image=sha256:1653eb3241db282628fab9a528328aede57d556c0f16bdaa3e0d7ef3c49faed9
+for variant in before after; do
+  docker run --rm --pull=never --network none --cap-drop ALL --mount "type=bind,src=$out,dst=/evidence,readonly" --mount "type=bind,src=$candidate,dst=/candidate,readonly" --entrypoint /bin/bash "$image" -c 'set -e; source /opt/ros/jazzy/setup.bash; export ROS_DOMAIN_ID=173 GZ_PARTITION=isolated-lifecycle; exec timeout 35 python3 -B /evidence/ros-lifecycle.py "$1"' _ "$variant"
+done
+cd /tmp/legacy-vio-cleanup-fix-20261205
+PYTHONPATH=integration:integration/tests python3 -B -m unittest -v test_source_cleanup
+PYTHONPATH="$out/baseline-module:integration:integration/tests" python3 -B -m unittest -v test_source_cleanup.SourceCleanupTests.test_probe_bridge_cleanup_propagates_child_failure_and_forced_stop
+git diff --check b71c118638385897b6de88468fb91afe76b918dd 13906d34b42b6581a860918b19fb94d7f30ae4fc
+sha256sum -c "$out/original-zip.sha256"

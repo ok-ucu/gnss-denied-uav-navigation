@@ -1,0 +1,643 @@
+snapshot watcher pid=430
+2026-12-05T00:03:34,922162881+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    491     397     491     491 Rsl  python3
+    648       1     595     595 Z    python3
+   1528     397     397     397 S    sleep
+   1531     430     423     423 R    ps
+2026-12-05T00:03:35,327945485+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1536     397     397     397 S    sleep
+   1538     430     423     423 R    ps
+2026-12-05T00:03:35,733474182+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1543     397     397     397 S    sleep
+   1545     430     423     423 R    ps
+2026-12-05T00:03:36,139348912+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1550     397     397     397 S    sleep
+   1552     430     423     423 R    ps
+2026-12-05T00:03:36,545179184+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1558     397     397     397 S    sleep
+   1559     430     423     423 R    ps
+2026-12-05T00:03:36,951027579+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1565     430     423     423 R    ps
+   1566     397     397     397 S    sleep
+2026-12-05T00:03:37,356981891+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1572     430     423     423 R    ps
+   1573     397     397     397 S    sleep
+2026-12-05T00:03:37,762952813+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1579     430     423     423 R    ps
+   1580     397     397     397 S    sleep
+2026-12-05T00:03:38,168717417+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1586     430     423     423 R    ps
+   1587     397     397     397 R    sleep
+2026-12-05T00:03:38,574513202+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Rs   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1593     430     423     423 R    ps
+2026-12-05T00:03:38,980117702+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1598     397     397     397 S    sleep
+   1600     430     423     423 R    ps
+2026-12-05T00:03:39,385851215+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1605     397     397     397 S    sleep
+   1607     430     423     423 R    ps
+2026-12-05T00:03:39,791930292+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1612     397     397     397 S    sleep
+   1614     430     423     423 R    ps
+2026-12-05T00:03:40,198746288+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1619     397     397     397 S    sleep
+   1621     430     423     423 R    ps
+2026-12-05T00:03:40,604501035+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1626     397     397     397 S    sleep
+   1628     430     423     423 R    ps
+2026-12-05T00:03:41,010285887+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1633     397     397     397 S    sleep
+   1635     430     423     423 R    ps
+2026-12-05T00:03:41,416165608+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1640     397     397     397 S    sleep
+   1642     430     423     423 R    ps
+2026-12-05T00:03:41,821950362+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1647     397     397     397 S    sleep
+   1649     430     423     423 R    ps
+2026-12-05T00:03:42,227906581+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1654     397     397     397 S    sleep
+   1656     430     423     423 R    ps
+2026-12-05T00:03:42,634453742+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1661     397     397     397 S    sleep
+   1663     430     423     423 R    ps
+2026-12-05T00:03:43,040289904+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1668     397     397     397 S    sleep
+   1670     430     423     423 R    ps
+2026-12-05T00:03:43,446128682+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1675     397     397     397 S    sleep
+   1677     430     423     423 R    ps
+2026-12-05T00:03:43,852091404+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1682     397     397     397 S    sleep
+   1684     430     423     423 R    ps
+2026-12-05T00:03:44,257874506+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1689     397     397     397 S    sleep
+   1691     430     423     423 R    ps
+2026-12-05T00:03:44,663581852+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1696     397     397     397 S    sleep
+   1698     430     423     423 R    ps
+2026-12-05T00:03:45,069394030+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1703     397     397     397 S    sleep
+   1705     430     423     423 R    ps
+2026-12-05T00:03:45,475277228+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1710     397     397     397 S    sleep
+   1712     430     423     423 R    ps
+2026-12-05T00:03:45,881187445+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1717     397     397     397 S    sleep
+   1719     430     423     423 R    ps
+2026-12-05T00:03:46,287105719+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1724     397     397     397 S    sleep
+   1726     430     423     423 R    ps
+2026-12-05T00:03:46,692773339+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1731     397     397     397 S    sleep
+   1733     430     423     423 R    ps
+2026-12-05T00:03:47,098517591+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1738     397     397     397 S    sleep
+   1740     430     423     423 R    ps
+2026-12-05T00:03:47,504254302+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1745     397     397     397 S    sleep
+   1747     430     423     423 R    ps
+2026-12-05T00:03:47,910084752+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1752     397     397     397 S    sleep
+   1754     430     423     423 R    ps
+2026-12-05T00:03:48,316038314+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1759     397     397     397 S    sleep
+   1761     430     423     423 R    ps
+2026-12-05T00:03:48,721886812+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1766     397     397     397 S    sleep
+   1768     430     423     423 R    ps
+2026-12-05T00:03:49,127639489+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1773     397     397     397 S    sleep
+   1775     430     423     423 R    ps
+2026-12-05T00:03:49,533775424+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1780     397     397     397 S    sleep
+   1782     430     423     423 R    ps
+2026-12-05T00:03:49,939555339+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1787     397     397     397 S    sleep
+   1789     430     423     423 R    ps
+2026-12-05T00:03:50,345879030+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1794     397     397     397 S    sleep
+   1796     430     423     423 R    ps
+2026-12-05T00:03:50,752077660+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1801     397     397     397 S    sleep
+   1803     430     423     423 R    ps
+2026-12-05T00:03:51,157910918+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1808     397     397     397 S    sleep
+   1810     430     423     423 R    ps
+2026-12-05T00:03:51,563593369+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1815     397     397     397 S    sleep
+   1817     430     423     423 R    ps
+2026-12-05T00:03:51,969470367+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1822     397     397     397 S    sleep
+   1824     430     423     423 R    ps
+2026-12-05T00:03:52,375183981+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1829     397     397     397 S    sleep
+   1831     430     423     423 R    ps
+2026-12-05T00:03:52,784049685+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1836     397     397     397 S    sleep
+   1838     430     423     423 R    ps
+2026-12-05T00:03:53,192001327+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1843     397     397     397 S    sleep
+   1845     430     423     423 R    ps
+2026-12-05T00:03:53,597760653+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1850     397     397     397 S    sleep
+   1852     430     423     423 R    ps
+2026-12-05T00:03:54,003623220+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1857     397     397     397 S    sleep
+   1859     430     423     423 R    ps
+2026-12-05T00:03:54,409338513+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1864     397     397     397 S    sleep
+   1866     430     423     423 R    ps
+2026-12-05T00:03:54,815195337+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Ssl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1869     397     397     397 S    python3
+   1870    1869     397     397 Sl   gz-transport-se
+   1879     430     423     423 R    ps
+2026-12-05T00:03:55,221099604+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1881     397     397     397 R    python3
+   1883     430     423     423 R    ps
+2026-12-05T00:03:55,627068172+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1881     397     397     397 S    python3
+   1886     430     423     423 R    ps
+2026-12-05T00:03:56,032750965+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1881     397     397     397 S    python3
+   1889     430     423     423 R    ps
+2026-12-05T00:03:56,438488326+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1881     397     397     397 S    python3
+   1892     430     423     423 R    ps
+2026-12-05T00:03:56,844108701+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1881     397     397     397 S    python3
+   1895     430     423     423 R    ps
+2026-12-05T00:03:57,249791323+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1881     397     397     397 S    python3
+   1898     430     423     423 R    ps
+2026-12-05T00:03:57,655638317+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1881     397     397     397 S    python3
+   1901     430     423     423 R    ps
+2026-12-05T00:03:58,061315081+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1881     397     397     397 S    python3
+   1904     430     423     423 R    ps
+2026-12-05T00:03:58,467226254+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1881     397     397     397 S    python3
+   1907     430     423     423 R    ps
+2026-12-05T00:03:58,873030593+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1881     397     397     397 S    python3
+   1910     430     423     423 R    ps
+2026-12-05T00:03:59,278790653+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1881     397     397     397 S    python3
+   1913     430     423     423 R    ps
+2026-12-05T00:03:59,684417187+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1881     397     397     397 S    python3
+   1916     430     423     423 R    ps
+2026-12-05T00:04:00,090276275+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1881     397     397     397 S    python3
+   1919     430     423     423 R    ps
+2026-12-05T00:04:00,496152115+00:00
+    PID    PPID    PGID     SID STAT COMMAND
+      1       0       1       1 Rsl  ruby
+    334       1     317     317 Sl   python3
+    397       0     397     397 Ss   bash
+    423       0     423     423 Ss   timeout
+    430     423     423     423 S    bash
+    648       1     595     595 Z    python3
+   1921     397     397     397 R    python3
+   1923     430     423     423 R    ps
+1

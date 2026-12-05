@@ -1,0 +1,5 @@
+Owned process group 532 required forced shutdown
+Owned group 532 not confirmed stopped; skipping unbounded wait
+pid=530 exit=1
+pid=497 exit=0
+pid=455 exit=0

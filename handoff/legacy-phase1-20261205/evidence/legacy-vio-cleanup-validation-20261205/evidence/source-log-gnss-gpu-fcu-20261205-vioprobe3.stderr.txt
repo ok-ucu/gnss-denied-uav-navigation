@@ -1,0 +1,7 @@
+bind port 5760 for 0
+Serial port 0 on TCP port 5760
+bind port 5762 for 2
+Serial port 2 on TCP port 5762
+bind port 5763 for 3
+Serial port 3 on TCP port 5763
+validate_structures:498: Validating structures

@@ -1,0 +1,10 @@
+test_errexit_and_pipefail_remain_active_during_setup (test_ros_source_bootstrap.RosSourceBootstrapTests.test_errexit_and_pipefail_remain_active_during_setup) ... ok
+test_missing_setup_is_fatal (test_ros_source_bootstrap.RosSourceBootstrapTests.test_missing_setup_is_fatal) ... ok
+test_nounset_is_restored (test_ros_source_bootstrap.RosSourceBootstrapTests.test_nounset_is_restored) ... ok
+test_setup_return_status_is_propagated (test_ros_source_bootstrap.RosSourceBootstrapTests.test_setup_return_status_is_propagated) ... ok
+test_unset_optional_hook_variable_and_environment_export (test_ros_source_bootstrap.RosSourceBootstrapTests.test_unset_optional_hook_variable_and_environment_export) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.010s
+
+OK

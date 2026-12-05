@@ -1,0 +1,26 @@
+[
+  {
+    "t": 48.2,
+    "wall": 19240.23221568,
+    "ready": false,
+    "reason": "sensor/clock warmup"
+  },
+  {
+    "t": 48.8,
+    "wall": 19241.242354346,
+    "ready": false,
+    "reason": "inliers"
+  },
+  {
+    "t": 49.2,
+    "wall": 19242.119243778,
+    "ready": true,
+    "reason": "readiness passed"
+  },
+  {
+    "t": 73.1,
+    "wall": 19293.467272088,
+    "ready": false,
+    "reason": "isolated IMU receiver closed/failed"
+  }
+]

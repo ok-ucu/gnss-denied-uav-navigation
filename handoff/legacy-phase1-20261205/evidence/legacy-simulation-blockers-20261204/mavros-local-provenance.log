@@ -1,0 +1,50 @@
+
+image=gnss-phase1-mavros:linux-gpu
+sha256:24bb7bb83a97e900fdf9a0b2c932101c70cb06c17bb4c5aeb7cfb9bc000e2af7 linux/amd64 ["gnss-phase1-mavros:linux-gpu"]
+
+/opt/phase1/architecture.txt
+x86_64
+
+/opt/phase1/base-image.txt
+ros@sha256:00b8d47a6e6384a2834e3d01fa87ae767876543baa574f2d64a75c04ea33c698
+
+/opt/phase1/ros-versions.json
+{
+  "mavros": "2.16.0",
+  "mavros_msgs": "2.16.0",
+  "libmavconn": "2.16.0"
+}
+
+/opt/phase1/overlay-source.sha256
+bd3c3d9bcc8328d0db4bb120034a38b54d6a3e3dd584d6894898ac83d26fa402  /tmp/mavros_time_patch/src/sys_time.cpp
+ros-jazzy-libmavconn	2.16.0-1noble.20260927.163522
+ros-jazzy-mavros	2.16.0-1noble.20260927.165620
+ros-jazzy-mavros-extras	2.16.0-1noble.20260927.172724
+ros-jazzy-mavros-msgs	2.16.0-1noble.20260927.163555
+0439624d0179d51e9f1996e9defafffd8790881d31057caf4ce2787450b77f83  /tmp/patch_install/gnss_mavros_time_patch/lib/libgnss_mavros_time_patch.so
+metadata_probe_exit=0
+
+image=gnss-p1-transport-amd64:fusion-build01
+sha256:eeba41819880d63018915092d383c5fc6d0a327ec7d230ebe349669975685aaf linux/amd64 ["gnss-p1-transport-amd64:fusion-build01"]
+
+/opt/phase1/architecture.txt
+x86_64
+
+/opt/phase1/base-image.txt
+ros@sha256:00b8d47a6e6384a2834e3d01fa87ae767876543baa574f2d64a75c04ea33c698
+
+/opt/phase1/ros-versions.json
+{
+  "mavros": "2.16.0",
+  "mavros_msgs": "2.16.0",
+  "libmavconn": "2.16.0"
+}
+
+/opt/phase1/overlay-source.sha256
+bd3c3d9bcc8328d0db4bb120034a38b54d6a3e3dd584d6894898ac83d26fa402  /tmp/mavros_time_patch/src/sys_time.cpp
+ros-jazzy-libmavconn	2.16.0-1noble.20260927.163522
+ros-jazzy-mavros	2.16.0-1noble.20261105.153218
+ros-jazzy-mavros-extras	2.16.0-1noble.20261105.160349
+ros-jazzy-mavros-msgs	2.16.0-1noble.20261105.061508
+0439624d0179d51e9f1996e9defafffd8790881d31057caf4ce2787450b77f83  /tmp/patch_install/gnss_mavros_time_patch/lib/libgnss_mavros_time_patch.so
+metadata_probe_exit=0

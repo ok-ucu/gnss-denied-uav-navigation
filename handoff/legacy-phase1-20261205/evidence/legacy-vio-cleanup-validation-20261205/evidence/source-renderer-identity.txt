@@ -1,0 +1,5 @@
+{"path": "/tmp/render_gl_identity.txt", "is_file": true, "bytes": 140}
+host_monotonic_ns=18496801988623
+vendor=NVIDIA Corporation
+renderer=Quadro T2000 with Max-Q Design/PCIe/SSE2
+version=4.5.0 NVIDIA 595.99.02

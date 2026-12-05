@@ -1,0 +1,168 @@
++ (( attempt=0 ))
++ (( attempt<15 ))
+++ timeout 3 gz topic -l
+Couldn't find a preferred IP via the getifaddrs() call; I'm assuming that your IP address is 127.0.0.1.  This should work for local processes, but will almost certainly not work if you have remote processes.Report to the disc-zmq development team to seek a fix.
+Couldn't find a preferred IP via the getifaddrs() call; I'm assuming that your IP address is 127.0.0.1.  This should work for local processes, but will almost certainly not work if you have remote processes.Report to the disc-zmq development team to seek a fix.
+Couldn't find a preferred IP via the getifaddrs() call; I'm assuming that your IP address is 127.0.0.1.  This should work for local processes, but will almost certainly not work if you have remote processes.Report to the disc-zmq development team to seek a fix.
+Couldn't find a preferred IP via the getifaddrs() call; I'm assuming that your IP address is 127.0.0.1.  This should work for local processes, but will almost certainly not work if you have remote processes.Report to the disc-zmq development team to seek a fix.
++ topics='/gazebo/resource_paths
+/model/camera_drone/odometry
+/model/camera_drone/odometry_with_covariance
+/model/camera_drone/pose
+/world/camera_world/stats
+/camera/image_raw
+/clock
+/imu'
++ grep -qx /camera/image_raw
++ grep -qx /imu
++ break
++ date -Ins
+2026-12-04T20:16:55,377809726+00:00
++ printf '%s\n' '/gazebo/resource_paths
+/model/camera_drone/odometry
+/model/camera_drone/odometry_with_covariance
+/model/camera_drone/pose
+/world/camera_world/stats
+/camera/image_raw
+/clock
+/imu'
+/gazebo/resource_paths
+/model/camera_drone/odometry
+/model/camera_drone/odometry_with_covariance
+/model/camera_drone/pose
+/world/camera_world/stats
+/camera/image_raw
+/clock
+/imu
++ timeout 4 ros2 topic list -t --no-daemon
+[WARN] [1796415415.941057249] [rcl]: ROS_LOCALHOST_ONLY is deprecated but still honored if it is enabled. Use ROS_AUTOMATIC_DISCOVERY_RANGE and ROS_STATIC_PEERS instead.
+[WARN] [1796415415.941083553] [rcl]: 'localhost_only' is enabled, 'automatic_discovery_range' and 'static_peers' will be ignored.
+/camera/image_raw [sensor_msgs/msg/Image]
+/clock [rosgraph_msgs/msg/Clock]
+/imu [sensor_msgs/msg/Imu]
+/parameter_events [rcl_interfaces/msg/ParameterEvent]
+/rosout [rcl_interfaces/msg/Log]
++ timeout 38 python3 -B /evidence/collect.py
+[WARN] [1796415416.964083176] [rcl]: ROS_LOCALHOST_ONLY is deprecated but still honored if it is enabled. Use ROS_AUTOMATIC_DISCOVERY_RANGE and ROS_STATIC_PEERS instead.
+[WARN] [1796415416.964120827] [rcl]: 'localhost_only' is enabled, 'automatic_discovery_range' and 'static_peers' will be ignored.
+{
+  "warmup_seen": [
+    "/camera/image_raw",
+    "/clock",
+    "/imu"
+  ],
+  "window_s": 20.0,
+  "topics": {
+    "/camera/image_raw": {
+      "messages": 605,
+      "invalid_stamps": 0,
+      "invalid_payloads": 0,
+      "first_arrival_ms_from_start": 32.20135,
+      "last_arrival_ms_before_end": 5.749436,
+      "arrival": {
+        "rate_hz": 30.257414633383238,
+        "duplicates": 0,
+        "backward": 0,
+        "median_gap_ms": 33.0067605,
+        "p95_gap_ms": 33.874487,
+        "max_gap_ms": 50.855422,
+        "gaps_over_100ms": 0
+      },
+      "stamp": {
+        "rate_hz": 30.303030303030305,
+        "duplicates": 0,
+        "backward": 0,
+        "median_gap_ms": 33.0,
+        "p95_gap_ms": 33.0,
+        "max_gap_ms": 33.0,
+        "gaps_over_100ms": 0
+      }
+    },
+    "/imu": {
+      "messages": 3995,
+      "invalid_stamps": 0,
+      "invalid_payloads": 0,
+      "first_arrival_ms_from_start": 0.407128,
+      "last_arrival_ms_before_end": 2.024549,
+      "arrival": {
+        "rate_hz": 199.7242832472957,
+        "duplicates": 0,
+        "backward": 0,
+        "median_gap_ms": 5.0014595,
+        "p95_gap_ms": 7.011622,
+        "max_gap_ms": 9.843174,
+        "gaps_over_100ms": 0
+      },
+      "stamp": {
+        "rate_hz": 200.0,
+        "duplicates": 0,
+        "backward": 0,
+        "median_gap_ms": 5.0,
+        "p95_gap_ms": 5.0,
+        "max_gap_ms": 5.0,
+        "gaps_over_100ms": 0
+      }
+    },
+    "/clock": {
+      "messages": 19967,
+      "invalid_stamps": 0,
+      "invalid_payloads": 0,
+      "first_arrival_ms_from_start": 0.553953,
+      "last_arrival_ms_before_end": 0.358336,
+      "arrival": {
+        "rate_hz": 998.3455389826706,
+        "duplicates": 0,
+        "backward": 0,
+        "median_gap_ms": 0.995469,
+        "p95_gap_ms": 1.088178,
+        "max_gap_ms": 8.490474,
+        "gaps_over_100ms": 0
+      },
+      "stamp": {
+        "rate_hz": 999.6495268612628,
+        "duplicates": 0,
+        "backward": 0,
+        "median_gap_ms": 1.0,
+        "p95_gap_ms": 1.0,
+        "max_gap_ms": 2.0,
+        "gaps_over_100ms": 0
+      }
+    }
+  }
+}
++ date -Ins
+2026-12-04T20:17:20,227975950+00:00
++ for metric in memory.current memory.peak cpu.stat
++ printf '\n%s\n' memory.current
+
+memory.current
++ cat /sys/fs/cgroup/memory.current
+207015936
++ for metric in memory.current memory.peak cpu.stat
++ printf '\n%s\n' memory.peak
+
+memory.peak
++ cat /sys/fs/cgroup/memory.peak
+251482112
++ for metric in memory.current memory.peak cpu.stat
++ printf '\n%s\n' cpu.stat
+
+cpu.stat
++ cat /sys/fs/cgroup/cpu.stat
+usage_usec 41936306
+user_usec 37059324
+system_usec 4876981
+nice_usec 0
+core_sched.force_idle_usec 0
+nr_periods 282
+nr_throttled 0
+throttled_usec 0
+nr_bursts 0
+burst_usec 0
++ nvidia-smi --query-gpu=name,memory.used,memory.total --format=csv
+name, memory.used [MiB], memory.total [MiB]
+Quadro T2000 with Max-Q Design, 157 MiB, 4096 MiB
++ for pid in "${pids[@]}"
++ kill -0 34
++ for pid in "${pids[@]}"
++ kill -0 35

@@ -1,0 +1,127 @@
++ (( attempt=0 ))
++ (( attempt<15 ))
+++ timeout 3 gz topic -l
+Couldn't find a preferred IP via the getifaddrs() call; I'm assuming that your IP address is 127.0.0.1.  This should work for local processes, but will almost certainly not work if you have remote processes.Report to the disc-zmq development team to seek a fix.
+Couldn't find a preferred IP via the getifaddrs() call; I'm assuming that your IP address is 127.0.0.1.  This should work for local processes, but will almost certainly not work if you have remote processes.Report to the disc-zmq development team to seek a fix.
+Couldn't find a preferred IP via the getifaddrs() call; I'm assuming that your IP address is 127.0.0.1.  This should work for local processes, but will almost certainly not work if you have remote processes.Report to the disc-zmq development team to seek a fix.
+Couldn't find a preferred IP via the getifaddrs() call; I'm assuming that your IP address is 127.0.0.1.  This should work for local processes, but will almost certainly not work if you have remote processes.Report to the disc-zmq development team to seek a fix.
++ topics='/gazebo/resource_paths
+/model/camera_drone/odometry
+/model/camera_drone/odometry_with_covariance
+/model/camera_drone/pose
+/world/camera_world/stats
+/camera/image_raw
+/clock
+/imu'
++ grep -qx /camera/image_raw
++ grep -qx /imu
++ break
++ date -Ins
+2026-12-04T19:52:11,743349349+00:00
++ printf '%s\n' '/gazebo/resource_paths
+/model/camera_drone/odometry
+/model/camera_drone/odometry_with_covariance
+/model/camera_drone/pose
+/world/camera_world/stats
+/camera/image_raw
+/clock
+/imu'
+/gazebo/resource_paths
+/model/camera_drone/odometry
+/model/camera_drone/odometry_with_covariance
+/model/camera_drone/pose
+/world/camera_world/stats
+/camera/image_raw
+/clock
+/imu
++ timeout 4 ros2 topic list -t --no-daemon
+[WARN] [1796413932.300700834] [rcl]: ROS_LOCALHOST_ONLY is deprecated but still honored if it is enabled. Use ROS_AUTOMATIC_DISCOVERY_RANGE and ROS_STATIC_PEERS instead.
+[WARN] [1796413932.300728331] [rcl]: 'localhost_only' is enabled, 'automatic_discovery_range' and 'static_peers' will be ignored.
+/camera/image_raw [sensor_msgs/msg/Image]
+/clock [rosgraph_msgs/msg/Clock]
+/imu [sensor_msgs/msg/Imu]
+/parameter_events [rcl_interfaces/msg/ParameterEvent]
+/rosout [rcl_interfaces/msg/Log]
++ for topic in /camera/image_raw /imu /clock
++ field=header
++ case "$topic" in
++ type=sensor_msgs/msg/Image
++ status=0
++ timeout 9 ros2 topic echo --once --no-daemon --qos-reliability best_effort --field header /camera/image_raw sensor_msgs/msg/Image
+[WARN] [1796413933.470037768] [rcl]: ROS_LOCALHOST_ONLY is deprecated but still honored if it is enabled. Use ROS_AUTOMATIC_DISCOVERY_RANGE and ROS_STATIC_PEERS instead.
+[WARN] [1796413933.470066332] [rcl]: 'localhost_only' is enabled, 'automatic_discovery_range' and 'static_peers' will be ignored.
+stamp:
+  sec: 3
+  nanosec: 928000000
+frame_id: camera_drone/body/camera
+---
++ echo 'topic=/camera/image_raw exit=0'
+topic=/camera/image_raw exit=0
++ (( status ))
++ for topic in /camera/image_raw /imu /clock
++ field=header
++ case "$topic" in
++ type=sensor_msgs/msg/Imu
++ status=0
++ timeout 9 ros2 topic echo --once --no-daemon --qos-reliability best_effort --field header /imu sensor_msgs/msg/Imu
+[WARN] [1796413936.977713143] [rcl]: ROS_LOCALHOST_ONLY is deprecated but still honored if it is enabled. Use ROS_AUTOMATIC_DISCOVERY_RANGE and ROS_STATIC_PEERS instead.
+[WARN] [1796413936.977745141] [rcl]: 'localhost_only' is enabled, 'automatic_discovery_range' and 'static_peers' will be ignored.
+stamp:
+  sec: 6
+  nanosec: 895000000
+frame_id: camera_drone/body/imu
+---
++ echo 'topic=/imu exit=0'
+topic=/imu exit=0
++ (( status ))
++ for topic in /camera/image_raw /imu /clock
++ field=header
++ case "$topic" in
++ type=rosgraph_msgs/msg/Clock
++ field=clock
++ status=0
++ timeout 9 ros2 topic echo --once --no-daemon --qos-reliability best_effort --field clock /clock rosgraph_msgs/msg/Clock
+[WARN] [1796413939.930295081] [rcl]: ROS_LOCALHOST_ONLY is deprecated but still honored if it is enabled. Use ROS_AUTOMATIC_DISCOVERY_RANGE and ROS_STATIC_PEERS instead.
+[WARN] [1796413939.930343070] [rcl]: 'localhost_only' is enabled, 'automatic_discovery_range' and 'static_peers' will be ignored.
+sec: 9
+nanosec: 894000000
+---
++ echo 'topic=/clock exit=0'
+topic=/clock exit=0
++ (( status ))
++ date -Ins
+2026-12-04T19:52:22,485361341+00:00
++ for metric in memory.current memory.peak cpu.stat
++ printf '\n%s\n' memory.current
+
+memory.current
++ cat /sys/fs/cgroup/memory.current
+213188608
++ for metric in memory.current memory.peak cpu.stat
++ printf '\n%s\n' memory.peak
+
+memory.peak
++ cat /sys/fs/cgroup/memory.peak
+257826816
++ for metric in memory.current memory.peak cpu.stat
++ printf '\n%s\n' cpu.stat
+
+cpu.stat
++ cat /sys/fs/cgroup/cpu.stat
+usage_usec 14687057
+user_usec 12927366
+system_usec 1759690
+nice_usec 0
+core_sched.force_idle_usec 0
+nr_periods 141
+nr_throttled 0
+throttled_usec 0
+nr_bursts 0
+burst_usec 0
++ nvidia-smi --query-gpu=name,memory.used,memory.total --format=csv
+name, memory.used [MiB], memory.total [MiB]
+Quadro T2000 with Max-Q Design, 157 MiB, 4096 MiB
++ for pid in "${pids[@]}"
++ kill -0 34
++ for pid in "${pids[@]}"
++ kill -0 35

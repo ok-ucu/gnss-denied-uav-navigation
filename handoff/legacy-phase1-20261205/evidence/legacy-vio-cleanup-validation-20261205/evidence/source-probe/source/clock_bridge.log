@@ -1,0 +1,3 @@
+[INFO] [1796428941.982766988] [vio_sensor_bridge]: Creating GZ->ROS Bridge: [/world/iris_runway/model/iris_with_gimbal/model/iris_with_standoffs/link/imu_link/sensor/imu_sensor/imu (gz.msgs.IMU) -> /integration/vio_imu (sensor_msgs/msg/Imu)] (Lazy 0)
+[INFO] [1796428941.987556822] [vio_sensor_bridge]: Creating GZ->ROS Bridge: [/clock (gz.msgs.Clock) -> /clock (rosgraph_msgs/msg/Clock)] (Lazy 0)
+[INFO] [1796429001.125505008] [rclcpp]: signal_handler(SIGINT/SIGTERM)

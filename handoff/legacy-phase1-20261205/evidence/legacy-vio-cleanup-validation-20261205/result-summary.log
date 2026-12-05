@@ -1,0 +1,110 @@
+source_continuity: FAIL
+checks: {'FAIL': 1, 'PASS': 61}
+{"name": "collection_exits_and_cleanup", "status": "FAIL", "detail": null}
+{"name": "stamp_order_unique", "status": "PASS", "detail": null}
+{"name": "independent_delivery", "status": "PASS", "detail": {"source": 313, "received": 313}}
+counts {"source": 313, "independent": 313, "frames": 325}
+capture_duration_wall_s 60.04806698599714
+startup_wall_s 2.032827871000336
+publication_gaps_wall_s {"n": 313, "p50": 0.187462941998092, "p95": 0.20707297240005573, "p99": 0.2635374885580676, "max": 0.2974307829972531}
+subscriber_gaps_wall_s {"n": 313, "p50": 0.18747895599881303, "p95": 0.20718111240130382, "p99": 0.2634992065996629, "max": 0.2976732409988472}
+source_rate_wall_hz 5.37844205999121
+publication_to_subscriber_wall_s {"n": 313, "p50": 0.0005632200009131338, "p95": 0.0008017371997993902, "p99": 0.02118200132288611, "max": 0.02841627499947208}
+evidence/source-probe/source/configuration.json {
+  "duration": 60.0,
+  "ground_z": 0.001,
+  "faults": [],
+  "started_monotonic_s": 18567.884640448,
+  "profile": true,
+  "async_diagnostics": true,
+  "reliable_camera": true,
+  "session": "b16c0d89-fbcf-41c8-a6e3-15b71d1de127",
+  "isolated_imu": true,
+  "probe_owned_bridge": true,
+  "min_odom_subscribers": 1,
+  "min_epoch_subscribers": 0,
+  "horizontal_gt_input": false,
+  "external_nav": false,
+  "fx": 205.4696,
+  "gate": "3 frames + 250ms, <=200ms sim image age, 500ms wall watchdog",
+  "publication_max_age_sim_s": 0.18,
+  "observer_max_age_sim_s": 0.2,
+  "delivery_budget_note": "20ms simulation-age reserve at publication, not a guaranteed DDS deadline",
+  "angular_covariance_policy": "Measured aligned IMU angular velocity FRD, diagonal variance100(rad/s)^2 is conservative uncalibrated compatibility policy, not sensor noise calibration",
+  "limitations": "GT height, known sensor initial yaw=90deg/Rx(pi); distributed audit is not semantic shadow detection",
+  "profile_pid": 595,
+  "frame_thread_native_id": 595,
+  "source_sha256": {
+    "run_vio_stream.py": "04f4225ea88de9da036504460e0c4f79a32e148377480aea8ddd0bf8364f4d56",
+    "vio_quality_gate.py": "f0ddfb4b6ce0c7141373a359c240daaa50fe83f455c9d7f3e5d7dbddd632cb30",
+    "vio_sensor_capture.py": "b067bac553b7b338aab31f692e51833c60c68edfbd7bdbb3586f77f385f1a2f7",
+    "vio_core.py": "1bddfbbcf12fad27bf5c769a1718f11d9592f2bee54bdb238781b11f5dc40efa",
+    "vio_frontend.py": "db69d2c5a11ce2ad20cc3f94d78f35aa2b07b6755931372b7e5f3fc0a3d11682",
+    "vio_ros_source.py": "a7957f2c8973227cd0754a549d1c9ad403e1c3f7a49e24aa1a092d2d4d984bbe",
+    "vio_ros_out.py": "2356fdb2e75652e08fcefdeaf97cc6cb9b79ade710117cc9aeaaea94cb35d3b3",
+    "isolated_imu.py": "25552b631e46f099002b54f47cb84a7a6fe6c5d12b35dfabf94e0ae8b3b068f0"
+  },
+  "fixed_mount_calibration": "/tmp/gnss-vio-source-20261205-vioprobe3/mount.json",
+  "fault_file": null,
+  "world_gt_attitude_used_for_camera_depth": false,
+  "attitude_source": "Gazebo IMU orientation relative to initial sensor, known SDF spawn reference",
+  "vertical_aid": "Gazebo GT Z only"
+}
+evidence/source-probe/cleanup.log Owned process group 595 required forced shutdown
+Owned group 595 not confirmed stopped; skipping unbounded wait
+pid=593 exit=0
+pid=540 exit=0
+pid=491 exit=0
+evidence/source-probe/collection.exit 1
+evidence/source-probe/disarmed-before/result.json {
+  "status": "PASS",
+  "decision": "HOLD",
+  "execution_allowed": false,
+  "forwarding_enabled": false,
+  "expected_system": 1,
+  "expected_component": 1,
+  "authentication": "CRC/framing + expected source/role; no cryptographic authentication",
+  "heartbeats": 4,
+  "bad_data": 0,
+  "first_host": 18539.36004237,
+  "last_host": 18543.678479182,
+  "bytes": 205
+}
+evidence/source-probe/disarmed-after/result.json {
+  "status": "PASS",
+  "decision": "HOLD",
+  "execution_allowed": false,
+  "forwarding_enabled": false,
+  "expected_system": 1,
+  "expected_component": 1,
+  "authentication": "CRC/framing + expected source/role; no cryptographic authentication",
+  "heartbeats": 4,
+  "bad_data": 0,
+  "first_host": 18662.661819816,
+  "last_host": 18666.865689946,
+  "bytes": 109
+}
+evidence/source-disarmed-before/result.json {
+  "status": "PASS",
+  "decision": "HOLD",
+  "execution_allowed": false,
+  "forwarding_enabled": false,
+  "expected_system": 1,
+  "expected_component": 1,
+  "authentication": "CRC/framing + expected source/role; no cryptographic authentication",
+  "heartbeats": 5,
+  "bad_data": 0,
+  "first_host": 18498.295943832,
+  "last_host": 18502.285905369,
+  "bytes": 105
+}
+evidence/SOURCE_RUNTIME_RESULT.json {
+  "decision": "HOLD",
+  "execution_allowed": false,
+  "forwarding_enabled": false,
+  "startup": "PASS",
+  "vio_source": "FAIL",
+  "cleanup": "PASS",
+  "error": "source-probe failed (exit 1); STOP, evidence retained",
+  "cleanup_errors": []
+}

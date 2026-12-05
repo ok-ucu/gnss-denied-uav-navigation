@@ -1,0 +1,2 @@
+launcher_exit=1
+snapshot_exit=0

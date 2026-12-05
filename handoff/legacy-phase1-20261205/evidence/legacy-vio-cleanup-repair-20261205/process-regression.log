@@ -1,0 +1,12 @@
+test_bridge_default_session_unchanged_and_shared_stop_does_not_kill_parent (test_source_cleanup.SourceCleanupTests.test_bridge_default_session_unchanged_and_shared_stop_does_not_kill_parent) ... ok
+test_crashed_capture_retains_bridge_in_owned_group_and_cleanup_spares_control (test_source_cleanup.SourceCleanupTests.test_crashed_capture_retains_bridge_in_owned_group_and_cleanup_spares_control) ... ok
+test_hung_export_is_bounded_and_marked_incomplete_not_pass (test_source_cleanup.SourceCleanupTests.test_hung_export_is_bounded_and_marked_incomplete_not_pass) ... ok
+test_missing_truncated_or_wrong_run_export_is_incomplete (test_source_cleanup.SourceCleanupTests.test_missing_truncated_or_wrong_run_export_is_incomplete) ... ok
+test_probe_bridge_cleanup_propagates_child_failure_and_forced_stop (test_source_cleanup.SourceCleanupTests.test_probe_bridge_cleanup_propagates_child_failure_and_forced_stop) ... ok
+test_real_owned_parent_child_and_unrelated_control_across_cleanup_paths (test_source_cleanup.SourceCleanupTests.test_real_owned_parent_child_and_unrelated_control_across_cleanup_paths) ... ok
+test_shared_bridge_without_dedicated_source_session_is_rejected_before_spawn (test_source_cleanup.SourceCleanupTests.test_shared_bridge_without_dedicated_source_session_is_rejected_before_spawn) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 24.848s
+
+OK

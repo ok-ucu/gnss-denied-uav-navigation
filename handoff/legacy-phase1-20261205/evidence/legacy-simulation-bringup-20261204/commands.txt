@@ -1,0 +1,11 @@
+Repository: <OPERATOR_HOME>/visual/gnss-denied-uav-navigation
+Documented passive Gazebo/ROS startup: gazebo/DEMO_GUIDE.md (Gazebo + ROS section only).
+Guarded Gazebo/SITL startup and applicable admission: integration/LINUX_GPU_HANDOFF.md and integration/VIO_SOURCE_PROBE.md.
+Production world bytes:
+  git -C <OPERATOR_HOME>/visual/gnss-denied-uav-navigation show 17138b18946199a5120456329e24fdfa8c32be01:gazebo/worlds/camera_world.sdf > camera_world.sdf
+Actual runtime commands and image pin:
+  bash launch-container.sh > docker-launch.log 2>&1
+  bash retry-explicit-types/launch-container.sh > retry-explicit-types/docker-launch.log 2>&1
+The container executables, environment and exact sensor echo invocations are recorded in launch-container.sh and passive.sh for each attempt. Docker traces are preserved separately.
+SITL image artifact check only:
+  docker run --rm --pull=never --network none --read-only --cap-drop ALL --entrypoint /bin/bash sha256:9fd0c162fa51496d6456fb52001307e56030bf5ed325755a2797e5661435784a -c 'set -e; date -Ins; cat /opt/phase1/ardupilot-commit.txt; sha256sum -c /opt/phase1/firmware.sha256; grep -F "[  PASSED  ] 5 tests." /opt/phase1/parser-tests.txt'
