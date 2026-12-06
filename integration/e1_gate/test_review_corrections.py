@@ -24,9 +24,14 @@ def synthetic_execute(scenario, log=None):
             captured.unlink()
         names = fixture.PLAN['names']
         rows, network = fixture.records(manifest)
-        for record in rows:
+        for kind, record in zip(names, rows):
+            record['Id'] = ('a' if kind == 'physics' else 'b') * 64
+            record['Created'] = '2026-12-07T12:00:00Z'
+            record['Config']['Labels']['com.docker.compose.service'] = kind
             for mount in record['Mounts']:
                 mount['Source'] = mount['Source'].replace(str(fixture.RUN), str(run))
+        network['Containers'] = {rows[0]['Id']: {}}
+        rows[1]['HostConfig']['NetworkMode'] = 'container:' + rows[0]['Id']
         renderer = fixture.RuntimeParsingTests()
         renderer.manifest = manifest
         live = renderer.live_text()
@@ -42,12 +47,26 @@ def synthetic_execute(scenario, log=None):
             elif 'up' in cmd:
                 bin_path.parent.mkdir()
                 bin_path.write_bytes(log)
-                if scenario == 'lost startup response':
+                if scenario in ('lost startup response', 'recover after startup timeout'):
                     raise subprocess.TimeoutExpired(cmd, 90)
             elif cmd[1] == 'inspect':
-                if scenario == 'lost inspect response':
-                    raise subprocess.TimeoutExpired(cmd, 30)
-                out = json.dumps(rows)
+                override = json.loads((run / 'e1-owner.compose.json').read_text())
+                for kind, record in zip(names, rows):
+                    record['Config']['Labels'].update(override['services'][kind]['labels'])
+                if len(cmd) > 5:
+                    if scenario in ('lost inspect response', 'recover after inspect timeout',
+                                    'foreign metadata', 'contradictory metadata', 'terminal unknown'):
+                        raise subprocess.TimeoutExpired(cmd, 30)
+                    out = json.dumps(rows)
+                elif scenario in ('lost startup response', 'lost inspect response'):
+                    raise subprocess.TimeoutExpired(cmd, 10)
+                else:
+                    record = copy.deepcopy(next(row for row in rows if row['Name'] == '/' + cmd[-1]))
+                    if scenario == 'foreign metadata' and cmd[-1] == names['fcu']:
+                        record['Config']['Labels'].pop(gate.OWNER_LABEL)
+                    if scenario == 'contradictory metadata' and cmd[-1] == names['fcu']:
+                        record['Id'] = rows[0]['Id']
+                    out = json.dumps([record])
             elif cmd[1:3] == ['network','inspect']:
                 out = json.dumps([network])
             elif cmd[1] == 'exec':
@@ -80,10 +99,13 @@ def synthetic_execute(scenario, log=None):
         monotonic = iter([0, 0, 1000])
         with patch.object(gate.subprocess, 'run', side_effect=fake_run), \
              patch.object(gate.time, 'monotonic', side_effect=lambda: next(monotonic)), \
-             patch.object(run_source_runtime, 'stop_owned', return_value=[]) as stop:
+             patch.object(run_source_runtime, 'stop_owned', return_value=(
+                 ['INCOMPLETE final inspect'] if scenario == 'terminal unknown' else [])) as stop:
             result = gate.execute(run, copy.deepcopy(fixture.PLAN), manifest,
                                   {'sha256': 'synthetic', 'reference': 'synthetic'}, {})
         evidence = json.loads((run / 'E1_RESULT.json').read_text())
+        if stop.called:
+            evidence['mock_stop_ids'] = [row['Id'] for row in stop.call_args.args[-1]]
         return result, evidence, stop.call_count
 
 
@@ -138,7 +160,7 @@ class ReviewCorrections(unittest.TestCase):
         self.assertEqual(result, ('NOT TESTED', 2))
         self.assertEqual(stops, 0)
         self.assertEqual(report['criteria']['E1.8_cleanup'], 'NOT TESTED')
-        self.assertIn('original container IDs unavailable', report['cleanup_errors'][0])
+        self.assertIn('recover-physics failed (exit timeout)', report['cleanup_errors'][0])
         self.assertEqual(report['owned_after_stop']['exit'], 0)
 
     def test_lost_inspect_response_reports_unconfirmed_cleanup(self):
@@ -157,3 +179,41 @@ class ReviewCorrections(unittest.TestCase):
         result, _, stops = synthetic_execute('clean')
         self.assertEqual(result, ('PASS', 0))
         self.assertEqual(stops, 1)
+
+    def test_resolved_lost_responses_stop_only_recovered_ids(self):
+        for scenario in ('recover after startup timeout', 'recover after inspect timeout'):
+            with self.subTest(scenario=scenario):
+                result, report, stops = synthetic_execute(scenario)
+                self.assertEqual(result, ('NOT TESTED', 2))
+                self.assertEqual(stops, 1)
+                self.assertEqual(report['criteria']['E1.8_cleanup'], 'PASS')
+                self.assertEqual(report['mock_stop_ids'], ['a' * 64, 'b' * 64])
+
+    def test_nonowned_record_is_never_stopped(self):
+        result, report, stops = synthetic_execute('foreign metadata')
+        self.assertEqual(result, ('NOT TESTED', 2))
+        self.assertEqual(stops, 1)
+        self.assertEqual(report['mock_stop_ids'], ['a' * 64])
+        self.assertEqual(report['criteria']['E1.8_cleanup'], 'NOT TESTED')
+
+    def test_contradictory_recovered_ids_are_not_stopped(self):
+        result, report, stops = synthetic_execute('contradictory metadata')
+        self.assertEqual(result, ('NOT TESTED', 2))
+        self.assertEqual(stops, 0)
+        self.assertEqual(report['criteria']['E1.8_cleanup'], 'NOT TESTED')
+
+    def test_unavailable_terminal_state_stays_unconfirmed(self):
+        result, report, _ = synthetic_execute('terminal unknown')
+        self.assertEqual(result, ('NOT TESTED', 2))
+        self.assertEqual(report['criteria']['E1.8_cleanup'], 'NOT TESTED')
+
+    def test_documented_branch_contract_against_existing_guard(self):
+        from launch_phase1 import validate_branch
+        manifest = json.loads(fixture.MANIFEST.read_text())
+        expected = manifest['source']['integration_branch']
+        self.assertEqual(expected, 'phase1-integration-merge')
+        validate_branch(expected)
+        for branch in ('gazebo-sitl-integration', 'fix/example', ''):
+            with self.subTest(branch=branch):
+                self.assertNotEqual(branch, expected)
+        validate_branch('gazebo-sitl-integration')  # General guard is wider than R1.

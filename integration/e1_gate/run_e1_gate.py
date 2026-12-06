@@ -17,6 +17,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import secrets
 import shutil
 import signal
 import subprocess
@@ -192,6 +193,57 @@ def compose_command(run):
     return ['docker', 'compose', '--env-file', str(run / 'compose.env'),
             '-f', str(INTEGRATION / 'phase1.compose.yaml'),
             '-f', str(INTEGRATION / 'linux_gpu/phase1.gpu.nvidia.yaml')]
+
+
+OWNER_LABEL = 'org.ok-ucu.e1.owner'
+
+
+def ownership_override(run, token):
+    path = run / 'e1-owner.compose.json'
+    with path.open('x') as output:
+        json.dump({'services': {kind: {'labels': {OWNER_LABEL: token}}
+                                for kind in SERVICES}}, output)
+    return path
+
+
+def owned_record(row, kind, plan, manifest, run, token):
+    """Require an immutable invocation marker plus the expected resource identity."""
+    if not isinstance(row, dict):
+        return False
+    try:
+        labels = row['Config']['Labels']
+        binds = [m for m in row['Mounts'] if m['Destination'] == '/run/integration']
+        return (
+            re.fullmatch('[0-9a-f]{64}', row['Id']) is not None and
+            isinstance(row['Created'], str) and bool(row['Created']) and
+            row['Name'] == '/' + plan['names'][kind] and
+            row['Image'] == manifest['images'][kind] and
+            labels[OWNER_LABEL] == token and
+            labels['com.docker.compose.project'] == plan['project'] and
+            labels['com.docker.compose.service'] == kind and
+            row['HostConfig']['RestartPolicy']['Name'] == 'no' and
+            len(binds) == 1 and binds[0]['Type'] == 'bind' and
+            binds[0]['Source'] == str(run) and binds[0]['RW'] is True
+        )
+    except (KeyError, TypeError):
+        return False
+
+
+def recover_owned(call, plan, manifest, run, token):
+    records, errors = [], []
+    for kind, name in plan['names'].items():
+        try:
+            rows = json.loads(call(['docker', 'inspect', '--type', 'container', name],
+                                   'recover-' + kind, 10))
+            if (not isinstance(rows, list) or len(rows) != 1 or
+                    not owned_record(rows[0], kind, plan, manifest, run, token)):
+                raise ValueError('container ownership evidence missing or contradictory')
+            records.append(rows[0])
+        except (Blocked, ValueError, OSError) as exc:
+            errors.append(f'INCOMPLETE: {kind}: {exc}')
+    if len({row['Id'] for row in records}) != len(records):
+        return [], errors + ['INCOMPLETE: duplicate recovered container ID']
+    return records, errors
 
 
 # --------------------------------------------------------------------------- pure checks
@@ -409,7 +461,7 @@ def execute(run, plan, manifest, approval, git):
 
     for kind, name in list(names.items()) + [('network', plan['network'])]:
         obj = 'network' if kind == 'network' else 'container'
-        if subprocess.run(['docker', obj, 'inspect', name], capture_output=True).returncode == 0:
+        if subprocess.run(['docker', obj, 'inspect', name], capture_output=True, timeout=10).returncode == 0:
             raise Blocked('Pre-existing resource: ' + name)
     images = json.loads(call(['docker', 'image', 'inspect', manifest['images']['physics'],
                               manifest['images']['fcu']], 'images'))
@@ -419,14 +471,21 @@ def execute(run, plan, manifest, approval, git):
         raise Blocked('FCU state directory is not empty before start')
     criteria['E1.5_persistence_fresh'] = 'PASS'
 
-    compose = compose_command(run)
+    owner = secrets.token_hex(32)
+    compose = compose_command(run) + ['-f', str(ownership_override(run, owner))]
     call(compose + ['config'], 'resolved-compose')
     initial = None
     attempted = False
     try:
         attempted = True
         call(compose + ['up', '-d', '--no-build', '--pull', 'never', *SERVICES], 'compose-up', 90)
-        initial = json.loads(call(['docker', 'inspect', *names.values()], 'owned-initial'))
+        observed = json.loads(call(['docker', 'inspect', '--type', 'container', *names.values()],
+                                   'owned-initial'))
+        if (not isinstance(observed, list) or len(observed) != len(names) or
+                any(sum(owned_record(row, kind, plan, manifest, run, owner) for row in observed) != 1
+                    for kind in names) or len({row['Id'] for row in observed}) != len(names)):
+            raise Blocked('Initial container ownership evidence missing or contradictory')
+        initial = observed
         network = json.loads(call(['docker', 'network', 'inspect', plan['network']], 'network'))[0]
         violations = check_isolation(initial, network, plan, manifest, run)
         criteria['E1.2_isolation'] = 'FAIL' if violations else 'PASS'
@@ -486,12 +545,15 @@ def execute(run, plan, manifest, approval, git):
         cleanup_errors = []
         if attempted:
             try:
-                if not initial:
-                    raise Blocked('original container IDs unavailable; no stop attempted')
-                from linux_gpu.run_source_runtime import stop_owned
-                cleanup_errors = stop_owned(list(names.values()), plan['project'], evidence,
-                                            lambda cmd, label, timeout=30: call(cmd, label, timeout),
-                                            initial)
+                records = initial
+                if records is None:
+                    records, cleanup_errors = recover_owned(call, plan, manifest, run, owner)
+                    result['recovered_container_ids'] = [row['Id'] for row in records]
+                if records:
+                    from linux_gpu.run_source_runtime import stop_owned
+                    cleanup_errors.extend(stop_owned(
+                        [row['Name'].lstrip('/') for row in records], plan['project'], evidence,
+                        lambda cmd, label, timeout=30: call(cmd, label, timeout), records))
             except Exception as exc:
                 cleanup_errors.append('INCOMPLETE: ' + str(exc))
         result['cleanup_errors'] = cleanup_errors
