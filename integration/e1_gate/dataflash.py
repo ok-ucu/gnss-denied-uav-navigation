@@ -1,0 +1,182 @@
+"""Dependency-free ArduPilot DataFlash reader for the E1/E3/E4 FCU-side witness.
+
+The FCU's own log is the only observation point that covers every MAVLink
+input (all SITL serial ports) for the whole window from boot to stop. With
+VISO_TYPE != 0 ArduPilot logs every received VISION_POSITION_ESTIMATE,
+VISION_SPEED_ESTIMATE and ODOMETRY as VISP/VISV/VISO, so "zero VIS* rows" is
+a sensitive negative only when the log also proves VISO_TYPE != 0.
+
+Offline only. Never connects to an FCU.
+"""
+import math
+from pathlib import Path
+import struct
+
+HEAD = b'\xa3\x95'
+FMT_TYPE = 128
+FORMAT_CHARS = {
+    'a': '32h', 'b': 'b', 'B': 'B', 'h': 'h', 'H': 'H', 'i': 'i', 'I': 'I',
+    'f': 'f', 'd': 'd', 'n': '4s', 'N': '16s', 'Z': '64s', 'c': 'h', 'C': 'H',
+    'e': 'i', 'E': 'I', 'L': 'i', 'M': 'B', 'q': 'q', 'Q': 'Q',
+}
+SCALED = {'c': 100.0, 'C': 100.0, 'e': 100.0, 'E': 100.0, 'L': 1e7}
+VISION_PREFIX = 'VIS'
+EV_ARMED = 10
+
+
+def _text(raw):
+    return raw.split(b'\0', 1)[0].decode('ascii', 'replace')
+
+
+class Format:
+    def __init__(self, mtype, length, name, fmt, columns):
+        self.type, self.length, self.name, self.fmt = mtype, length, name, fmt
+        self.columns = columns.split(',') if columns else []
+        try:
+            self.struct = struct.Struct('<' + ''.join(FORMAT_CHARS[c] for c in fmt))
+        except KeyError as exc:
+            raise ValueError('Unsupported DataFlash format char in %s: %s' % (name, exc))
+        if self.struct.size + 3 != length:
+            raise ValueError('DataFlash FMT length mismatch for ' + name)
+        if len(self.columns) != len(fmt):
+            raise ValueError('DataFlash FMT column count mismatch for ' + name)
+
+    def decode(self, payload):
+        values = self.struct.unpack(payload)
+        row, index = {}, 0
+        for column, char in zip(self.columns, self.fmt):
+            value = values[index] if char != 'a' else list(values[index:index + 32])
+            index += 32 if char == 'a' else 1
+            if char in 'nNZ':
+                value = _text(value)
+            elif char in SCALED:
+                value = value / SCALED[char]
+            row[column] = value
+        return row
+
+
+FMT_FORMAT = Format(FMT_TYPE, 89, 'FMT', 'BBnNZ', 'Type,Length,Name,Format,Columns')
+
+
+def read(data):
+    """Yield (name, row). Returns stats via the generator's StopIteration value."""
+    formats = {FMT_TYPE: FMT_FORMAT}
+    offset = skipped = 0
+    truncated = False
+    size = len(data)
+    while offset + 3 <= size:
+        if data[offset:offset + 2] != HEAD:
+            offset += 1
+            skipped += 1
+            continue
+        fmt = formats.get(data[offset + 2])
+        if fmt is None:
+            offset += 1
+            skipped += 1
+            continue
+        if offset + fmt.length > size:
+            truncated = True
+            break
+        row = fmt.decode(data[offset + 3:offset + fmt.length])
+        offset += fmt.length
+        if fmt.type == FMT_TYPE:
+            formats[row['Type']] = Format(row['Type'], row['Length'], row['Name'],
+                                          row['Format'], row['Columns'])
+        yield fmt.name, row
+    if offset < size and not truncated and size - offset < 3:
+        truncated = True
+    return dict(bytes=size, skipped_bytes=skipped, truncated_tail=truncated)
+
+
+def parse_parm_file(text):
+    """ArduPilot defaults syntax: NAME VALUE or NAME,VALUE; '#' comments; last wins."""
+    values = {}
+    for number, line in enumerate(text.splitlines(), 1):
+        line = line.split('#', 1)[0].strip()
+        if not line:
+            continue
+        parts = line.replace(',', ' ').replace('\t', ' ').split()
+        if len(parts) != 2:
+            raise ValueError('Malformed parameter line %d: %r' % (number, line))
+        value = float(parts[1])
+        if not math.isfinite(value):
+            raise ValueError('Non-finite parameter value on line %d' % number)
+        values[parts[0]] = value
+    return values
+
+
+def merge_parm_files(texts):
+    merged, origin = {}, {}
+    for index, text in enumerate(texts):
+        for name, value in parse_parm_file(text).items():
+            merged[name] = value
+            origin[name] = index
+    return merged, origin
+
+
+def same_float32(a, b):
+    fa = struct.unpack('<f', struct.pack('<f', a))[0]
+    fb = struct.unpack('<f', struct.pack('<f', b))[0]
+    return fa == fb or math.isclose(fa, fb, rel_tol=1e-6, abs_tol=1e-6)
+
+
+def analyze(data, expected, origin, required_files, *, min_span_s):
+    """FCU-side E1 witness. `required_files` are indices in `origin` that must all be present."""
+    counts, params, texts = {}, {}, []
+    armed_events = []
+    vision_rows = 0
+    first_us = last_us = None
+    dropped = 0
+    reader = read(data)
+    while True:
+        try:
+            name, row = next(reader)
+        except StopIteration as stop:
+            stats = stop.value
+            break
+        counts[name] = counts.get(name, 0) + 1
+        stamp = row.get('TimeUS')
+        if isinstance(stamp, int):
+            first_us = stamp if first_us is None else min(first_us, stamp)
+            last_us = stamp if last_us is None else max(last_us, stamp)
+        if name == 'PARM':
+            params[row['Name']] = row['Value']
+        elif name.startswith(VISION_PREFIX):
+            vision_rows += 1
+        elif name == 'EV' and row.get('Id') == EV_ARMED:
+            armed_events.append(stamp)
+        elif name == 'ARM' and row.get('ArmState') == 1:
+            armed_events.append(stamp)
+        elif name == 'DSF':
+            dropped += int(row.get('Dp', 0) or 0)
+        elif name == 'MSG' and len(texts) < 64:
+            texts.append(row.get('Message'))
+    mismatched, missing_required, missing_optional = {}, [], []
+    for key, value in sorted(expected.items()):
+        if key not in params:
+            (missing_required if origin[key] in required_files else missing_optional).append(key)
+        elif not same_float32(params[key], value):
+            mismatched[key] = dict(expected=value, applied=params[key])
+    span_s = None if first_us is None else (last_us - first_us) / 1e6
+    viso_type = params.get('VISO_TYPE')
+    checks = dict(
+        log_parsed=bool(counts) and stats['skipped_bytes'] == 0,
+        log_span=span_s is not None and span_s >= min_span_s,
+        log_no_drops=dropped == 0,
+        parameters_logged=bool(params),
+        applied_parameters_match=bool(params) and not mismatched and not missing_required,
+        vision_logging_sensitive=viso_type is not None and viso_type != 0,
+        zero_vision_rows=vision_rows == 0,
+        never_armed=not armed_events,
+    )
+    return dict(
+        status='PASS' if all(checks.values()) else 'FAIL',
+        checks={k: 'PASS' if v else 'FAIL' for k, v in checks.items()},
+        stats=stats, counts=counts, span_s=span_s, first_time_us=first_us, last_time_us=last_us,
+        dropped_blocks=dropped, vision_rows=vision_rows, armed_events=armed_events,
+        viso_type=viso_type, parameter_count=len(params), mismatched=mismatched,
+        missing_required=missing_required, missing_optional=missing_optional, messages=texts)
+
+
+def analyze_file(path, expected, origin, required_files, *, min_span_s):
+    return analyze(Path(path).read_bytes(), expected, origin, required_files, min_span_s=min_span_s)
