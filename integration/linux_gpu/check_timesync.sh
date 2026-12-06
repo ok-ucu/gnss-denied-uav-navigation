@@ -8,8 +8,11 @@ done
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 out="$1"
 mkdir "$out"
+# ROS and overlay setup hooks may read optional variables before defining them.
+set +u
 source /opt/ros/jazzy/setup.bash
 source /tmp/patch_install/setup.bash
+set -u
 export PYTHONPATH="$root${PYTHONPATH:+:$PYTHONPATH}"
 export PYTHONDONTWRITEBYTECODE=1
 python3 -B - "$root" <<'PY'
