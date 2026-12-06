@@ -8,6 +8,7 @@ from collections import deque
 from contextlib import contextmanager
 from contextvars import ContextVar
 import json
+import math
 from pathlib import Path
 import threading
 import time
@@ -45,17 +46,32 @@ class Recorder:
 
     def close(self):
         self.stop.set();self.thread.join(timeout=2)
+        # deque.copy() is one C call (atomic under the GIL); other threads may
+        # still mark while closing, and iterating the live deque would raise.
+        rows, dropped = self.rows.copy(), self.dropped
         with self.path.open('x') as output:
-            for row in self.rows:
+            for row in rows:
                 output.write(json.dumps(row,allow_nan=False)+'\n')
-            output.write(json.dumps(dict(stage='profile_summary',dropped=self.dropped))+'\n')
+            output.write(json.dumps(dict(stage='profile_summary',dropped=dropped))+'\n')
 
 
-def activate(path):
+# Stage rows per second of profiled run (~285 measured on rog, 2026-12-05) with
+# margin; capacity follows the requested run so a long run keeps full evidence.
+STAGE_ROWS_PER_S = 500
+MIN_STAGE_ROWS = 100000
+
+
+def stage_capacity(duration_s=None):
+    if duration_s is None:
+        return MIN_STAGE_ROWS
+    return max(MIN_STAGE_ROWS, math.ceil(1.5*duration_s*STAGE_ROWS_PER_S))
+
+
+def activate(path, duration_s=None):
     global _recorder
     if _recorder is not None:
         raise RuntimeError('Profile already active')
-    _recorder = Recorder(path)
+    _recorder = Recorder(path, capacity=stage_capacity(duration_s))
     return _recorder
 
 

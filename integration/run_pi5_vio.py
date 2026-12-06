@@ -38,6 +38,9 @@ def main():
     import cv2
     cv2.ocl.setUseOpenCL(False)
     import rclpy
+    # Always on (safety owner, 2026-11-25): no automatic full GC pauses (runtime_gc).
+    from runtime_gc import defer_full_gc
+    defer_full_gc()
     from rclpy.executors import SingleThreadedExecutor
     from rclpy.qos import qos_profile_sensor_data
     from rclpy.time import Time

@@ -133,17 +133,30 @@ class PreintegrationOverrun(ValueError):
     """Pre-integration passed this frame's time (camera grid changed): new epoch."""
 
 
-def frame_step(state, imu, t, predict, rotation, step_s=0.):
+def oldest_needed_index(state):
+    """Absolute index of the oldest IMU record the consumer still needs, or None.
+
+    None while uninitialized or awaiting a reset: the next initialization picks
+    its own start in the current window. Used by the rolling IMU buffer to tell
+    eviction of consumed records from loss of needed ones.
+    """
+    if state['last_imu'] is None or state['reset_after'] is not None:
+        return None
+    return state['imu_index']
+
+
+def frame_step(state, imu, t, predict, rotation, step_s=0., base=0):
     """Frame-path IMU step: remaining samples <= t, then the partial step to t.
 
     Identical to the loop the frame path always ran; it now usually finds the
-    samples already integrated by idle_step. Returns (gyro_samples, max_gap,
-    last_sample, rotation_at_t, imu_age).
+    samples already integrated by idle_step. imu[i] has absolute index base+i
+    (rolling buffer window). Returns (gyro_samples, max_gap, last_sample,
+    rotation_at_t, imu_age).
     """
     import numpy as np
     if state['filter_t'] > t:
         raise PreintegrationOverrun('IMU pre-integration passed frame time')
-    _, bad = advance(state, imu, 0, t, predict, rotation, step_s=step_s)
+    _, bad = advance(state, imu, base, t, predict, rotation, step_s=step_s)
     if bad is not None:
         raise ImuGapError('IMU gap/reset/nonfinite')
     gyro_samples, max_gap = state['pending_gyro'], state['pending_max_gap']

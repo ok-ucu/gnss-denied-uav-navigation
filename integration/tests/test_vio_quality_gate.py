@@ -95,6 +95,53 @@ class GateTests(unittest.TestCase):
         self.assertTrue(audit['ok'], audit)
         audit = distributed_flow(prev, gray, .1, 1, 200, np.zeros(3), np.eye(3), [.3, -.1])
         self.assertFalse(audit['ok'])
+    def pitch_pair(self, rate_deg, axis=1, shift=0.):
+        """Rigid ground, pure body rotation over 0.1 s (+ optional image-x shift),
+        sim camera fx=205.4696 on 640x480: the fixA1-3 lateral onset."""
+        import cv2
+        fx, dt = 205.4696, .1
+        prev = cv2.GaussianBlur(np.random.default_rng(3).integers(0, 256, (480, 640), dtype=np.uint8), (3, 3), 0)
+        gyro = np.zeros(3)
+        gyro[axis] = np.radians(rate_deg)
+        k = np.array([[fx, 0, 320], [0, fx, 240], [0, 0, 1.]])
+        rotation, _ = cv2.Rodrigues(np.array([gyro[1], -gyro[0], gyro[2]])*dt)
+        h = np.array([[1, 0, shift], [0, 1, 0], [0, 0, 1.]])@k@rotation.T@np.linalg.inv(k)
+        return prev, cv2.warpPerspective(prev, h, (640, 480)), fx, gyro
+
+    def test_pitch_onset_keeps_vertical_support(self):
+        # fixA1-3: 36 deg/s pitch, frontend and audit agree (<1.5 px) but the
+        # non-derotated similarity fit kept a horizontal band (y-span 0.22-0.26).
+        from vio_quality_gate import judge_distributed_flow, measure_distributed_flow
+        for rate in (20, 30, 36):
+            prev, gray, fx, gyro = self.pitch_pair(rate)
+            raw = judge_distributed_flow(measure_distributed_flow(prev, gray, .1), 1, fx, gyro, np.eye(3), [0, 0])
+            self.assertLess(min(raw['span']), .4, raw)
+            audit = distributed_flow(prev, gray, .1, 1, fx, gyro, np.eye(3), [0, 0])
+            self.assertTrue(audit['ok'], (rate, audit))
+            self.assertEqual(audit['cells'], 12)
+            self.assertLess(audit['disagreement_px'], .1)
+
+    def test_roll_onset_keeps_horizontal_support(self):
+        prev, gray, fx, gyro = self.pitch_pair(36, axis=0)
+        audit = distributed_flow(prev, gray, .1, 1, fx, gyro, np.eye(3), [0, 0])
+        self.assertTrue(audit['ok'], audit)
+
+    def test_wrong_gyro_is_not_hidden_by_derotation(self):
+        # A sign/mount error doubles the residual rotation: support collapses.
+        prev, gray, fx, gyro = self.pitch_pair(36)
+        audit = distributed_flow(prev, gray, .1, 1, fx, -gyro, np.eye(3), [0, 0])
+        self.assertFalse(audit['ok'], audit)
+
+    def test_pitch_with_translation_still_checks_frontend(self):
+        # 4 px image-x shift at depth 1, fx 205.47 over 0.1 s = 0.1947 m/s.
+        prev, gray, fx, gyro = self.pitch_pair(30, shift=4.)
+        v = 4/fx/.1
+        # image x = body Y; rotation=eye maps body Y to NED y, sign as in frontend.
+        good = distributed_flow(prev, gray, .1, 1, fx, gyro, np.eye(3), [0, -v])
+        self.assertTrue(good['ok'], good)
+        bad = distributed_flow(prev, gray, .1, 1, fx, gyro, np.eye(3), [0, v])
+        self.assertFalse(bad['ok'], bad)
+
     def test_local_patch_not_background_proof(self):
         prev = np.zeros((480, 640), np.uint8)
         prev[180:260, 250:330] = np.random.default_rng(5).integers(0, 256, (80, 80), dtype=np.uint8)

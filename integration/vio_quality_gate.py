@@ -165,19 +165,50 @@ def distributed_flow(previous, gray, dt, height, fx, gyro, rotation, frontend_ve
     scale: optional height-predicted magnification (vio_scale_compensation);
     the frontend must be given the same compensation so both see one pair.
     """
-    return judge_distributed_flow(measure_distributed_flow(previous, gray, dt, scale),
+    return judge_distributed_flow(measure_distributed_flow(previous, gray, dt, scale, gyro, fx),
                                   height, fx, gyro, rotation, frontend_velocity)
 
 
-def measure_distributed_flow(previous, gray, dt, scale=None):
+def derotate(points, shape, fx, gyro, dt):
+    """Move previous-image points by the gyro rotation over dt (infinite homography).
+
+    Root cause it addresses (DETAILED_LATERAL_COVERAGE_ANALYSIS, fixA1-3): the
+    camera has fx=205 px on a 640x480 image (2 rad FOV), so rotational flow at
+    the top/bottom edge is 1+(240/205)^2 = 2.4x the centre flow. At 36 deg/s
+    pitch that is ~13 px at the centre and ~30 px at the edges; one similarity
+    cannot fit both within the 1.5 px RANSAC tolerance, so inliers collapse to a
+    horizontal band (y-span 0.22-0.26) although the motion is rigid. Removing
+    the rotation first leaves near-uniform translational flow.
+
+    Mount as in vio_frontend.FlowFrontend: image x = body Y, image y = -body X,
+    optical axis = body Z, so camera rate = (gy, -gx, gz); principal point at
+    the image centre. A static ray moves as P1 = R^T P0, i.e. H = K R^T K^-1.
+    """
+    import cv2
+    import numpy as np
+    g = np.asarray(gyro, float)
+    rotation, _ = cv2.Rodrigues(np.array([g[1], -g[0], g[2]])*dt)
+    cx, cy = shape[1]/2., shape[0]/2.
+    k = np.array([[fx, 0, cx], [0, fx, cy], [0, 0, 1.]])
+    h = k@rotation.T@np.linalg.inv(k)
+    return cv2.perspectiveTransform(np.asarray(points, np.float64).reshape(-1, 1, 2), h).reshape(-1, 2)
+
+
+def measure_distributed_flow(previous, gray, dt, scale=None, gyro=None, fx=None):
     """Image-only half of the audit (detection, FB-LK, affine).
 
     Needs no estimator state, so the source runs it on a worker thread while
     the frontend runs (OpenCV releases the GIL). Thresholds are unchanged.
+
+    gyro (body FRD rad/s, mean over the pair) and fx: when both are given the
+    tracked points are derotated (see derotate) before the affine RANSAC.
+    Spatial support is still judged at the original feature positions, and the
+    returned centre flow keeps the linear rotational term fx*gyro that the
+    frontend and judge_distributed_flow subtract, so the judge is unchanged.
     """
     import cv2
     import numpy as np
-    from vio_scale_compensation import compensate_previous, to_previous_coordinates
+    from vio_scale_compensation import centre, compensate_previous, to_previous_coordinates
     if previous is None or not math.isfinite(dt) or dt <= 0:
         return {'ok': False, 'reason': 'no previous comparable frame'}
     original_shape = previous.shape
@@ -211,8 +242,16 @@ def measure_distributed_flow(previous, gray, dt, scale=None):
     a, b = p0[good, 0], p1[good, 0]
     if len(a) < 15:
         return {'ok': False, 'reason': 'insufficient FB tracks'}
+    derotated = gyro is not None and fx is not None
+    fit = a
+    if derotated:
+        # Derotate in the original previous image, then re-apply the
+        # centre-fixed compensation so the pair stays comparable with gray.
+        c = np.array(centre(original_shape))
+        moved = derotate(to_previous_coordinates(a, original_shape, scale), original_shape, fx, gyro, dt)
+        fit = (moved if scale is None else c+scale*(moved-c)).astype(np.float32)
     with critical_stage('audit_affine'):
-        m, inliers = cv2.estimateAffinePartial2D(a, b, method=cv2.RANSAC,
+        m, inliers = cv2.estimateAffinePartial2D(fit, b, method=cv2.RANSAC,
                                               ransacReprojThreshold=1.5)
     if m is None or inliers is None:
         return {'ok': False, 'reason': 'no distributed affine'}
@@ -223,8 +262,10 @@ def measure_distributed_flow(previous, gray, dt, scale=None):
     span = np.ptp(support, axis=0)/[ow, oh]
     # Centre flow is invariant to the centre-fixed compensation (see module doc).
     flow = (m[:, :2]@np.array([w/2, h/2])+m[:, 2]-[w/2, h/2])/dt
+    if derotated:
+        flow = flow+fx*np.asarray(gyro, float)[:2]
     return dict(measured=True, cells=len(cells), span=span.tolist(), flow=flow, dt=dt,
-                scale_compensation=None if scale is None else float(scale))
+                scale_compensation=None if scale is None else float(scale), derotated=derotated)
 
 
 def judge_distributed_flow(measurement, height, fx, gyro, rotation, frontend_velocity):
