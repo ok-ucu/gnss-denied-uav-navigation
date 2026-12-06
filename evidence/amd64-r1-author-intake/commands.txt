@@ -1,0 +1,2 @@
+python3 -B -m unittest discover -v -s integration/e1_gate -p 'test_*.py'
+Python 3.14.4

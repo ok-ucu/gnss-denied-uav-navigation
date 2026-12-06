@@ -1,0 +1,14 @@
+{
+  "scope": "E1",
+  "profile": "AMD64-R1",
+  "commit": null,
+  "manifest_sha256": "1ffdd7097c56c6b78f6a0d136ce44ef008bd8bca22dfd3e0217243c6565b1719",
+  "approved_by": null,
+  "reviewed_by": null,
+  "reference": null,
+  "valid_until": null,
+  "max_runs": null,
+  "limits": null,
+  "status": "UNSIGNED / DRAFT",
+  "reviewed_candidate": "dac80b946d13be64b711ed9e537680a576e4c452"
+}

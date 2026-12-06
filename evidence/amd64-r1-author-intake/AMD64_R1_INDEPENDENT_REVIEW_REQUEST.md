@@ -1,0 +1,5 @@
+# Готовий запит незалежному рецензенту
+
+Перегляньте авторський AMD64-R1 gate на `dac80b946d13be64b711ed9e537680a576e4c452`, tree `c75eeaeec8d6a9307be50b3c60b25cf3e72b3b61`, base `53af62d2ab18964b43306c181766287ddccef1ec`. Сім файлів побайтово збігаються з [авторською ревізією Claude](https://github.com/ok-ucu/gnss-denied-uav-navigation/tree/f720b8106284b445fc946ab4b077f8db96a408a2/integration/e1_gate). Перевірте [закріплений код](https://github.com/ok-ucu/gnss-denied-uav-navigation/tree/dac80b946d13be64b711ed9e537680a576e4c452/integration/e1_gate), [diff](author.diff), [хеші](source-files.sha256) і [сирий результат 26/26](test.stderr.log).
+
+Дайте окремі висновки щодо прив’язки manifest/HEAD/branch, ролей і бюджету; моменту підтвердження ізоляції до/після старту; прогалин witness, доступності TCP-доказів, повноти DataFlash і чутливості нуля vision; cleanup і неповних результатів; світ/параметри/firmware; умов успадкування Е2 та меж наступного PR Е3/Е4. Зафіксуйте конкретні файли і рядки та verdict для окремого runtime review. Автор gate й оператор запуску не можуть виконувати це ревю.

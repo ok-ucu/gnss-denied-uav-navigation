@@ -1,0 +1,7 @@
+100644 blob 69ce7fbd2fe55f7890cda387240b74c387a638ce	integration/e1_gate/AMD64_R1_DECISIONS_UK.md
+100644 blob e8017a7aef440b5d8e491ce08c4813a896aeaa33	integration/e1_gate/AMD64_R1_MANIFEST.json
+100644 blob 3245a4ed2c8e8c8854b95bedc8453b9dccb9a7fa	integration/e1_gate/E1_APPROVAL.template.json
+100644 blob ed5d379678221962d4772d020ee6209459ecb0a8	integration/e1_gate/README.md
+100644 blob e5d5258d970aea47dfe6efe138f5e13990a25dad	integration/e1_gate/dataflash.py
+100644 blob e5395bb4bae424bbff0befaa88e021c52cb760cc	integration/e1_gate/run_e1_gate.py
+100644 blob fcd5ce457800878ffee5b28c7f4315a1d998a02c	integration/e1_gate/test_e1_gate.py
