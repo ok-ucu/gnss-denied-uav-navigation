@@ -1,0 +1,104 @@
+[
+  {
+    "component": "Source commit/tree",
+    "status": "DIFFERENT",
+    "evidence": "V9 4d12cbb / d879d59; R1 fb95266 / 4f19dd6",
+    "limitation": "Whole-tree identities differ"
+  },
+  {
+    "component": "VIO and historical source-only implementation",
+    "status": "IDENTICAL",
+    "evidence": "Scoped author git diff",
+    "limitation": "Evidence-branch analyzer fix affects only offline reporting"
+  },
+  {
+    "component": "Physics and FCU images",
+    "status": "IDENTICAL",
+    "evidence": {
+      "physics": "sha256:1653eb3241db282628fab9a528328aede57d556c0f16bdaa3e0d7ef3c49faed9",
+      "fcu": "sha256:9fd0c162fa51496d6456fb52001307e56030bf5ed325755a2797e5661435784a"
+    },
+    "limitation": "Static/archived inspect; no R1 live containers"
+  },
+  {
+    "component": "ArduCopter firmware artifact",
+    "status": "IDENTICAL",
+    "evidence": "d8c8aa1126156c7c124fddb0dc0908704e0b9779a5b9fc5e40d24fa39b5f0d36",
+    "limitation": "Static E0 and V9 firmware checksum; live path differs"
+  },
+  {
+    "component": "VIO dependency",
+    "status": "IDENTICAL",
+    "evidence": "d33f66008fd7b6de332c96dd324b8ddbd320c194",
+    "limitation": "Four archived files byte-equal pinned Git blobs"
+  },
+  {
+    "component": "Camera and IMU source configuration",
+    "status": "IDENTICAL",
+    "evidence": "Scoped Git diff and shared patched model input",
+    "limitation": "R1 live configuration and timing untested"
+  },
+  {
+    "component": "World source identity",
+    "status": "IDENTICAL",
+    "evidence": "Unchanged launch Phase 1 verified historical patched_c_world.sdf input",
+    "limitation": "R1 live world untested"
+  },
+  {
+    "component": "Generated world",
+    "status": "IDENTICAL",
+    "evidence": {
+      "V9": "bf3dce911f0d02f5bd4a6f04710b62473c6784892917f1b6fb20257b14274df5",
+      "R1_preview": "bf3dce911f0d02f5bd4a6f04710b62473c6784892917f1b6fb20257b14274df5"
+    },
+    "limitation": "R1 offline-generated only"
+  },
+  {
+    "component": "First two defaults",
+    "status": "IDENTICAL",
+    "evidence": [
+      {
+        "path": "/home/docker/ardupilot/Tools/autotest/default_params/copter.parm",
+        "sha256": "92b32a48eaebe96ad73e87e21dc4e50b34e901088fbce9131898d1da775bea37"
+      },
+      {
+        "path": "/home/docker/ardupilot/Tools/autotest/default_params/gazebo-iris.parm",
+        "sha256": "56faf306b4e6af69f15082b1a7f9238c30b4ef9fba58612ce34e43b8a63fc584"
+      }
+    ],
+    "limitation": "Order and previously inspected hashes; runtime R1 not attested"
+  },
+  {
+    "component": "Third default and complete profile",
+    "status": "DIFFERENT",
+    "evidence": {
+      "V9": "ea7b8412b15669e3aecc8a8609165d6a8d0e7b5d6d82aef11d12dce769efd5a5",
+      "R1_preview": "750208a4362dcf9776e7c91a4b4888abbe3187586311b24d8f9c42e3ba305bac"
+    },
+    "limitation": "Behavioral equivalence unproven"
+  },
+  {
+    "component": "Compose route definitions",
+    "status": "DIFFERENT",
+    "evidence": "camera.compose.yaml vs phase1.compose.yaml + NVIDIA overlay for R1 E1",
+    "limitation": "An admitted R1 E2 source-only route using externalnav.parm is not evidenced"
+  },
+  {
+    "component": "NVIDIA profile",
+    "status": "NOT VERIFIED",
+    "evidence": "V9 preparation nvidia and current host-images.log",
+    "limitation": "Effective target renderer/resources untested"
+  },
+  {
+    "component": "Host environment",
+    "status": "NOT VERIFIED",
+    "evidence": "V9 historical preflight and current host-images.log",
+    "limitation": "Runtime scheduling equivalence unproven"
+  },
+  {
+    "component": "Applied R1 parameters",
+    "status": "NOT AVAILABLE",
+    "evidence": "Historical V9 BIN and PARM decoded",
+    "limitation": "No current R1 BIN or live attestation"
+  }
+]

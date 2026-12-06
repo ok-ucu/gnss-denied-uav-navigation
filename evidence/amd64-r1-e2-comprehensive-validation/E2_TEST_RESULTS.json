@@ -1,0 +1,33 @@
+{
+  "tested_commit": "1db1d87c8d127cb31ccf204fd0b83684e30d6575",
+  "tested_tree": "8c46a759939cd962a16460d4be325905754a641c",
+  "source_baseline": "fb952666de119f9c3a81f1ccecea5ac0a1b64ec0",
+  "unit": {
+    "command": "PYTHONPATH=integration:integration/tests python3 -B -m unittest -v test_vio_source_probe.SourceProbeTests",
+    "PASS": 20,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0,
+    "exit": 0,
+    "log": "offline-tests.log"
+  },
+  "reanalysis": {
+    "command": "PYTHONPATH=integration:integration/e1_gate python3 -B evidence/amd64-r1-e2-comprehensive-validation/analyze-recorded.py <published V9 runtime/run>",
+    "exit": 0,
+    "checks": 62,
+    "exact_archived_equality": true,
+    "log": "historical-reanalysis.log"
+  },
+  "original_defect": {
+    "observed": "ZeroDivisionError",
+    "cases": [
+      "duplicate publication monotonic stamps",
+      "zero native sensor host span"
+    ],
+    "logs": [
+      "duplicate-clock-before.log",
+      "native-clock-before.log"
+    ]
+  },
+  "runtime": "NOT TESTED"
+}

@@ -1,0 +1,32 @@
+Complete analyzer result identical: 62 checks
+{
+  "publication_gaps_wall_s": 0.26828875100000005,
+  "subscriber_gaps_wall_s": 0.2686642819999179,
+  "publication_age_sim_s": 0.03800000000000381,
+  "ipc_delivery_s": 0.032042928999999276,
+  "imu_stamp_gaps_sim_s": 0.0010000000000047748,
+  "capture_duration_wall_s": 60.04922384500014,
+  "publisher": 310,
+  "receiver": 310,
+  "clocks": 31388,
+  "ipc_records": 14607,
+  "worker": {
+    "worker_stopped": true,
+    "worker_fault": false,
+    "failure": null
+  },
+  "observer_output_bytes": 0,
+  "runtime": {
+    "decision": "HOLD",
+    "execution_allowed": false,
+    "forwarding_enabled": false,
+    "startup": "PASS",
+    "vio_source": "PASS",
+    "cleanup": "PASS",
+    "cleanup_errors": []
+  },
+  "container_exits": {
+    "/gnss-gpu-physics-20261206-v9disarmed1": 0,
+    "/gnss-gpu-fcu-20261206-v9disarmed1": 0
+  }
+}
