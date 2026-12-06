@@ -1,0 +1,4 @@
+REPRO mount containing an actual Unix socket passes the Docker guard
+REPRO snapshot returns success despite parameter replacement and a new interface at final check
+REPRO unbounded FIFO manifest read leaves an empty report until caller timeout
+REPRO fixture does not attempt reconciliation after a create-response timeout
