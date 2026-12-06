@@ -1,0 +1,8 @@
+== cand8/integration/linux_gpu_runs/20261206-v8cpu2recheck1/evidence/source-probe
+stalls (start_s, wall_ms, main_thread_cpu_ms, process_cpu_ms, stage):
+intervals between stalls, s: []
+20 ms stack-sampler gaps > 80 ms (start_s, gap_ms): []
+produced None accepted None unconsumed None failure None worker_fault None
+first-fault source recorded: NOT RECORDED (field absent in this code version)
+first isolated-IMU gate block: None
+gc pauses: no gc_pause rows (gc diagnostics absent, or no collection reached the threshold)

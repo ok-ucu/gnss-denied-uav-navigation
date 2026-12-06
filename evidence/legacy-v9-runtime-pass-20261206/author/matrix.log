@@ -1,0 +1,34 @@
+2026-12-05T22:43:07+02:00 build camera
+2026-12-05T22:44:49+02:00 camera rc=0
+2026-12-05T22:50:41+02:00 sitl rc=0
+2026-12-05T22:50:41+02:00 run 20261205-v6cand1 tree=cand duration=60 cpus=3
+2026-12-05T22:53:12+02:00 done 20261205-v6cand1 rog_run=0 checker=0
+2026-12-05T22:53:12+02:00 run 20261205-v6cand2 tree=cand duration=60 cpus=3
+2026-12-05T22:55:43+02:00 done 20261205-v6cand2 rog_run=0 checker=0
+2026-12-05T22:55:43+02:00 run 20261205-v6cand3 tree=cand duration=60 cpus=3
+2026-12-05T22:58:14+02:00 done 20261205-v6cand3 rog_run=0 checker=0
+2026-12-05T22:58:14+02:00 run 20261205-v6legdiag1 tree=legacy-diag duration=60 cpus=3
+2026-12-05T23:00:39+02:00 done 20261205-v6legdiag1 rog_run=0 checker=1
+2026-12-05T23:00:39+02:00 run 20261205-v6legdiag2 tree=legacy-diag duration=60 cpus=3
+2026-12-05T23:03:01+02:00 done 20261205-v6legdiag2 rog_run=0 checker=1
+2026-12-05T23:03:01+02:00 run 20261205-v6legacy1 tree=legacy duration=60 cpus=3
+2026-12-05T23:05:33+02:00 done 20261205-v6legacy1 rog_run=0 checker=1
+2026-12-05T23:05:33+02:00 run 20261205-v6base1 tree=ctl-base duration=60 cpus=3
+2026-12-05T23:08:04+02:00 done 20261205-v6base1 rog_run=1 checker=1
+2026-12-05T23:08:04+02:00 run 20261205-v6derot1 tree=cand-derot duration=60 cpus=3
+2026-12-05T23:10:34+02:00 done 20261205-v6derot1 rog_run=0 checker=0
+2026-12-05T23:10:34+02:00 run 20261205-v6derot2 tree=cand-derot duration=60 cpus=3
+2026-12-05T23:13:06+02:00 done 20261205-v6derot2 rog_run=0 checker=0
+2026-12-05T23:13:06+02:00 run 20261205-v6legdiagcpu2 tree=legacy-diag duration=60 cpus=2
+2026-12-05T23:15:37+02:00 done 20261205-v6legdiagcpu2 rog_run=0 checker=1
+2026-12-05T23:15:37+02:00 run 20261205-v6candcpu2 tree=cand duration=60 cpus=2
+2026-12-05T23:17:59+02:00 done 20261205-v6candcpu2 rog_run=0 checker=0
+2026-12-05T23:17:59+02:00 run 20261205-v6legdiagcpu15 tree=legacy-diag duration=60 cpus=1.5
+2026-12-05T23:20:23+02:00 done 20261205-v6legdiagcpu15 rog_run=0 checker=1
+2026-12-05T23:20:23+02:00 run 20261205-v6candcpu15 tree=cand duration=60 cpus=1.5
+2026-12-05T23:22:46+02:00 done 20261205-v6candcpu15 rog_run=1 checker=1
+2026-12-05T23:22:46+02:00 run 20261205-v6cand200 tree=cand duration=200 cpus=3
+2026-12-05T23:27:33+02:00 done 20261205-v6cand200 rog_run=0 checker=0
+2026-12-05T23:27:33+02:00 run 20261205-v6cand300 tree=cand duration=300 cpus=3
+2026-12-05T23:34:09+02:00 done 20261205-v6cand300 rog_run=0 checker=0
+2026-12-05T23:34:09+02:00 matrix-complete

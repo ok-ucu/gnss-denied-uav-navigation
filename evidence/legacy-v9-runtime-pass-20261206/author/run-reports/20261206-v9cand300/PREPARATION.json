@@ -1,0 +1,12 @@
+{
+  "decision": "HOLD",
+  "execution_allowed": false,
+  "forwarding_enabled": false,
+  "mode": "nvidia",
+  "perf": false,
+  "camera_image": "gnss-phase1-camera:linux-gpu",
+  "fcu_image": "gnss-phase1-sitl:linux-gpu",
+  "historical_firmware_pin_unchanged": true,
+  "scope": "DISARMED source-only; no transport/FCU vision route",
+  "source_exec_bound_s": 240
+}

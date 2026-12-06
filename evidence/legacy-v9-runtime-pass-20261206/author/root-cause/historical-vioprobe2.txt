@@ -1,0 +1,23 @@
+# input: origin/main 4885621:handoff/legacy-phase1-20261205/evidence/legacy-vio-ros-bootstrap-validation-20261205/evidence/source-probe
+# sha256 7625df673a0ee5d38dfbfd2c1fbbed1316ca52383259e6485e72789a8ea18a5e  source/stages.jsonl
+# sha256 bb76b56598f1db38881c26916d33432a1be64c0fb37342aba35b6124e77129a5  source/capture_meta.json
+# sha256 c3e3d3b168db7cada2ac172b37d7d2957298a6c0d5be696a6d4431a22f77cc50  source/gate_transitions.json
+# command: python3 tools/analyze_probe_stalls.py <that dir>
+== handoff/legacy-phase1-20261205/evidence/legacy-vio-ros-bootstrap-validation-20261205/evidence/source-probe
+stalls (start_s, wall_ms, main_thread_cpu_ms, process_cpu_ms, stage):
+  17964.259167 87.0 0.19 82.5 source_loop_sleep
+  17976.657603 152.8 6.80 123.7 audit_detection
+  17988.740840 168.6 15.25 145.6 source_frontend
+intervals between stalls, s: [12.4, 12.08]
+20 ms stack-sampler gaps > 80 ms (start_s, gap_ms): [(17951.974, 83.1), (17964.248, 97.9), (17976.655, 126.4), (17988.735, 139.3)]
+worker send cadence median 3.40 ms -> 32-batch queue covers ~109 ms of consumer stall
+receive gaps > 80 ms (start_s, ms): [(17964.259, 88.2), (17976.662, 119.9), (17988.742, 131.8)]
+peak pending batches 31 at 17988.874
+last accepted packet seq 13921 received 17997.933970
+produced 13922 accepted 13922 unconsumed 0 failure None worker_fault False
+first-fault source recorded: NOT RECORDED (field absent in this code version)
+first isolated-IMU gate block: None
+gc pauses: no gc_pause rows (gc diagnostics absent, or no collection reached the threshold)
+  cgroup around 17964.259: throttled +5 periods, +282.7 ms
+  cgroup around 17976.658: throttled +6 periods, +456.8 ms
+  cgroup around 17988.741: throttled +5 periods, +434.9 ms

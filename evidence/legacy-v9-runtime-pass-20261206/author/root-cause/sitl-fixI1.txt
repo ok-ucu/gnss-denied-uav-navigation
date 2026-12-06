@@ -1,0 +1,17 @@
+# input: owner's local SITL run sim/runs/fixI1/evidence/flight-source (not in git)
+# sha256 d20f927d4b8b46872f0eebdf088ef02391e69febc6324130b3983683eaae57ff  stages.jsonl
+== fixI1/evidence/flight-source
+stalls (start_s, wall_ms, main_thread_cpu_ms, process_cpu_ms, stage):
+  861046.597634 83.1 0.11 82.5 source_loop_sleep
+  861058.340984 104.9 0.15 106.6 source_loop_sleep
+  861073.506681 136.2 9.16 155.1 source_spatial_audit
+intervals between stalls, s: [11.74, 15.17]
+20 ms stack-sampler gaps > 80 ms (start_s, gap_ms): [(861046.59, 90.6), (861058.333, 113.0), (861073.498, 137.9), (861092.148, 174.7)]
+worker send cadence median 10.22 ms -> 32-batch queue covers ~327 ms of consumer stall
+receive gaps > 80 ms (start_s, ms): [(861046.599, 81.1), (861058.343, 103.8), (861073.503, 130.3), (861092.15, 171.9)]
+peak pending batches 15 at 861092.322
+last accepted packet seq 10609 received 861113.814710
+produced 10610 accepted 10610 unconsumed 0 failure None worker_fault False
+first-fault source recorded: NOT RECORDED (field absent in this code version)
+first isolated-IMU gate block: None
+gc pauses: no gc_pause rows (gc diagnostics absent, or no collection reached the threshold)

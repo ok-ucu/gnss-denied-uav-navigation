@@ -1,0 +1,34 @@
+== source-dependencies 00:12:45.383136965
+/usr/bin/setsid
+/usr/bin/ps
+Source imports available
+== source-firmware 00:12:45.914484683
+/opt/phase1/arducopter: OK
+[  PASSED  ] 5 tests.
+== source-renderer-egl-vendor 00:12:46.387084905
+== source-renderer-gimbal-sdf 00:12:46.651704924
+== source-renderer-identity 00:12:46.895394096
+host_monotonic_ns=221870466389953
+vendor=NVIDIA Corporation
+renderer=NVIDIA GeForce RTX 4090/PCIe/SSE2
+version=4.5.0 NVIDIA 550.163.01
+== source-gpu-check 00:12:48.534746048
+NVIDIA GeForce RTX 4090/PCIe/SSE2
+== source-disarmed-before 00:12:48.866862146
+{"status": "PASS", "decision": "HOLD", "execution_allowed": false, "forwarding_enabled": false, "expected_system": 1, "expected_component": 1, "authentication": "CRC/framing + expected source/role; no cryptographic authentication", "heartbeats": 6, "bad_data": 0, "first_host": 221871.490780331, "last_host": 221875.60555087, "bytes": 126}
+== source-gimbal-yaw 00:12:54.329010852
+== source-gimbal-roll 00:12:55.605346099
+== source-gimbal-pitch 00:12:56.739586429
+== source-topic-list 00:13:05.908784845
+topics-ok
+== source-preflight 00:13:08.298443172
+== source-probe 00:13:16
+== source-disarmed-after 00:13:54.500106189
+{"status": "PASS", "decision": "HOLD", "execution_allowed": false, "forwarding_enabled": false, "expected_system": 1, "expected_component": 1, "authentication": "CRC/framing + expected source/role; no cryptographic authentication", "heartbeats": 5, "bad_data": 0, "first_host": 221936.984953991, "last_host": 221941.1117712, "bytes": 130}
+probe exit=1
+time="2026-12-06T00:14:08+02:00" level=warning msg="StopSignal SIGTERM failed to stop container gnss-gpu-fcu-20261206-v6cpu15c in 8 seconds, resorting to SIGKILL"
+gnss-gpu-fcu-20261206-v6cpu15c
+gnss-gpu-physics-20261206-v6cpu15c
+gnss-gpu-fcu-20261206-v6cpu15c
+gnss-gpu-physics-20261206-v6cpu15c
+gnss-gpu-20261206-v6cpu15c

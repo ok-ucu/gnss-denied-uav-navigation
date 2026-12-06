@@ -1,0 +1,34 @@
+{
+  "overall_decision": "HOLD",
+  "failed_checks": [
+    "no_post_ready_clock_errors",
+    "publication_availability",
+    "subscriber_availability"
+  ],
+  "publication_gap_max_s": 0.7472269219870213,
+  "subscriber_gap_max_s": 0.7473107569967397,
+  "failure": null,
+  "worker_fault": false,
+  "first_fault": null,
+  "worker_exitcode": 0,
+  "worker_backlog": {
+    "peak_batches": 0,
+    "peak_age_s": 0.0,
+    "unsent_batches_at_exit": 0
+  },
+  "produced_vs_accepted": [
+    13119,
+    13119
+  ],
+  "flush_target_s": 0.003,
+  "gc_pauses": 1,
+  "gc_pause_max_ms": 37.7,
+  "gc_pause_generations": [
+    0
+  ]
+}
+FAIL all probe checks PASS
+PASS new code deployed (first_fault field present)
+PASS no first fault
+PASS no generation-2 GC pause >= 10 ms
+PASS flush target is 3 ms

@@ -1,0 +1,126 @@
+counts {'source': 310, 'independent': 310, 'frames': 321}
+capture_duration_wall_s 60.04922384500014
+publication_age_sim_s {'n': 310, 'p50': 0.027999999999998693, 'p95': 0.03399999999999963, 'p99': 0.03699999999999193, 'max': 0.03800000000000381}
+ipc_delivery_s {'n': 14607, 'p50': 0.0004452810001112084, 'p95': 0.001126732600141622, 'p99': 0.008695625739869687, 'max': 0.032042928999999276}
+PASS collection_exits_and_cleanup
+PASS phases_complete
+PASS phase_order
+PASS camera_shape_preserved
+PASS witness_health
+PASS expected_disarmed_heartbeat_evidence
+PASS witness_covers_phases
+PASS capture_bounds
+PASS isolated_profile_enabled
+PASS publication_limit_unchanged
+PASS worker_health
+PASS profile_complete
+PASS no_record_overflow
+PASS no_recovery_or_imu_gap
+PASS one_clock_publisher
+PASS source_and_independent_messages
+PASS stamp_order_unique
+PASS independent_delivery
+PASS independent_data_valid
+PASS source_rows_match_publications
+PASS publication_checks
+PASS no_post_ready_clock_errors
+PASS publication_host_order
+PASS publication_availability
+PASS subscriber_host_order
+PASS subscriber_availability
+PASS bounded_readiness_and_observation
+PASS ipc_trace_present
+PASS no_publication_while_gate_blocked
+PASS before_camera_present
+PASS before_camera_order
+PASS before_clock_present
+PASS before_clock_order
+PASS before_imu_present
+PASS before_imu_order
+PASS before_resources_present
+PASS before_cpu_stat_available
+PASS on_camera_present
+PASS on_camera_order
+PASS on_clock_present
+PASS on_clock_order
+PASS on_imu_present
+PASS on_imu_order
+PASS on_resources_present
+PASS on_cpu_stat_available
+PASS after_camera_present
+PASS after_camera_order
+PASS after_clock_present
+PASS after_clock_order
+PASS after_imu_present
+PASS after_imu_order
+PASS after_resources_present
+PASS after_cpu_stat_available
+PASS imu_order_and_max_gap
+PASS ros_clock_order
+PASS imu_ipc_receipt_order
+PASS clock_ipc_receipt_order
+PASS evidence_clocks.jsonl
+PASS evidence_native_imu.jsonl
+PASS evidence_ros_camera.jsonl
+PASS evidence_native_camera.jsonl
+PASS evidence_process_load.json
+source-probe/disarmed-after/result.json {
+  "status": "PASS",
+  "decision": "HOLD",
+  "execution_allowed": false,
+  "forwarding_enabled": false,
+  "expected_system": 1,
+  "expected_component": 1,
+  "authentication": "CRC/framing + expected source/role; no cryptographic authentication",
+  "heartbeats": 5,
+  "bad_data": 0,
+  "first_host": 1668.324970829,
+  "last_host": 1673.15123335,
+  "bytes": 105
+}
+
+source-probe/disarmed-before/result.json {
+  "status": "PASS",
+  "decision": "HOLD",
+  "execution_allowed": false,
+  "forwarding_enabled": false,
+  "expected_system": 1,
+  "expected_component": 1,
+  "authentication": "CRC/framing + expected source/role; no cryptographic authentication",
+  "heartbeats": 4,
+  "bad_data": 0,
+  "first_host": 1563.751237324,
+  "last_host": 1567.972621423,
+  "bytes": 205
+}
+
+source-disarmed-after/result.json {
+  "status": "PASS",
+  "decision": "HOLD",
+  "execution_allowed": false,
+  "forwarding_enabled": false,
+  "expected_system": 1,
+  "expected_component": 1,
+  "authentication": "CRC/framing + expected source/role; no cryptographic authentication",
+  "heartbeats": 4,
+  "bad_data": 0,
+  "first_host": 1676.077925558,
+  "last_host": 1680.457942617,
+  "bytes": 109
+}
+
+source-disarmed-before/result.json {
+  "status": "PASS",
+  "decision": "HOLD",
+  "execution_allowed": false,
+  "forwarding_enabled": false,
+  "expected_system": 1,
+  "expected_component": 1,
+  "authentication": "CRC/framing + expected source/role; no cryptographic authentication",
+  "heartbeats": 5,
+  "bad_data": 0,
+  "first_host": 1522.591605325,
+  "last_host": 1526.616864149,
+  "bytes": 105
+}
+

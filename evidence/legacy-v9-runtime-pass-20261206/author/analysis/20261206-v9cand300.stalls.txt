@@ -1,0 +1,13 @@
+== cand9/integration/linux_gpu_runs/20261206-v9cand300/evidence/source-probe
+stalls (start_s, wall_ms, main_thread_cpu_ms, process_cpu_ms, stage):
+intervals between stalls, s: []
+20 ms stack-sampler gaps > 80 ms (start_s, gap_ms): []
+worker send cadence median 3.40 ms -> 32-batch queue covers ~109 ms of consumer stall
+receive gaps > 80 ms (start_s, ms): []
+peak pending batches 3 at 227523.129
+last accepted packet seq 90300 received 227680.331086
+produced 90301 accepted 90301 unconsumed 0 failure None worker_fault False
+first-fault source recorded: None
+first isolated-IMU gate block: None
+gc pauses >= threshold (start_s, ms, generation): [(227503.596, 10.9, 0), (227523.116, 12.6, 0), (227560.606, 13.5, 0), (227637.401, 10.8, 0), (227648.425, 11.8, 1), (227649.981, 11.0, 0)]
+stalls explained by an overlapping gc pause: 0 of 0

@@ -1,0 +1,9 @@
+2026-12-06T01:54:34+02:00 run 20261206-v8cpu2recheck1 tree=cand8 duration=60 cpus=2
+2026-12-06T01:56:18+02:00 done 20261206-v8cpu2recheck1 rog_run=1 checker=1
+2026-12-06T01:56:18+02:00 run 20261206-v9cpu2recheck1 tree=cand9 duration=60 cpus=2
+2026-12-06T01:58:49+02:00 done 20261206-v9cpu2recheck1 rog_run=1 checker=1
+2026-12-06T01:58:49+02:00 run 20261206-v8cpu2recheck2 tree=cand8 duration=60 cpus=2
+2026-12-06T02:01:11+02:00 done 20261206-v8cpu2recheck2 rog_run=0 checker=0
+2026-12-06T02:01:11+02:00 run 20261206-v9cpu2recheck2 tree=cand9 duration=60 cpus=2
+2026-12-06T02:03:24+02:00 done 20261206-v9cpu2recheck2 rog_run=1 checker=1
+2026-12-06T02:03:24+02:00 matrix7-complete

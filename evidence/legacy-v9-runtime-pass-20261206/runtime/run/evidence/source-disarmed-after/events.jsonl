@@ -1,0 +1,8 @@
+{"kind": "tcp_chunk", "host": 1676.077925558, "offset": 0, "bytes": 21}
+{"kind": "heartbeat", "host": 1676.077925558, "system": 1, "component": 1, "mavlink2": true, "base_mode": 81, "autopilot": 3, "vehicle_type": 2, "packet_hex": "fd0900004b010100000000000000020351030305ce"}
+{"kind": "tcp_chunk", "host": 1677.518727242, "offset": 21, "bytes": 21}
+{"kind": "heartbeat", "host": 1677.518727242, "system": 1, "component": 1, "mavlink2": true, "base_mode": 81, "autopilot": 3, "vehicle_type": 2, "packet_hex": "fd0900004c0101000000000000000203510303467c"}
+{"kind": "tcp_chunk", "host": 1679.016343292, "offset": 42, "bytes": 46}
+{"kind": "heartbeat", "host": 1679.016343292, "system": 1, "component": 1, "mavlink2": true, "base_mode": 81, "autopilot": 3, "vehicle_type": 2, "packet_hex": "fd0900004e01010000000000000002035103037768"}
+{"kind": "tcp_chunk", "host": 1680.457942617, "offset": 88, "bytes": 21}
+{"kind": "heartbeat", "host": 1680.457942617, "system": 1, "component": 1, "mavlink2": true, "base_mode": 81, "autopilot": 3, "vehicle_type": 2, "packet_hex": "fd0900004f010100000000000000020351030367e6"}

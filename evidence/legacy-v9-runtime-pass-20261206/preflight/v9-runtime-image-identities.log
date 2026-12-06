@@ -1,0 +1,2 @@
+["gnss-phase1-camera:linux-gpu"] sha256:1653eb3241db282628fab9a528328aede57d556c0f16bdaa3e0d7ef3c49faed9 linux/amd64
+["gnss-phase1-sitl:linux-gpu"] sha256:9fd0c162fa51496d6456fb52001307e56030bf5ed325755a2797e5661435784a linux/amd64

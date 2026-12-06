@@ -1,0 +1,33 @@
+== source-dependencies 01:36:57.589552807
+/usr/bin/setsid
+/usr/bin/ps
+Source imports available
+== source-firmware 01:36:58.115668136
+/opt/phase1/arducopter: OK
+[  PASSED  ] 5 tests.
+== source-renderer-egl-vendor 01:36:58.531738881
+== source-renderer-gimbal-sdf 01:36:58.806965681
+== source-renderer-identity 01:36:59.101831034
+host_monotonic_ns=226922684508927
+vendor=NVIDIA Corporation
+renderer=NVIDIA GeForce RTX 4090/PCIe/SSE2
+version=4.5.0 NVIDIA 550.163.01
+== source-gpu-check 01:37:00.799572428
+NVIDIA GeForce RTX 4090/PCIe/SSE2
+== source-disarmed-before 01:37:01.093177886
+{"status": "PASS", "decision": "HOLD", "execution_allowed": false, "forwarding_enabled": false, "expected_system": 1, "expected_component": 1, "authentication": "CRC/framing + expected source/role; no cryptographic authentication", "heartbeats": 6, "bad_data": 0, "first_host": 226923.612375207, "last_host": 226927.646724722, "bytes": 126}
+== source-gimbal-yaw 01:37:06.638784175
+== source-gimbal-roll 01:37:07.817836575
+== source-gimbal-pitch 01:37:08.885524031
+== source-topic-list 01:37:17.962975653
+topics-ok
+== source-preflight 01:37:20.331263927
+== source-probe 01:37:28
+== source-disarmed-after 01:38:37.609891421
+{"status": "PASS", "decision": "HOLD", "execution_allowed": false, "forwarding_enabled": false, "expected_system": 1, "expected_component": 1, "authentication": "CRC/framing + expected source/role; no cryptographic authentication", "heartbeats": 5, "bad_data": 0, "first_host": 227019.999280734, "last_host": 227024.255243234, "bytes": 130}
+probe exit=1
+gnss-gpu-fcu-20261206-v9candcpu2
+gnss-gpu-physics-20261206-v9candcpu2
+gnss-gpu-fcu-20261206-v9candcpu2
+gnss-gpu-physics-20261206-v9candcpu2
+gnss-gpu-20261206-v9candcpu2

@@ -1,0 +1,7 @@
+Linux aarch64, Python 3.12.3, ros:jazzy-ros-base, --cpus 3 --memory 2g; isolated_imu.py 48f51f9fc732121f, run_vio_source_probe.sh a66ca849d5fca5e3
+pytest tests/test_isolated_imu.py tests/test_vio_sensor_capture.py tests/test_vio_backlog.py tests/test_stage_latency.py tests/test_vio_source_probe.py tests/test_runtime_gc.py tests/test_source_cleanup.py tests/test_ros_source_bootstrap.py tests/test_source_runtime.py
+run 1: 165 passed in 29.43s
+run 2: 165 passed in 29.04s
+run 3: 165 passed in 28.91s
+run 4: 165 passed in 28.88s
+run 5: 165 passed in 28.96s

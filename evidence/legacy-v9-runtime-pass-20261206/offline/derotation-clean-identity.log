@@ -1,0 +1,17 @@
++ python3 -VV
+Python 3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]
++ git show -s --format=commit=%H%ntree=%T
+commit=83e47b301feb7693b60659d331365a32d85d71ea
+tree=77d5bea7d233fdb9d22738a6ff594a7f5bd0a131
+++ git status --porcelain=v1
++ test -z ''
++ python3 -B -m unittest -v test_heartbeat_witness.WitnessAdmissionTests.test_shell_dispatch_precedes_prerequisites_and_preserves_legacy_body
+test_shell_dispatch_precedes_prerequisites_and_preserves_legacy_body (test_heartbeat_witness.WitnessAdmissionTests.test_shell_dispatch_precedes_prerequisites_and_preserves_legacy_body) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.008s
+
+OK
+++ git status --porcelain=v1
++ test -z ''
+exit=0

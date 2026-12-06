@@ -1,0 +1,21 @@
+tree=cand rev=48856211a535a7a46e340b032a9aaf0d085a48bb patch=candidate-without-derotation.patch
+f0ff69a66b53127c28fee4e0be08cc6d2895e7a46245e2df63e90066b6cd82ff  candidate-without-derotation.patch
+ M integration/SOURCE_FILES.txt
+ M integration/isolated_imu.py
+ M integration/linux_gpu/run_source_runtime.py
+ M integration/run_pi5_vio.py
+ M integration/run_vio_source_probe.sh
+ M integration/run_vio_stream.py
+ M integration/stage_timing.py
+ M integration/tests/test_isolated_imu.py
+ M integration/tests/test_source_runtime.py
+ M integration/tests/test_stage_latency.py
+ M integration/tests/test_vio_backlog.py
+ M integration/tests/test_vio_sensor_capture.py
+ M integration/tests/test_vio_source_probe.py
+ M integration/vio_imu_preintegration.py
+ M integration/vio_sensor_capture.py
+ M integration/vio_source_probe.py
+?? TASKS.md
+?? integration/runtime_gc.py
+?? integration/tests/test_runtime_gc.py

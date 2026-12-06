@@ -1,0 +1,17 @@
+2026-12-06T01:24:44+02:00 run 20261206-v9cand1 tree=cand9 duration=60 cpus=3
+2026-12-06T01:27:15+02:00 done 20261206-v9cand1 rog_run=0 checker=0
+2026-12-06T01:27:15+02:00 run 20261206-v9cand2 tree=cand9 duration=60 cpus=3
+2026-12-06T01:29:38+02:00 done 20261206-v9cand2 rog_run=0 checker=0
+2026-12-06T01:29:38+02:00 run 20261206-v9cand3 tree=cand9 duration=60 cpus=3
+2026-12-06T01:32:02+02:00 done 20261206-v9cand3 rog_run=0 checker=0
+2026-12-06T01:32:02+02:00 run 20261206-v9derot1 tree=cand9-derot duration=60 cpus=3
+2026-12-06T01:34:33+02:00 done 20261206-v9derot1 rog_run=0 checker=0
+2026-12-06T01:34:33+02:00 run 20261206-v9derot2 tree=cand9-derot duration=60 cpus=3
+2026-12-06T01:36:56+02:00 done 20261206-v9derot2 rog_run=0 checker=0
+2026-12-06T01:36:56+02:00 run 20261206-v9candcpu2 tree=cand9 duration=60 cpus=2
+2026-12-06T01:38:44+02:00 done 20261206-v9candcpu2 rog_run=1 checker=1
+2026-12-06T01:38:44+02:00 run 20261206-v9cand200 tree=cand9 duration=200 cpus=3
+2026-12-06T01:43:40+02:00 done 20261206-v9cand200 rog_run=0 checker=0
+2026-12-06T01:43:40+02:00 run 20261206-v9cand300 tree=cand9 duration=300 cpus=3
+2026-12-06T01:50:17+02:00 done 20261206-v9cand300 rog_run=0 checker=0
+2026-12-06T01:50:17+02:00 matrix5-complete

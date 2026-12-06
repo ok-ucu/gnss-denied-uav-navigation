@@ -1,0 +1,14 @@
+base: 48856211a535a7a46e340b032a9aaf0d085a48bb
+patch: 7f99a193d7b825e064a7862042c3c5767bad50b256445b4ad8217f33599dddc3  candidate-without-derotation.patch
+python: Python 3.12.10 (main, Apr  9 2025, 03:49:38) [Clang 20.1.0 ]
+host: Darwin arm64
+
+$ python -m pytest -q -p no:cacheprovider tests -rf
+=========================== short test summary info ============================
+FAILED tests/test_heartbeat_witness.py::WitnessAdmissionTests::test_shell_dispatch_precedes_prerequisites_and_preserves_legacy_body
+1 failed, 732 passed, 5 skipped, 1 warning, 365 subtests passed in 134.05s (0:02:14)
+
+$ python -m unittest discover -s tests
+FAIL: test_shell_dispatch_precedes_prerequisites_and_preserves_legacy_body (test_heartbeat_witness.WitnessAdmissionTests.test_shell_dispatch_precedes_prerequisites_and_preserves_legacy_body)
+Ran 715 tests in 131.794s
+FAILED (failures=1, skipped=3)

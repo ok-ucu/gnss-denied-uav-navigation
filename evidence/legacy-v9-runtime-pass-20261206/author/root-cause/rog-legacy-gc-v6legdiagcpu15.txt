@@ -1,0 +1,22 @@
+== legacy-diag/integration/linux_gpu_runs/20261205-v6legdiagcpu15/evidence/source-probe
+stalls (start_s, wall_ms, main_thread_cpu_ms, process_cpu_ms, stage):
+  218681.302728 95.3 0.15 51.1 source_loop_sleep
+  218693.503317 113.2 0.13 71.1 source_loop_sleep
+intervals between stalls, s: [12.2]
+20 ms stack-sampler gaps > 80 ms (start_s, gap_ms): [(218671.473, 83.7), (218681.283, 114.3), (218693.486, 131.8)]
+worker send cadence median 3.42 ms -> 32-batch queue covers ~110 ms of consumer stall
+receive gaps > 80 ms (start_s, ms): [(218681.3, 97.8), (218693.503, 114.0)]
+peak pending batches 22 at 218693.617
+last accepted packet seq 13485 received 218700.366679
+produced 13486 accepted 13486 unconsumed 0 failure None worker_fault False
+first-fault source recorded: NOT RECORDED (field absent in this code version)
+first isolated-IMU gate block: None
+gc pauses >= threshold (start_s, ms, generation): [(218642.834, 18.4, 2), (218652.232, 26.6, 2), (218661.763, 30.1, 2), (218671.487, 69.0, 2), (218671.564, 24.5, 0), (218679.067, 15.5, 0), (218681.303, 95.2, 2), (218693.504, 112.3, 2)]
+  stall 218681.303 (95.3 ms) overlaps gc: [(95.2, 2)]
+  stall 218693.503 (113.2 ms) overlaps gc: [(112.3, 2)]
+  sampler gap 218671.473 (83.7 ms) overlaps gc: [(69.0, 2)]
+  sampler gap 218681.283 (114.3 ms) overlaps gc: [(95.2, 2)]
+  sampler gap 218693.486 (131.8 ms) overlaps gc: [(112.3, 2)]
+stalls explained by an overlapping gc pause: 2 of 2
+  cgroup around 218681.303: throttled +6 periods, +276.0 ms
+  cgroup around 218693.503: throttled +5 periods, +200.9 ms

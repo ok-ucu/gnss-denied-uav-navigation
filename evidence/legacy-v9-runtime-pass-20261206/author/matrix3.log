@@ -1,0 +1,9 @@
+2026-12-06T00:08:36+02:00 run 20261206-v7cpu15d tree=cand7 duration=60 cpus=1.5
+2026-12-06T00:10:04+02:00 done 20261206-v7cpu15d rog_run=1 checker=1 witness=Expected DISARMED heartbeat stale >3s
+2026-12-06T00:10:04+02:00 run 20261206-v6cpu15b tree=cand duration=60 cpus=1.5
+2026-12-06T00:11:28+02:00 done 20261206-v6cpu15b rog_run=1 checker=1 witness=Expected DISARMED heartbeat stale >3s
+2026-12-06T00:11:28+02:00 run 20261206-v7cpu15e tree=cand7 duration=60 cpus=1.5
+2026-12-06T00:12:44+02:00 done 20261206-v7cpu15e rog_run=1 checker=1 witness=Expected DISARMED heartbeat stale >3s
+2026-12-06T00:12:44+02:00 run 20261206-v6cpu15c tree=cand duration=60 cpus=1.5
+2026-12-06T00:14:09+02:00 done 20261206-v6cpu15c rog_run=1 checker=1 witness=Expected DISARMED heartbeat stale >3s
+2026-12-06T00:14:09+02:00 matrix3-complete

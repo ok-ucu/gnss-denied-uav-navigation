@@ -1,0 +1,12 @@
+== cand8/integration/linux_gpu_runs/20261206-v8cand3/evidence/source-probe
+stalls (start_s, wall_ms, main_thread_cpu_ms, process_cpu_ms, stage):
+intervals between stalls, s: []
+20 ms stack-sampler gaps > 80 ms (start_s, gap_ms): []
+worker send cadence median 3.40 ms -> 32-batch queue covers ~109 ms of consumer stall
+receive gaps > 80 ms (start_s, ms): []
+peak pending batches 1 at 223505.020
+last accepted packet seq 17765 received 223532.198410
+produced 17766 accepted 17766 unconsumed 0 failure None worker_fault False
+first-fault source recorded: None
+first isolated-IMU gate block: None
+gc pauses: no gc_pause rows (gc diagnostics absent, or no collection reached the threshold)

@@ -1,0 +1,80 @@
+name: gnss-gpu-20261206-v9disarmed1
+services:
+  fcu:
+    cpus: 0.2
+    command:
+      - cd /run/integration/state/fcu; exec /opt/phase1/arducopter --model JSON --speedup 1 --home=-35.363261,149.165230,584,0 --defaults /home/docker/ardupilot/Tools/autotest/default_params/copter.parm,/home/docker/ardupilot/Tools/autotest/default_params/gazebo-iris.parm,/run/integration/artifacts/camera.parm --serial0 tcp:5760 --sim-port-out 9002
+    container_name: gnss-gpu-fcu-20261206-v9disarmed1
+    depends_on:
+      physics:
+        condition: service_started
+        required: true
+    entrypoint:
+      - bash
+      - -lc
+    environment:
+      GNSS_EXPERIMENT_TRACE: /run/integration/evidence/applied.csv
+    image: gnss-phase1-sitl:linux-gpu
+    mem_limit: "536870912"
+    network_mode: service:physics
+    volumes:
+      - type: bind
+        source: /home/solomiia/visual/v9-disarmed-runtime-20261206.jf6bF5uI/checkout/integration
+        target: /opt/integration
+        read_only: true
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /home/solomiia/visual/v9-disarmed-runtime-20261206.jf6bF5uI/checkout/integration/linux_gpu_runs/20261206-v9disarmed1
+        target: /run/integration
+        bind:
+          create_host_path: true
+  physics:
+    cpus: 3
+    command:
+      - source /opt/ros/jazzy/setup.bash; export LD_PRELOAD=/opt/phase1/native_parts_render.so; export CAMERA_TRACE_PREFIX=/tmp/phase1_camera_boundary; PYTHONPATH=/opt/integration python3 -B -c "from launch_phase1 import verify_runtime_world; verify_runtime_world('/run/integration/models/world.sdf')" && exec gz sim -s -r --headless-rendering -v 3 /run/integration/models/world.sdf
+    container_name: gnss-gpu-physics-20261206-v9disarmed1
+    entrypoint:
+      - bash
+      - -lc
+    environment:
+      __EGL_VENDOR_LIBRARY_FILENAMES: /usr/share/glvnd/egl_vendor.d/10_nvidia.json
+      __GLX_VENDOR_LIBRARY_NAME: nvidia
+      GNSS_EXPECTED_COMPONENT: "1"
+      GNSS_EXPECTED_SYSTEM: "1"
+      GZ_PARTITION: gnss-gpu-20261206-v9disarmed1
+      GZ_SIM_RESOURCE_PATH: /run/integration/models:/opt/ardupilot_gazebo/models:/opt/ardupilot_gazebo/worlds
+      GZ_SIM_SYSTEM_PLUGIN_PATH: /opt/ardupilot_gazebo/build
+      LIBGL_ALWAYS_SOFTWARE: "0"
+      NVIDIA_DRIVER_CAPABILITIES: graphics,utility,compute
+      NVIDIA_VISIBLE_DEVICES: all
+      QT_QPA_PLATFORM: offscreen
+      ROS_DOMAIN_ID: "123"
+    gpus:
+      - count: -1
+    image: gnss-phase1-camera:linux-gpu
+    init: true
+    mem_limit: "2147483648"
+    networks:
+      isolated: null
+    volumes:
+      - type: bind
+        source: /home/solomiia/visual/v9-disarmed-runtime-20261206.jf6bF5uI/checkout/integration
+        target: /opt/integration
+        read_only: true
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /home/solomiia/visual/v9-disarmed-runtime-20261206.jf6bF5uI/checkout/integration/linux_gpu_runs/20261206-v9disarmed1
+        target: /run/integration
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /usr/share/glvnd/egl_vendor.d/10_nvidia.json
+        target: /usr/share/glvnd/egl_vendor.d/10_nvidia.json
+        read_only: true
+        bind: {}
+networks:
+  isolated:
+    name: gnss-gpu-20261206-v9disarmed1
+    internal: true

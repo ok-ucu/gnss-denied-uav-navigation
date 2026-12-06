@@ -1,0 +1,5 @@
+2026-12-06T01:51:01+02:00 run 20261206-v9candcpu2b tree=cand9 duration=60 cpus=2
+2026-12-06T01:52:28+02:00 done 20261206-v9candcpu2b rog_run=1 checker=1
+2026-12-06T01:52:28+02:00 run 20261206-v9candcpu2c tree=cand9 duration=60 cpus=2
+2026-12-06T01:54:09+02:00 done 20261206-v9candcpu2c rog_run=1 checker=1
+2026-12-06T01:54:09+02:00 matrix6-complete

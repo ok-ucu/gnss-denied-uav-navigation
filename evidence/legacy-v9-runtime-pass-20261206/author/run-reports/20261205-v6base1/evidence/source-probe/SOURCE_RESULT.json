@@ -1,0 +1,1910 @@
+{
+  "source_continuity": "FAIL",
+  "overall_decision": "HOLD",
+  "execution_allowed": false,
+  "forwarding_enabled": false,
+  "limits": {
+    "publication_age_sim_s": 0.18,
+    "observer_age_sim_s": 0.2,
+    "clock_age_sim_s": 0.2,
+    "host_receipt_age_s": 0.5,
+    "availability_wall_s": 0.5,
+    "imu_gap_sim_s": 0.02
+  },
+  "checks": [
+    {
+      "name": "collection_exits_and_cleanup",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "phases_complete",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "phase_order",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "camera_shape_preserved",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "witness_health",
+      "status": "PASS",
+      "detail": []
+    },
+    {
+      "name": "expected_disarmed_heartbeat_evidence",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "witness_covers_phases",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "capture_bounds",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "isolated_profile_enabled",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "publication_limit_unchanged",
+      "status": "FAIL",
+      "detail": null
+    },
+    {
+      "name": "worker_health",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "profile_complete",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "no_record_overflow",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "no_recovery_or_imu_gap",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "one_clock_publisher",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "source_and_independent_messages",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "stamp_order_unique",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "independent_delivery",
+      "status": "PASS",
+      "detail": {
+        "source": 113,
+        "received": 113
+      }
+    },
+    {
+      "name": "independent_data_valid",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "source_rows_match_publications",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "publication_checks",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "no_post_ready_clock_errors",
+      "status": "FAIL",
+      "detail": null
+    },
+    {
+      "name": "publication_host_order",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "publication_availability",
+      "status": "FAIL",
+      "detail": {
+        "n": 113,
+        "p50": 0.10076301801018417,
+        "p95": 2.6814808995986765,
+        "p99": 4.46060388630372,
+        "max": 5.004944601008901
+      }
+    },
+    {
+      "name": "subscriber_host_order",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "subscriber_availability",
+      "status": "FAIL",
+      "detail": {
+        "n": 113,
+        "p50": 0.10072623798623681,
+        "p95": 2.6814534352044515,
+        "p99": 4.460679671592074,
+        "max": 5.004876771999989
+      }
+    },
+    {
+      "name": "bounded_readiness_and_observation",
+      "status": "PASS",
+      "detail": {
+        "startup_wall_s": 4.368644922011299,
+        "post_ready_wall_s": 55.631916588987224
+      }
+    },
+    {
+      "name": "ipc_trace_present",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "no_publication_while_gate_blocked",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "before_camera_present",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "before_camera_order",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "before_clock_present",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "before_clock_order",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "before_imu_present",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "before_imu_order",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "before_resources_present",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "before_cpu_stat_available",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "on_camera_present",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "on_camera_order",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "on_clock_present",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "on_clock_order",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "on_imu_present",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "on_imu_order",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "on_resources_present",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "on_cpu_stat_available",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "after_camera_present",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "after_camera_order",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "after_clock_present",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "after_clock_order",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "after_imu_present",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "after_imu_order",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "after_resources_present",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "after_cpu_stat_available",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "imu_order_and_max_gap",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "ros_clock_order",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "imu_ipc_receipt_order",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "clock_ipc_receipt_order",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "evidence_clocks.jsonl",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "evidence_native_imu.jsonl",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "evidence_ros_camera.jsonl",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "evidence_native_camera.jsonl",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "evidence_process_load.json",
+      "status": "PASS",
+      "detail": null
+    }
+  ],
+  "measurements": {
+    "capture_duration_wall_s": 60.00056151099852,
+    "publication_gaps_wall_s": {
+      "n": 113,
+      "p50": 0.10076301801018417,
+      "p95": 2.6814808995986765,
+      "p99": 4.46060388630372,
+      "max": 5.004944601008901
+    },
+    "publication_first_outage": {
+      "last_host": 217899.22397229,
+      "next_host": 217900.034378497,
+      "availability_deadline_host": 217899.72397229,
+      "gap_wall_s": 0.8104062069905922
+    },
+    "subscriber_gaps_wall_s": {
+      "n": 113,
+      "p50": 0.10072623798623681,
+      "p95": 2.6814534352044515,
+      "p99": 4.460679671592074,
+      "max": 5.004876771999989
+    },
+    "subscriber_first_outage": {
+      "last_host": 217899.224223215,
+      "next_host": 217900.03463272,
+      "availability_deadline_host": 217899.724223215,
+      "gap_wall_s": 0.8104095050075557
+    },
+    "startup_wall_s": 4.368644922011299,
+    "counts": {
+      "source": 113,
+      "independent": 113,
+      "frames": 600
+    },
+    "source_rate_sim_hz": 2.0326678765880217,
+    "source_rate_wall_hz": 2.0321293616798775,
+    "camera_profile": {
+      "enabled": true,
+      "ros_callbacks": 601,
+      "unsupported": 0,
+      "bad_age": 10,
+      "reader_reliability": "RELIABLE",
+      "reader_depth": 32,
+      "publisher_endpoints": [
+        {
+          "node": "ros_gz_bridge",
+          "reliability": "1"
+        }
+      ],
+      "ros_record_overflows": 0,
+      "native_record_overflows": 0
+    },
+    "source_errors": [
+      {
+        "t": 53.6,
+        "host": 217893.226778397,
+        "error": "sensor/clock warmup"
+      },
+      {
+        "t": 53.7,
+        "host": 217893.325370561,
+        "error": "sensor/clock warmup"
+      },
+      {
+        "t": 53.8,
+        "host": 217893.423824344,
+        "error": "sensor/clock warmup"
+      },
+      {
+        "t": 53.9,
+        "host": 217893.525639613,
+        "error": "sensor/clock warmup"
+      },
+      {
+        "t": 54.0,
+        "host": 217893.624011759,
+        "error": "sensor/clock warmup"
+      },
+      {
+        "t": 54.1,
+        "host": 217893.725366943,
+        "error": "sensor/clock warmup"
+      },
+      {
+        "t": 54.2,
+        "host": 217893.824584485,
+        "error": "sensor/clock warmup"
+      },
+      {
+        "t": 54.3,
+        "host": 217893.92527728,
+        "error": "sensor/clock warmup"
+      },
+      {
+        "t": 54.4,
+        "host": 217894.02388756,
+        "error": "sensor/clock warmup"
+      },
+      {
+        "t": 54.5,
+        "host": 217894.114144492,
+        "error": "sensor/clock warmup"
+      },
+      {
+        "t": 55.0,
+        "host": 217894.614950581,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 55.3,
+        "host": 217894.91398183,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 55.4,
+        "host": 217895.015705253,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 55.7,
+        "host": 217895.315121288,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 56.0,
+        "host": 217895.613856632,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 56.1,
+        "host": 217895.715385616,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 56.4,
+        "host": 217896.015107006,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 56.7,
+        "host": 217896.314437345,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 57.1,
+        "host": 217896.715400613,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 57.5,
+        "host": 217897.11510967,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 59.7,
+        "host": 217899.314377248,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 60.0,
+        "host": 217899.615382061,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 61.6,
+        "host": 217901.214271296,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 62.0,
+        "host": 217901.614096605,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 62.3,
+        "host": 217901.914169822,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 62.9,
+        "host": 217902.51353895,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 63.2,
+        "host": 217902.813189019,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 63.3,
+        "host": 217902.914043057,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 63.6,
+        "host": 217903.212889011,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 64.0,
+        "host": 217903.614052417,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 64.4,
+        "host": 217904.013797127,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 64.7,
+        "host": 217904.314100813,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 64.8,
+        "host": 217904.414739767,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 65.3,
+        "host": 217904.919864594,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 67.7,
+        "host": 217907.318152024,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 67.8,
+        "host": 217907.420044198,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 68.1,
+        "host": 217907.719481669,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 68.4,
+        "host": 217908.019539349,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 68.5,
+        "host": 217908.119339364,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 68.9,
+        "host": 217908.519560802,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 69.2,
+        "host": 217908.818836053,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 69.5,
+        "host": 217909.11892,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 69.6,
+        "host": 217909.219457954,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 69.8,
+        "host": 217909.419544168,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 69.9,
+        "host": 217909.518732308,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 70.1,
+        "host": 217909.717784491,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 70.2,
+        "host": 217909.817878269,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 70.6,
+        "host": 217910.218421557,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 70.7,
+        "host": 217910.319715489,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 71.0,
+        "host": 217910.618745675,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 71.1,
+        "host": 217910.719669864,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 71.4,
+        "host": 217911.020030815,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 71.7,
+        "host": 217911.319393462,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 71.8,
+        "host": 217911.419125621,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 72.1,
+        "host": 217911.719494307,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 72.2,
+        "host": 217911.81898167,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 72.8,
+        "host": 217912.419037087,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 72.9,
+        "host": 217912.518842639,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 73.2,
+        "host": 217912.819727916,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 73.6,
+        "host": 217913.219507012,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 74.0,
+        "host": 217913.618789077,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 74.3,
+        "host": 217913.91955536,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 74.6,
+        "host": 217914.218698356,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 74.7,
+        "host": 217914.319800235,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 75.0,
+        "host": 217914.618202909,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 75.1,
+        "host": 217914.719731056,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 75.4,
+        "host": 217915.019029618,
+        "error": "IMU watermark/alignment"
+      },
+      {
+        "t": 75.5,
+        "host": 217915.119489488,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 75.8,
+        "host": 217915.417896036,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 76.5,
+        "host": 217916.118469224,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 76.6,
+        "host": 217916.22016895,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 76.9,
+        "host": 217916.518888568,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 77.0,
+        "host": 217916.620407952,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 77.7,
+        "host": 217917.318420939,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 78.1,
+        "host": 217917.720457493,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 78.7,
+        "host": 217918.318826684,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 78.8,
+        "host": 217918.419776857,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 79.2,
+        "host": 217918.818126975,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 79.6,
+        "host": 217919.219823348,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 79.9,
+        "host": 217919.518965331,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 80.3,
+        "host": 217919.918827016,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 80.6,
+        "host": 217920.218473782,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 80.7,
+        "host": 217920.31841218,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 81.0,
+        "host": 217920.618162215,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 81.1,
+        "host": 217920.719456041,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 81.3,
+        "host": 217920.918860041,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 82.0,
+        "host": 217921.619471756,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 82.2,
+        "host": 217921.818416829,
+        "error": "IMU watermark/alignment"
+      },
+      {
+        "t": 82.6,
+        "host": 217922.218416485,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 83.0,
+        "host": 217922.619410576,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 83.4,
+        "host": 217923.019620486,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 83.8,
+        "host": 217923.42137808,
+        "error": "IMU watermark/alignment"
+      },
+      {
+        "t": 83.9,
+        "host": 217923.521453312,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 84.3,
+        "host": 217923.937108912,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 84.7,
+        "host": 217924.337644077,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 85.4,
+        "host": 217925.03560207,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 85.8,
+        "host": 217925.435615072,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 86.1,
+        "host": 217925.734935058,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 86.9,
+        "host": 217926.535560184,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 87.0,
+        "host": 217926.635994438,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 87.3,
+        "host": 217926.936727964,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 87.7,
+        "host": 217927.336561555,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 88.3,
+        "host": 217927.937094583,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 88.6,
+        "host": 217928.236286728,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 88.7,
+        "host": 217928.336239138,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 89.0,
+        "host": 217928.63576601,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 89.3,
+        "host": 217928.936048043,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 89.4,
+        "host": 217929.036242227,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 90.1,
+        "host": 217929.735684576,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 90.2,
+        "host": 217929.836757523,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 90.6,
+        "host": 217930.236876944,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 91.0,
+        "host": 217930.636942645,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 91.3,
+        "host": 217930.934908107,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 91.7,
+        "host": 217931.336637441,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 92.1,
+        "host": 217931.73523606,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 92.4,
+        "host": 217932.036873463,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 92.7,
+        "host": 217932.335672,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 93.0,
+        "host": 217932.635386175,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 93.1,
+        "host": 217932.736847483,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 93.4,
+        "host": 217933.035296692,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 93.8,
+        "host": 217933.436760976,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 94.2,
+        "host": 217933.836945436,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 94.8,
+        "host": 217934.435111688,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 94.9,
+        "host": 217934.536832355,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 95.2,
+        "host": 217934.835956053,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 95.3,
+        "host": 217934.935651296,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 95.6,
+        "host": 217935.235332683,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 96.0,
+        "host": 217935.635673497,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 96.2,
+        "host": 217935.83567055,
+        "error": "IMU watermark/alignment"
+      },
+      {
+        "t": 96.3,
+        "host": 217935.936019804,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 96.6,
+        "host": 217936.236730544,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 97.4,
+        "host": 217937.036132021,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 97.7,
+        "host": 217937.336562636,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 98.0,
+        "host": 217937.636606111,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 98.4,
+        "host": 217938.035285,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 98.8,
+        "host": 217938.437228,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 99.2,
+        "host": 217938.835996667,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 99.5,
+        "host": 217939.136173728,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 99.6,
+        "host": 217939.235693641,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 99.9,
+        "host": 217939.536272943,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 100.3,
+        "host": 217939.935377371,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 100.9,
+        "host": 217940.535206768,
+        "error": "IMU watermark/alignment"
+      },
+      {
+        "t": 101.0,
+        "host": 217940.635544015,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 101.7,
+        "host": 217941.336659118,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 102.1,
+        "host": 217941.735538093,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 102.4,
+        "host": 217942.035408529,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 102.5,
+        "host": 217942.135336941,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 102.9,
+        "host": 217942.535664986,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 103.0,
+        "host": 217942.635881112,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 103.3,
+        "host": 217942.936483506,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 104.2,
+        "host": 217943.835633633,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 104.4,
+        "host": 217944.035132559,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 104.8,
+        "host": 217944.435286971,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 104.9,
+        "host": 217944.535175136,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 105.1,
+        "host": 217944.735075915,
+        "error": "IMU watermark/alignment"
+      },
+      {
+        "t": 105.2,
+        "host": 217944.836212674,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 105.9,
+        "host": 217945.535771398,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 106.6,
+        "host": 217946.236072666,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 106.9,
+        "host": 217946.53674078,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 107.2,
+        "host": 217946.836120833,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 107.6,
+        "host": 217947.235740538,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 107.9,
+        "host": 217947.537020952,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 108.4,
+        "host": 217948.037731546,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 108.8,
+        "host": 217948.437657992,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 109.4,
+        "host": 217949.036767064,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 109.8,
+        "host": 217949.435650504,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 110.5,
+        "host": 217950.135670884,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 110.9,
+        "host": 217950.537162744,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 111.2,
+        "host": 217950.83561009,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 111.6,
+        "host": 217951.237563038,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 112.3,
+        "host": 217951.93607175,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 113.1,
+        "host": 217952.737055848,
+        "error": "stale/uncomparable clock"
+      },
+      {
+        "t": 113.4,
+        "host": 217953.036993521,
+        "error": "stale/uncomparable clock"
+      }
+    ],
+    "flow_coverage": {
+      "full_window": {
+        "accepted": 426,
+        "frames": 600
+      },
+      "after_first_publication": {
+        "accepted": 404,
+        "frames": 557
+      }
+    },
+    "publication_age_sim_s": {
+      "n": 113,
+      "p50": 0.015000000000000568,
+      "p95": 0.02500000000000142,
+      "p99": 0.02863999999999804,
+      "max": 0.028999999999996362
+    },
+    "publication_to_subscriber_wall_s": {
+      "n": 113,
+      "p50": 0.0002473670174367726,
+      "p95": 0.0003514450043439865,
+      "p99": 0.0003715595975518226,
+      "max": 0.00039251201087608933
+    },
+    "processing_s": {
+      "n": 600,
+      "p50": 0.008481347511406057,
+      "p95": 0.013522410788573323,
+      "p99": 0.016222434281371535,
+      "max": 0.020849458989687264
+    },
+    "processing_thread_cpu_s": {
+      "n": 600,
+      "p50": 0.00601517549999997,
+      "p95": 0.01026718400000005,
+      "p99": 0.01221767160999995,
+      "max": 0.01772605099999991
+    },
+    "imu_processing_wall_s": {
+      "n": 427,
+      "p50": 0.0002559460117481649,
+      "p95": 0.0019153593137161804,
+      "p99": 0.002375208477023989,
+      "max": 0.004512679995968938
+    },
+    "imu_processing_thread_cpu_s": {
+      "n": 427,
+      "p50": 0.00015974100000004654,
+      "p95": 0.0018684965000002936,
+      "p99": 0.001969424299999929,
+      "max": 0.004181330000000205
+    },
+    "frontend_wall_s": {
+      "n": 427,
+      "p50": 0.004436727991560474,
+      "p95": 0.007066135798231698,
+      "p99": 0.008619422683259475,
+      "max": 0.00994262401945889
+    },
+    "audit_wall_s": {
+      "n": 426,
+      "p50": 0.005753653502324596,
+      "p95": 0.010000039248552639,
+      "p99": 0.01079594949260354,
+      "max": 0.011865315987961367
+    },
+    "ipc_delivery_s": {
+      "n": 5736,
+      "p50": 0.00019260001135990024,
+      "p95": 0.00035859274794347584,
+      "p99": 0.0009233830467564893,
+      "max": 0.05722662198240869
+    },
+    "camera_callback_to_consumer_wall_s": {
+      "n": 600,
+      "p50": 0.001543249498354271,
+      "p95": 0.0024696273540030225,
+      "p99": 0.0026664561734651214,
+      "max": 0.0033476980170235038
+    },
+    "native_arrival_to_callback_wall_s": {
+      "n": 601,
+      "p50": 0.0008542170107830316,
+      "p95": 0.010850605001905933,
+      "p99": 0.01104872499126941,
+      "max": 0.011236816004384309
+    },
+    "native_arrival_to_publication_wall_s": {
+      "n": 113,
+      "p50": 0.017800305009586737,
+      "p95": 0.024918938602786506,
+      "p99": 0.02893602741998619,
+      "max": 0.03067987598478794
+    },
+    "camera_callback_gaps_wall_s": {
+      "n": 600,
+      "p50": 0.09996785451949108,
+      "p95": 0.10493044476897911,
+      "p99": 0.11054056182299973,
+      "max": 0.11770344999968074
+    },
+    "camera_queue_wait_s": {
+      "n": 600,
+      "p50": 0.0011044375,
+      "p95": 0.0019730566499999995,
+      "p99": 0.0020747940200000004,
+      "max": 0.002282287
+    },
+    "camera_queue_replacements": 0,
+    "source_imu_processing": {
+      "wall_s": {
+        "n": 433,
+        "p50": 0.000125207,
+        "p95": 0.0018493574,
+        "p99": 0.00225691836,
+        "max": 0.004463503
+      },
+      "thread_cpu_s": {
+        "n": 433,
+        "p50": 0.00012282,
+        "p95": 0.0018156311999999997,
+        "p99": 0.0019322098,
+        "max": 0.004135306
+      },
+      "runqueue_wait_s": {
+        "n": 433,
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 4.507320000000006e-06,
+        "max": 1.0465e-05
+      }
+    },
+    "source_frontend": {
+      "wall_s": {
+        "n": 427,
+        "p50": 0.004053584,
+        "p95": 0.0067269566,
+        "p99": 0.00806347184,
+        "max": 0.00958318
+      },
+      "thread_cpu_s": {
+        "n": 427,
+        "p50": 0.003756134,
+        "p95": 0.0064015862,
+        "p99": 0.00663454732,
+        "max": 0.009279991
+      },
+      "runqueue_wait_s": {
+        "n": 427,
+        "p50": 0.0,
+        "p95": 5.1579e-06,
+        "p99": 1.017302e-05,
+        "max": 7.9741e-05
+      }
+    },
+    "source_spatial_audit": {
+      "wall_s": {
+        "n": 426,
+        "p50": 0.0044697085,
+        "p95": 0.007793123,
+        "p99": 0.00854806325,
+        "max": 0.009134372
+      },
+      "thread_cpu_s": {
+        "n": 426,
+        "p50": 0.0039812575,
+        "p95": 0.007146441,
+        "p99": 0.0073901,
+        "max": 0.008145983
+      },
+      "runqueue_wait_s": {
+        "n": 426,
+        "p50": 0.0,
+        "p95": 6.08225e-06,
+        "p99": 1.36195e-05,
+        "max": 7.4277e-05
+      }
+    },
+    "gate_blocks_after_first_publication": [
+      {
+        "t": 59.7,
+        "wall": 217899.314661,
+        "ready": false,
+        "reason": "stale/uncomparable clock"
+      },
+      {
+        "t": 61.6,
+        "wall": 217901.214516666,
+        "ready": false,
+        "reason": "stale/uncomparable clock"
+      },
+      {
+        "t": 62.9,
+        "wall": 217902.514141217,
+        "ready": false,
+        "reason": "stale/uncomparable clock"
+      },
+      {
+        "t": 65.3,
+        "wall": 217904.920179413,
+        "ready": false,
+        "reason": "stale/uncomparable clock"
+      },
+      {
+        "t": 67.7,
+        "wall": 217907.318696463,
+        "ready": false,
+        "reason": "stale/uncomparable clock"
+      },
+      {
+        "t": 72.8,
+        "wall": 217912.419663947,
+        "ready": false,
+        "reason": "stale/uncomparable clock"
+      },
+      {
+        "t": 75.4,
+        "wall": 217915.020892836,
+        "ready": false,
+        "reason": "IMU watermark/alignment"
+      },
+      {
+        "t": 75.5,
+        "wall": 217915.120846369,
+        "ready": false,
+        "reason": "stale/uncomparable clock"
+      },
+      {
+        "t": 76.5,
+        "wall": 217916.119052485,
+        "ready": false,
+        "reason": "stale/uncomparable clock"
+      },
+      {
+        "t": 77.7,
+        "wall": 217917.318883147,
+        "ready": false,
+        "reason": "stale/uncomparable clock"
+      },
+      {
+        "t": 78.7,
+        "wall": 217918.319751685,
+        "ready": false,
+        "reason": "stale/uncomparable clock"
+      },
+      {
+        "t": 82.0,
+        "wall": 217921.620709029,
+        "ready": false,
+        "reason": "stale/uncomparable clock"
+      },
+      {
+        "t": 82.2,
+        "wall": 217921.821496415,
+        "ready": false,
+        "reason": "IMU watermark/alignment"
+      },
+      {
+        "t": 82.6,
+        "wall": 217922.21973467,
+        "ready": false,
+        "reason": "stale/uncomparable clock"
+      },
+      {
+        "t": 83.8,
+        "wall": 217923.422349623,
+        "ready": false,
+        "reason": "IMU watermark/alignment"
+      },
+      {
+        "t": 83.9,
+        "wall": 217923.522250298,
+        "ready": false,
+        "reason": "stale/uncomparable clock"
+      },
+      {
+        "t": 85.4,
+        "wall": 217925.036611366,
+        "ready": false,
+        "reason": "stale/uncomparable clock"
+      },
+      {
+        "t": 86.9,
+        "wall": 217926.5362524,
+        "ready": false,
+        "reason": "stale/uncomparable clock"
+      },
+      {
+        "t": 88.3,
+        "wall": 217927.938055619,
+        "ready": false,
+        "reason": "stale/uncomparable clock"
+      },
+      {
+        "t": 90.1,
+        "wall": 217929.736746111,
+        "ready": false,
+        "reason": "stale/uncomparable clock"
+      },
+      {
+        "t": 94.8,
+        "wall": 217934.436046911,
+        "ready": false,
+        "reason": "stale/uncomparable clock"
+      },
+      {
+        "t": 96.2,
+        "wall": 217935.838077311,
+        "ready": false,
+        "reason": "IMU watermark/alignment"
+      },
+      {
+        "t": 96.3,
+        "wall": 217935.937015028,
+        "ready": false,
+        "reason": "stale/uncomparable clock"
+      },
+      {
+        "t": 97.4,
+        "wall": 217937.0371557,
+        "ready": false,
+        "reason": "stale/uncomparable clock"
+      },
+      {
+        "t": 100.9,
+        "wall": 217940.538127417,
+        "ready": false,
+        "reason": "IMU watermark/alignment"
+      },
+      {
+        "t": 101.0,
+        "wall": 217940.636537695,
+        "ready": false,
+        "reason": "stale/uncomparable clock"
+      },
+      {
+        "t": 101.7,
+        "wall": 217941.338780262,
+        "ready": false,
+        "reason": "stale/uncomparable clock"
+      },
+      {
+        "t": 104.2,
+        "wall": 217943.836970945,
+        "ready": false,
+        "reason": "stale/uncomparable clock"
+      },
+      {
+        "t": 105.1,
+        "wall": 217944.736395071,
+        "ready": false,
+        "reason": "IMU watermark/alignment"
+      },
+      {
+        "t": 105.2,
+        "wall": 217944.838334142,
+        "ready": false,
+        "reason": "stale/uncomparable clock"
+      },
+      {
+        "t": 105.9,
+        "wall": 217945.53694334,
+        "ready": false,
+        "reason": "stale/uncomparable clock"
+      },
+      {
+        "t": 106.6,
+        "wall": 217946.237567202,
+        "ready": false,
+        "reason": "stale/uncomparable clock"
+      },
+      {
+        "t": 108.4,
+        "wall": 217948.039423388,
+        "ready": false,
+        "reason": "stale/uncomparable clock"
+      },
+      {
+        "t": 109.4,
+        "wall": 217949.038145501,
+        "ready": false,
+        "reason": "stale/uncomparable clock"
+      },
+      {
+        "t": 110.5,
+        "wall": 217950.137003697,
+        "ready": false,
+        "reason": "stale/uncomparable clock"
+      },
+      {
+        "t": 112.3,
+        "wall": 217951.937256873,
+        "ready": false,
+        "reason": "stale/uncomparable clock"
+      },
+      {
+        "t": 113.1,
+        "wall": 217952.738305882,
+        "ready": false,
+        "reason": "stale/uncomparable clock"
+      }
+    ],
+    "before": {
+      "camera": {
+        "count": 100,
+        "arrival_gap_wall_s": {
+          "n": 99,
+          "p50": 0.09998972702305764,
+          "p95": 0.10083330899651628,
+          "p99": 0.11992473823891482,
+          "max": 0.13333629400585778
+        },
+        "stamp_gap_sim_s": {
+          "n": 99,
+          "p50": 0.10000000000000142,
+          "p95": 0.10000000000000142,
+          "p99": 0.10000000000000142,
+          "max": 0.10000000000000142
+        },
+        "rate_sim_hz": 10.000000000000002,
+        "rate_wall_hz": 9.947183229200805,
+        "simulation_progress_per_arrival_wall_s": 0.9947183229200804
+      },
+      "clock": {
+        "count": 10001,
+        "arrival_gap_wall_s": {
+          "n": 10000,
+          "p50": 0.000999865005724132,
+          "p95": 0.0010331782075809314,
+          "p99": 0.00113737643143395,
+          "max": 0.005063724995125085
+        },
+        "stamp_gap_sim_s": {
+          "n": 10000,
+          "p50": 0.0009999999999976694,
+          "p95": 0.0010000000000047748,
+          "p99": 0.0010000000000047748,
+          "max": 0.0010000000000047748
+        },
+        "rate_sim_hz": 1000.0,
+        "rate_wall_hz": 994.7965440775091,
+        "simulation_progress_per_arrival_wall_s": 0.9947965440775092
+      },
+      "imu": {
+        "count": 10000,
+        "arrival_gap_wall_s": {
+          "n": 9999,
+          "p50": 0.0009991819970309734,
+          "p95": 0.0010656873229891062,
+          "p99": 0.0012234953889856122,
+          "max": 0.004654385993489996
+        },
+        "stamp_gap_sim_s": {
+          "n": 9999,
+          "p50": 0.0009999999999976694,
+          "p95": 0.0010000000000047748,
+          "p99": 0.0010000000000047748,
+          "max": 0.0010000000000047748
+        },
+        "rate_sim_hz": 999.9999999999998,
+        "rate_wall_hz": 994.770297155484,
+        "simulation_progress_per_arrival_wall_s": 0.9947702971554842
+      },
+      "cgroup": {
+        "start_host": 217882.823925172,
+        "end_host": 217892.224892658,
+        "cpu_max": "300000 100000",
+        "delta": {
+          "usage_usec": 8618958,
+          "user_usec": 8618958,
+          "system_usec": 0,
+          "nice_usec": 0,
+          "nr_periods": 94,
+          "nr_throttled": 0,
+          "throttled_usec": 0,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        }
+      }
+    },
+    "on": {
+      "camera": {
+        "count": 620,
+        "arrival_gap_wall_s": {
+          "n": 619,
+          "p50": 0.09997853799723089,
+          "p95": 0.10075026719423477,
+          "p99": 0.10117574077856262,
+          "max": 0.11453534700558521
+        },
+        "stamp_gap_sim_s": {
+          "n": 619,
+          "p50": 0.09999999999999432,
+          "p95": 0.10000000000000853,
+          "p99": 0.10000000000000853,
+          "max": 0.10000000000000853
+        },
+        "rate_sim_hz": 10.000000000000002,
+        "rate_wall_hz": 9.995276365282256,
+        "simulation_progress_per_arrival_wall_s": 0.9995276365282256
+      },
+      "clock": {
+        "count": 61980,
+        "arrival_gap_wall_s": {
+          "n": 61979,
+          "p50": 0.0009997779852710664,
+          "p95": 0.0010203612997429445,
+          "p99": 0.001112612860742957,
+          "max": 0.006020205008098856
+        },
+        "stamp_gap_sim_s": {
+          "n": 61979,
+          "p50": 0.0010000000000047748,
+          "p95": 0.0010000000000047748,
+          "p99": 0.0010000000000047748,
+          "max": 0.0010000000000047748
+        },
+        "rate_sim_hz": 999.9999999999999,
+        "rate_wall_hz": 999.5156820390291,
+        "simulation_progress_per_arrival_wall_s": 0.9995156820390292
+      },
+      "imu": {
+        "count": 61980,
+        "arrival_gap_wall_s": {
+          "n": 61979,
+          "p50": 0.0009989090031012893,
+          "p95": 0.0010620035202009604,
+          "p99": 0.0012190477474359805,
+          "max": 0.006532019993755966
+        },
+        "stamp_gap_sim_s": {
+          "n": 61979,
+          "p50": 0.0010000000000047748,
+          "p95": 0.0010000000000047748,
+          "p99": 0.0010000000000047748,
+          "max": 0.0010000000000047748
+        },
+        "rate_sim_hz": 1000.0,
+        "rate_wall_hz": 999.5204497659543,
+        "simulation_progress_per_arrival_wall_s": 0.9995204497659542
+      },
+      "cgroup": {
+        "start_host": 217892.775576776,
+        "end_host": 217954.42375246,
+        "cpu_max": "300000 100000",
+        "delta": {
+          "usage_usec": 120112117,
+          "user_usec": 107139816,
+          "system_usec": 12972300,
+          "nice_usec": 0,
+          "nr_periods": 616,
+          "nr_throttled": 1,
+          "throttled_usec": 4333,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        }
+      }
+    },
+    "after": {
+      "camera": {
+        "count": 100,
+        "arrival_gap_wall_s": {
+          "n": 99,
+          "p50": 0.10001833000569604,
+          "p95": 0.10095040441956371,
+          "p99": 0.10164793305739288,
+          "max": 0.11731215799227357
+        },
+        "stamp_gap_sim_s": {
+          "n": 99,
+          "p50": 0.09999999999999432,
+          "p95": 0.10000000000000853,
+          "p99": 0.10000000000000853,
+          "max": 0.10000000000000853
+        },
+        "rate_sim_hz": 10.000000000000009,
+        "rate_wall_hz": 9.981088618646478,
+        "simulation_progress_per_arrival_wall_s": 0.9981088618646469
+      },
+      "clock": {
+        "count": 10027,
+        "arrival_gap_wall_s": {
+          "n": 10026,
+          "p50": 0.000999793002847582,
+          "p95": 0.0010302347654942423,
+          "p99": 0.001065658732841257,
+          "max": 0.01822058399557136
+        },
+        "stamp_gap_sim_s": {
+          "n": 10026,
+          "p50": 0.0010000000000047748,
+          "p95": 0.0010000000000047748,
+          "p99": 0.0010000000000047748,
+          "max": 0.0010000000000047748
+        },
+        "rate_sim_hz": 999.999999999999,
+        "rate_wall_hz": 998.1284425710958,
+        "simulation_progress_per_arrival_wall_s": 0.9981284425710968
+      },
+      "imu": {
+        "count": 10028,
+        "arrival_gap_wall_s": {
+          "n": 10027,
+          "p50": 0.0009993140120059252,
+          "p95": 0.0010584118164842949,
+          "p99": 0.0011343627027235923,
+          "max": 0.01878280402161181
+        },
+        "stamp_gap_sim_s": {
+          "n": 10027,
+          "p50": 0.0010000000000047748,
+          "p95": 0.0010000000000047748,
+          "p99": 0.0010000000000047748,
+          "max": 0.0010000000000047748
+        },
+        "rate_sim_hz": 999.9999999999999,
+        "rate_wall_hz": 998.1277284919482,
+        "simulation_progress_per_arrival_wall_s": 0.9981277284919483
+      },
+      "cgroup": {
+        "start_host": 217955.0225646,
+        "end_host": 217964.24467523,
+        "cpu_max": "300000 100000",
+        "delta": {
+          "usage_usec": 8642714,
+          "user_usec": 4652312,
+          "system_usec": 3990401,
+          "nice_usec": 0,
+          "nr_periods": 92,
+          "nr_throttled": 0,
+          "throttled_usec": 0,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        }
+      }
+    },
+    "imu_stamp_gaps_sim_s": {
+      "n": 58954,
+      "p50": 0.0010000000000047748,
+      "p95": 0.0010000000000047748,
+      "p99": 0.0010000000000047748,
+      "max": 0.0010000000000047748
+    }
+  },
+  "fault_injection": "NOT TESTED: normal OFF/ON/OFF only",
+  "camera_generation_and_bridge_internal_timing": "NOT TESTED: native receipt is not generation/bridge publication",
+  "fcu_latency": "NOT TESTED: no MAVROS/FCU vision route"
+}

@@ -1,0 +1,35 @@
+{
+  "source_continuity": "FAIL",
+  "overall_decision": "HOLD",
+  "execution_allowed": false,
+  "forwarding_enabled": false,
+  "limits": {
+    "publication_age_sim_s": 0.157,
+    "observer_age_sim_s": 0.2,
+    "clock_age_sim_s": 0.2,
+    "host_receipt_age_s": 0.5,
+    "availability_wall_s": 0.5,
+    "imu_gap_sim_s": 0.02
+  },
+  "checks": [
+    {
+      "name": "collection_exits_and_cleanup",
+      "status": "FAIL",
+      "detail": null
+    },
+    {
+      "name": "phases_complete",
+      "status": "FAIL",
+      "detail": null
+    },
+    {
+      "name": "complete_parseable_evidence",
+      "status": "FAIL",
+      "detail": "'after'"
+    }
+  ],
+  "measurements": {},
+  "fault_injection": "NOT TESTED: normal OFF/ON/OFF only",
+  "camera_generation_and_bridge_internal_timing": "NOT TESTED: native receipt is not generation/bridge publication",
+  "fcu_latency": "NOT TESTED: no MAVROS/FCU vision route"
+}

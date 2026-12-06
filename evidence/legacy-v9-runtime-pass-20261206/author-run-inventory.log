@@ -1,0 +1,461 @@
+20261205-v6base1.tar.gz BIN: 20261205-v6base1/state/fcu/eeprom.bin
+20261205-v6base1.tar.gz BIN: 20261205-v6base1/state/fcu/logs/00000001.BIN
+20261205-v6base1.tar.gz BIN: 20261205-v6base1/evidence/source-disarmed-before/tcp.bin
+20261205-v6base1.tar.gz BIN: 20261205-v6base1/evidence/source-probe/disarmed-before/tcp.bin
+20261205-v6base1.tar.gz BIN: 20261205-v6base1/evidence/source-probe/disarmed-after/tcp.bin
+20261205-v6base1.tar.gz BIN: 20261205-v6base1/evidence/source-disarmed-after/tcp.bin
+20261205-v6base1.tar.gz artifact counts {'.json': 26, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 18, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'PASS': 58, 'FAIL': 4}
+  publication_limit_unchanged FAIL None
+  no_post_ready_clock_errors FAIL None
+  publication_availability FAIL {'n': 113, 'p50': 0.10076301801018417, 'p95': 2.6814808995986765, 'p99': 4.46060388630372, 'max': 5.004944601008901}
+  subscriber_availability FAIL {'n': 113, 'p50': 0.10072623798623681, 'p95': 2.6814534352044515, 'p99': 4.460679671592074, 'max': 5.004876771999989}
+20261205-v6cand1.tar.gz BIN: 20261205-v6cand1/state/fcu/eeprom.bin
+20261205-v6cand1.tar.gz BIN: 20261205-v6cand1/state/fcu/logs/00000001.BIN
+20261205-v6cand1.tar.gz BIN: 20261205-v6cand1/evidence/source-disarmed-before/tcp.bin
+20261205-v6cand1.tar.gz BIN: 20261205-v6cand1/evidence/source-probe/disarmed-before/tcp.bin
+20261205-v6cand1.tar.gz BIN: 20261205-v6cand1/evidence/source-probe/disarmed-after/tcp.bin
+20261205-v6cand1.tar.gz BIN: 20261205-v6cand1/evidence/source-disarmed-after/tcp.bin
+20261205-v6cand1.tar.gz artifact counts {'.json': 26, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 18, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'PASS': 62}
+20261205-v6cand2.tar.gz BIN: 20261205-v6cand2/state/fcu/eeprom.bin
+20261205-v6cand2.tar.gz BIN: 20261205-v6cand2/state/fcu/logs/00000001.BIN
+20261205-v6cand2.tar.gz BIN: 20261205-v6cand2/evidence/source-disarmed-before/tcp.bin
+20261205-v6cand2.tar.gz BIN: 20261205-v6cand2/evidence/source-probe/disarmed-before/tcp.bin
+20261205-v6cand2.tar.gz BIN: 20261205-v6cand2/evidence/source-probe/disarmed-after/tcp.bin
+20261205-v6cand2.tar.gz BIN: 20261205-v6cand2/evidence/source-disarmed-after/tcp.bin
+20261205-v6cand2.tar.gz artifact counts {'.json': 26, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 18, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'PASS': 62}
+20261205-v6cand200.tar.gz BIN: 20261205-v6cand200/state/fcu/eeprom.bin
+20261205-v6cand200.tar.gz BIN: 20261205-v6cand200/state/fcu/logs/00000001.BIN
+20261205-v6cand200.tar.gz BIN: 20261205-v6cand200/evidence/source-disarmed-before/tcp.bin
+20261205-v6cand200.tar.gz BIN: 20261205-v6cand200/evidence/source-probe/disarmed-before/tcp.bin
+20261205-v6cand200.tar.gz BIN: 20261205-v6cand200/evidence/source-probe/disarmed-after/tcp.bin
+20261205-v6cand200.tar.gz BIN: 20261205-v6cand200/evidence/source-disarmed-after/tcp.bin
+20261205-v6cand200.tar.gz artifact counts {'.json': 26, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 18, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'PASS': 62}
+20261205-v6cand3.tar.gz BIN: 20261205-v6cand3/state/fcu/eeprom.bin
+20261205-v6cand3.tar.gz BIN: 20261205-v6cand3/state/fcu/logs/00000001.BIN
+20261205-v6cand3.tar.gz BIN: 20261205-v6cand3/evidence/source-disarmed-before/tcp.bin
+20261205-v6cand3.tar.gz BIN: 20261205-v6cand3/evidence/source-probe/disarmed-before/tcp.bin
+20261205-v6cand3.tar.gz BIN: 20261205-v6cand3/evidence/source-probe/disarmed-after/tcp.bin
+20261205-v6cand3.tar.gz BIN: 20261205-v6cand3/evidence/source-disarmed-after/tcp.bin
+20261205-v6cand3.tar.gz artifact counts {'.json': 26, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 18, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'PASS': 62}
+20261205-v6cand300.tar.gz BIN: 20261205-v6cand300/state/fcu/eeprom.bin
+20261205-v6cand300.tar.gz BIN: 20261205-v6cand300/state/fcu/logs/00000001.BIN
+20261205-v6cand300.tar.gz BIN: 20261205-v6cand300/evidence/source-disarmed-before/tcp.bin
+20261205-v6cand300.tar.gz BIN: 20261205-v6cand300/evidence/source-probe/disarmed-before/tcp.bin
+20261205-v6cand300.tar.gz BIN: 20261205-v6cand300/evidence/source-probe/disarmed-after/tcp.bin
+20261205-v6cand300.tar.gz BIN: 20261205-v6cand300/evidence/source-disarmed-after/tcp.bin
+20261205-v6cand300.tar.gz artifact counts {'.json': 26, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 18, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'PASS': 62}
+20261205-v6candcpu15.tar.gz BIN: 20261205-v6candcpu15/state/fcu/eeprom.bin
+20261205-v6candcpu15.tar.gz BIN: 20261205-v6candcpu15/state/fcu/logs/00000001.BIN
+20261205-v6candcpu15.tar.gz BIN: 20261205-v6candcpu15/evidence/source-disarmed-before/tcp.bin
+20261205-v6candcpu15.tar.gz BIN: 20261205-v6candcpu15/evidence/source-probe/disarmed-before/tcp.bin
+20261205-v6candcpu15.tar.gz BIN: 20261205-v6candcpu15/evidence/source-probe/disarmed-after/tcp.bin
+20261205-v6candcpu15.tar.gz BIN: 20261205-v6candcpu15/evidence/source-disarmed-after/tcp.bin
+20261205-v6candcpu15.tar.gz artifact counts {'.json': 26, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 18, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'PASS': 59, 'FAIL': 3}
+  no_post_ready_clock_errors FAIL None
+  publication_availability FAIL {'n': 410, 'p50': 0.13502106150554027, 'p95': 0.17261209824937393, 'p99': 0.1859269345735082, 'max': 0.7472269219870213}
+  subscriber_availability FAIL {'n': 410, 'p50': 0.13456488300289493, 'p95': 0.17294000503461576, 'p99': 0.18597521765070255, 'max': 0.7473107569967397}
+20261205-v6candcpu2.tar.gz BIN: 20261205-v6candcpu2/state/fcu/eeprom.bin
+20261205-v6candcpu2.tar.gz BIN: 20261205-v6candcpu2/state/fcu/logs/00000001.BIN
+20261205-v6candcpu2.tar.gz BIN: 20261205-v6candcpu2/evidence/source-disarmed-before/tcp.bin
+20261205-v6candcpu2.tar.gz BIN: 20261205-v6candcpu2/evidence/source-probe/disarmed-before/tcp.bin
+20261205-v6candcpu2.tar.gz BIN: 20261205-v6candcpu2/evidence/source-probe/disarmed-after/tcp.bin
+20261205-v6candcpu2.tar.gz BIN: 20261205-v6candcpu2/evidence/source-disarmed-after/tcp.bin
+20261205-v6candcpu2.tar.gz artifact counts {'.json': 26, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 18, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'PASS': 62}
+20261205-v6derot1.tar.gz BIN: 20261205-v6derot1/state/fcu/eeprom.bin
+20261205-v6derot1.tar.gz BIN: 20261205-v6derot1/state/fcu/logs/00000001.BIN
+20261205-v6derot1.tar.gz BIN: 20261205-v6derot1/evidence/source-disarmed-before/tcp.bin
+20261205-v6derot1.tar.gz BIN: 20261205-v6derot1/evidence/source-probe/disarmed-before/tcp.bin
+20261205-v6derot1.tar.gz BIN: 20261205-v6derot1/evidence/source-probe/disarmed-after/tcp.bin
+20261205-v6derot1.tar.gz BIN: 20261205-v6derot1/evidence/source-disarmed-after/tcp.bin
+20261205-v6derot1.tar.gz artifact counts {'.json': 26, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 18, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'PASS': 62}
+20261205-v6derot2.tar.gz BIN: 20261205-v6derot2/state/fcu/eeprom.bin
+20261205-v6derot2.tar.gz BIN: 20261205-v6derot2/state/fcu/logs/00000001.BIN
+20261205-v6derot2.tar.gz BIN: 20261205-v6derot2/evidence/source-disarmed-before/tcp.bin
+20261205-v6derot2.tar.gz BIN: 20261205-v6derot2/evidence/source-probe/disarmed-before/tcp.bin
+20261205-v6derot2.tar.gz BIN: 20261205-v6derot2/evidence/source-probe/disarmed-after/tcp.bin
+20261205-v6derot2.tar.gz BIN: 20261205-v6derot2/evidence/source-disarmed-after/tcp.bin
+20261205-v6derot2.tar.gz artifact counts {'.json': 26, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 18, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'PASS': 62}
+20261205-v6legacy1.tar.gz BIN: 20261205-v6legacy1/state/fcu/eeprom.bin
+20261205-v6legacy1.tar.gz BIN: 20261205-v6legacy1/state/fcu/logs/00000001.BIN
+20261205-v6legacy1.tar.gz BIN: 20261205-v6legacy1/evidence/source-disarmed-before/tcp.bin
+20261205-v6legacy1.tar.gz BIN: 20261205-v6legacy1/evidence/source-probe/disarmed-before/tcp.bin
+20261205-v6legacy1.tar.gz BIN: 20261205-v6legacy1/evidence/source-probe/disarmed-after/tcp.bin
+20261205-v6legacy1.tar.gz BIN: 20261205-v6legacy1/evidence/source-disarmed-after/tcp.bin
+20261205-v6legacy1.tar.gz artifact counts {'.json': 26, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 17, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'PASS': 62}
+20261205-v6legdiag1.tar.gz BIN: 20261205-v6legdiag1/state/fcu/eeprom.bin
+20261205-v6legdiag1.tar.gz BIN: 20261205-v6legdiag1/state/fcu/logs/00000001.BIN
+20261205-v6legdiag1.tar.gz BIN: 20261205-v6legdiag1/evidence/source-disarmed-before/tcp.bin
+20261205-v6legdiag1.tar.gz BIN: 20261205-v6legdiag1/evidence/source-probe/disarmed-before/tcp.bin
+20261205-v6legdiag1.tar.gz BIN: 20261205-v6legdiag1/evidence/source-probe/disarmed-after/tcp.bin
+20261205-v6legdiag1.tar.gz BIN: 20261205-v6legdiag1/evidence/source-disarmed-after/tcp.bin
+20261205-v6legdiag1.tar.gz artifact counts {'.json': 26, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 17, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'PASS': 62}
+20261205-v6legdiag2.tar.gz BIN: 20261205-v6legdiag2/state/fcu/eeprom.bin
+20261205-v6legdiag2.tar.gz BIN: 20261205-v6legdiag2/state/fcu/logs/00000001.BIN
+20261205-v6legdiag2.tar.gz BIN: 20261205-v6legdiag2/evidence/source-disarmed-before/tcp.bin
+20261205-v6legdiag2.tar.gz BIN: 20261205-v6legdiag2/evidence/source-probe/disarmed-before/tcp.bin
+20261205-v6legdiag2.tar.gz BIN: 20261205-v6legdiag2/evidence/source-probe/disarmed-after/tcp.bin
+20261205-v6legdiag2.tar.gz BIN: 20261205-v6legdiag2/evidence/source-disarmed-after/tcp.bin
+20261205-v6legdiag2.tar.gz artifact counts {'.json': 26, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 17, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'PASS': 62}
+20261205-v6legdiagcpu15.tar.gz BIN: 20261205-v6legdiagcpu15/state/fcu/eeprom.bin
+20261205-v6legdiagcpu15.tar.gz BIN: 20261205-v6legdiagcpu15/state/fcu/logs/00000001.BIN
+20261205-v6legdiagcpu15.tar.gz BIN: 20261205-v6legdiagcpu15/evidence/source-disarmed-before/tcp.bin
+20261205-v6legdiagcpu15.tar.gz BIN: 20261205-v6legdiagcpu15/evidence/source-probe/disarmed-before/tcp.bin
+20261205-v6legdiagcpu15.tar.gz BIN: 20261205-v6legdiagcpu15/evidence/source-probe/disarmed-after/tcp.bin
+20261205-v6legdiagcpu15.tar.gz BIN: 20261205-v6legdiagcpu15/evidence/source-disarmed-after/tcp.bin
+20261205-v6legdiagcpu15.tar.gz artifact counts {'.json': 26, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 17, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'PASS': 62}
+20261205-v6legdiagcpu2.tar.gz BIN: 20261205-v6legdiagcpu2/state/fcu/eeprom.bin
+20261205-v6legdiagcpu2.tar.gz BIN: 20261205-v6legdiagcpu2/state/fcu/logs/00000001.BIN
+20261205-v6legdiagcpu2.tar.gz BIN: 20261205-v6legdiagcpu2/evidence/source-disarmed-before/tcp.bin
+20261205-v6legdiagcpu2.tar.gz BIN: 20261205-v6legdiagcpu2/evidence/source-probe/disarmed-before/tcp.bin
+20261205-v6legdiagcpu2.tar.gz BIN: 20261205-v6legdiagcpu2/evidence/source-probe/disarmed-after/tcp.bin
+20261205-v6legdiagcpu2.tar.gz BIN: 20261205-v6legdiagcpu2/evidence/source-disarmed-after/tcp.bin
+20261205-v6legdiagcpu2.tar.gz artifact counts {'.json': 26, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 17, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'PASS': 62}
+20261205-v7cand1.tar.gz BIN: 20261205-v7cand1/state/fcu/eeprom.bin
+20261205-v7cand1.tar.gz BIN: 20261205-v7cand1/state/fcu/logs/00000001.BIN
+20261205-v7cand1.tar.gz BIN: 20261205-v7cand1/evidence/source-disarmed-before/tcp.bin
+20261205-v7cand1.tar.gz BIN: 20261205-v7cand1/evidence/source-probe/disarmed-before/tcp.bin
+20261205-v7cand1.tar.gz BIN: 20261205-v7cand1/evidence/source-probe/disarmed-after/tcp.bin
+20261205-v7cand1.tar.gz BIN: 20261205-v7cand1/evidence/source-disarmed-after/tcp.bin
+20261205-v7cand1.tar.gz artifact counts {'.json': 26, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 18, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'PASS': 62}
+20261205-v7cand2.tar.gz BIN: 20261205-v7cand2/state/fcu/eeprom.bin
+20261205-v7cand2.tar.gz BIN: 20261205-v7cand2/state/fcu/logs/00000001.BIN
+20261205-v7cand2.tar.gz BIN: 20261205-v7cand2/evidence/source-disarmed-before/tcp.bin
+20261205-v7cand2.tar.gz BIN: 20261205-v7cand2/evidence/source-probe/disarmed-before/tcp.bin
+20261205-v7cand2.tar.gz BIN: 20261205-v7cand2/evidence/source-probe/disarmed-after/tcp.bin
+20261205-v7cand2.tar.gz BIN: 20261205-v7cand2/evidence/source-disarmed-after/tcp.bin
+20261205-v7cand2.tar.gz artifact counts {'.json': 26, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 18, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'PASS': 62}
+20261205-v7cand200.tar.gz BIN: 20261205-v7cand200/state/fcu/eeprom.bin
+20261205-v7cand200.tar.gz BIN: 20261205-v7cand200/state/fcu/logs/00000001.BIN
+20261205-v7cand200.tar.gz BIN: 20261205-v7cand200/evidence/source-disarmed-before/tcp.bin
+20261205-v7cand200.tar.gz BIN: 20261205-v7cand200/evidence/source-probe/disarmed-before/tcp.bin
+20261205-v7cand200.tar.gz BIN: 20261205-v7cand200/evidence/source-probe/disarmed-after/tcp.bin
+20261205-v7cand200.tar.gz BIN: 20261205-v7cand200/evidence/source-disarmed-after/tcp.bin
+20261205-v7cand200.tar.gz artifact counts {'.json': 26, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 18, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'PASS': 62}
+20261205-v7cand3.tar.gz BIN: 20261205-v7cand3/state/fcu/eeprom.bin
+20261205-v7cand3.tar.gz BIN: 20261205-v7cand3/state/fcu/logs/00000001.BIN
+20261205-v7cand3.tar.gz BIN: 20261205-v7cand3/evidence/source-disarmed-before/tcp.bin
+20261205-v7cand3.tar.gz BIN: 20261205-v7cand3/evidence/source-probe/disarmed-before/tcp.bin
+20261205-v7cand3.tar.gz BIN: 20261205-v7cand3/evidence/source-probe/disarmed-after/tcp.bin
+20261205-v7cand3.tar.gz BIN: 20261205-v7cand3/evidence/source-disarmed-after/tcp.bin
+20261205-v7cand3.tar.gz artifact counts {'.json': 26, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 18, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'PASS': 62}
+20261205-v7cand300.tar.gz BIN: 20261205-v7cand300/state/fcu/eeprom.bin
+20261205-v7cand300.tar.gz BIN: 20261205-v7cand300/state/fcu/logs/00000001.BIN
+20261205-v7cand300.tar.gz BIN: 20261205-v7cand300/evidence/source-disarmed-before/tcp.bin
+20261205-v7cand300.tar.gz BIN: 20261205-v7cand300/evidence/source-probe/disarmed-before/tcp.bin
+20261205-v7cand300.tar.gz BIN: 20261205-v7cand300/evidence/source-probe/disarmed-after/tcp.bin
+20261205-v7cand300.tar.gz BIN: 20261205-v7cand300/evidence/source-disarmed-after/tcp.bin
+20261205-v7cand300.tar.gz artifact counts {'.json': 26, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 18, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'PASS': 62}
+20261205-v7candcpu15a.tar.gz BIN: 20261205-v7candcpu15a/state/fcu/eeprom.bin
+20261205-v7candcpu15a.tar.gz BIN: 20261205-v7candcpu15a/state/fcu/logs/00000001.BIN
+20261205-v7candcpu15a.tar.gz BIN: 20261205-v7candcpu15a/evidence/source-disarmed-before/tcp.bin
+20261205-v7candcpu15a.tar.gz BIN: 20261205-v7candcpu15a/evidence/source-probe/disarmed-before/tcp.bin
+20261205-v7candcpu15a.tar.gz BIN: 20261205-v7candcpu15a/evidence/source-probe/disarmed-after/tcp.bin
+20261205-v7candcpu15a.tar.gz BIN: 20261205-v7candcpu15a/evidence/source-disarmed-after/tcp.bin
+20261205-v7candcpu15a.tar.gz artifact counts {'.json': 25, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 12, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'FAIL': 3}
+  collection_exits_and_cleanup FAIL None
+  phases_complete FAIL None
+  complete_parseable_evidence FAIL 'after'
+20261205-v7candcpu15b.tar.gz BIN: 20261205-v7candcpu15b/state/fcu/eeprom.bin
+20261205-v7candcpu15b.tar.gz BIN: 20261205-v7candcpu15b/state/fcu/logs/00000001.BIN
+20261205-v7candcpu15b.tar.gz BIN: 20261205-v7candcpu15b/evidence/source-disarmed-before/tcp.bin
+20261205-v7candcpu15b.tar.gz BIN: 20261205-v7candcpu15b/evidence/source-probe/disarmed-before/tcp.bin
+20261205-v7candcpu15b.tar.gz BIN: 20261205-v7candcpu15b/evidence/source-probe/disarmed-after/tcp.bin
+20261205-v7candcpu15b.tar.gz BIN: 20261205-v7candcpu15b/evidence/source-disarmed-after/tcp.bin
+20261205-v7candcpu15b.tar.gz artifact counts {'.json': 25, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 12, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'FAIL': 3}
+  collection_exits_and_cleanup FAIL None
+  phases_complete FAIL None
+  complete_parseable_evidence FAIL 'after'
+20261205-v7candcpu15c.tar.gz BIN: 20261205-v7candcpu15c/state/fcu/eeprom.bin
+20261205-v7candcpu15c.tar.gz BIN: 20261205-v7candcpu15c/state/fcu/logs/00000001.BIN
+20261205-v7candcpu15c.tar.gz BIN: 20261205-v7candcpu15c/evidence/source-disarmed-before/tcp.bin
+20261205-v7candcpu15c.tar.gz BIN: 20261205-v7candcpu15c/evidence/source-probe/disarmed-before/tcp.bin
+20261205-v7candcpu15c.tar.gz BIN: 20261205-v7candcpu15c/evidence/source-probe/disarmed-after/tcp.bin
+20261205-v7candcpu15c.tar.gz BIN: 20261205-v7candcpu15c/evidence/source-disarmed-after/tcp.bin
+20261205-v7candcpu15c.tar.gz artifact counts {'.json': 25, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 12, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'FAIL': 3}
+  collection_exits_and_cleanup FAIL None
+  phases_complete FAIL None
+  complete_parseable_evidence FAIL 'after'
+20261205-v7candcpu2.tar.gz BIN: 20261205-v7candcpu2/state/fcu/eeprom.bin
+20261205-v7candcpu2.tar.gz BIN: 20261205-v7candcpu2/state/fcu/logs/00000001.BIN
+20261205-v7candcpu2.tar.gz BIN: 20261205-v7candcpu2/evidence/source-disarmed-before/tcp.bin
+20261205-v7candcpu2.tar.gz BIN: 20261205-v7candcpu2/evidence/source-probe/disarmed-before/tcp.bin
+20261205-v7candcpu2.tar.gz BIN: 20261205-v7candcpu2/evidence/source-probe/disarmed-after/tcp.bin
+20261205-v7candcpu2.tar.gz BIN: 20261205-v7candcpu2/evidence/source-disarmed-after/tcp.bin
+20261205-v7candcpu2.tar.gz artifact counts {'.json': 26, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 18, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'PASS': 62}
+20261205-v7derot1.tar.gz BIN: 20261205-v7derot1/state/fcu/eeprom.bin
+20261205-v7derot1.tar.gz BIN: 20261205-v7derot1/state/fcu/logs/00000001.BIN
+20261205-v7derot1.tar.gz BIN: 20261205-v7derot1/evidence/source-disarmed-before/tcp.bin
+20261205-v7derot1.tar.gz BIN: 20261205-v7derot1/evidence/source-probe/disarmed-before/tcp.bin
+20261205-v7derot1.tar.gz BIN: 20261205-v7derot1/evidence/source-probe/disarmed-after/tcp.bin
+20261205-v7derot1.tar.gz BIN: 20261205-v7derot1/evidence/source-disarmed-after/tcp.bin
+20261205-v7derot1.tar.gz artifact counts {'.json': 26, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 18, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'PASS': 62}
+20261205-v7derot2.tar.gz BIN: 20261205-v7derot2/state/fcu/eeprom.bin
+20261205-v7derot2.tar.gz BIN: 20261205-v7derot2/state/fcu/logs/00000001.BIN
+20261205-v7derot2.tar.gz BIN: 20261205-v7derot2/evidence/source-disarmed-before/tcp.bin
+20261205-v7derot2.tar.gz BIN: 20261205-v7derot2/evidence/source-probe/disarmed-before/tcp.bin
+20261205-v7derot2.tar.gz BIN: 20261205-v7derot2/evidence/source-probe/disarmed-after/tcp.bin
+20261205-v7derot2.tar.gz BIN: 20261205-v7derot2/evidence/source-disarmed-after/tcp.bin
+20261205-v7derot2.tar.gz artifact counts {'.json': 26, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 18, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'PASS': 62}
+20261206-v6cpu15b.tar.gz BIN: 20261206-v6cpu15b/state/fcu/eeprom.bin
+20261206-v6cpu15b.tar.gz BIN: 20261206-v6cpu15b/state/fcu/logs/00000001.BIN
+20261206-v6cpu15b.tar.gz BIN: 20261206-v6cpu15b/evidence/source-disarmed-before/tcp.bin
+20261206-v6cpu15b.tar.gz BIN: 20261206-v6cpu15b/evidence/source-probe/disarmed-before/tcp.bin
+20261206-v6cpu15b.tar.gz BIN: 20261206-v6cpu15b/evidence/source-probe/disarmed-after/tcp.bin
+20261206-v6cpu15b.tar.gz BIN: 20261206-v6cpu15b/evidence/source-disarmed-after/tcp.bin
+20261206-v6cpu15b.tar.gz artifact counts {'.json': 25, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 12, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'FAIL': 3}
+  collection_exits_and_cleanup FAIL None
+  phases_complete FAIL None
+  complete_parseable_evidence FAIL 'after'
+20261206-v6cpu15c.tar.gz BIN: 20261206-v6cpu15c/state/fcu/eeprom.bin
+20261206-v6cpu15c.tar.gz BIN: 20261206-v6cpu15c/state/fcu/logs/00000001.BIN
+20261206-v6cpu15c.tar.gz BIN: 20261206-v6cpu15c/evidence/source-disarmed-before/tcp.bin
+20261206-v6cpu15c.tar.gz BIN: 20261206-v6cpu15c/evidence/source-probe/disarmed-before/tcp.bin
+20261206-v6cpu15c.tar.gz BIN: 20261206-v6cpu15c/evidence/source-probe/disarmed-after/tcp.bin
+20261206-v6cpu15c.tar.gz BIN: 20261206-v6cpu15c/evidence/source-disarmed-after/tcp.bin
+20261206-v6cpu15c.tar.gz artifact counts {'.json': 25, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 12, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'FAIL': 3}
+  collection_exits_and_cleanup FAIL None
+  phases_complete FAIL None
+  complete_parseable_evidence FAIL 'after'
+20261206-v7cpu15d.tar.gz BIN: 20261206-v7cpu15d/state/fcu/eeprom.bin
+20261206-v7cpu15d.tar.gz BIN: 20261206-v7cpu15d/state/fcu/logs/00000001.BIN
+20261206-v7cpu15d.tar.gz BIN: 20261206-v7cpu15d/evidence/source-disarmed-before/tcp.bin
+20261206-v7cpu15d.tar.gz BIN: 20261206-v7cpu15d/evidence/source-probe/disarmed-before/tcp.bin
+20261206-v7cpu15d.tar.gz BIN: 20261206-v7cpu15d/evidence/source-probe/disarmed-after/tcp.bin
+20261206-v7cpu15d.tar.gz BIN: 20261206-v7cpu15d/evidence/source-disarmed-after/tcp.bin
+20261206-v7cpu15d.tar.gz artifact counts {'.json': 25, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 12, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'FAIL': 3}
+  collection_exits_and_cleanup FAIL None
+  phases_complete FAIL None
+  complete_parseable_evidence FAIL 'after'
+20261206-v7cpu15e.tar.gz BIN: 20261206-v7cpu15e/state/fcu/eeprom.bin
+20261206-v7cpu15e.tar.gz BIN: 20261206-v7cpu15e/state/fcu/logs/00000001.BIN
+20261206-v7cpu15e.tar.gz BIN: 20261206-v7cpu15e/evidence/source-disarmed-before/tcp.bin
+20261206-v7cpu15e.tar.gz BIN: 20261206-v7cpu15e/evidence/source-probe/disarmed-before/tcp.bin
+20261206-v7cpu15e.tar.gz BIN: 20261206-v7cpu15e/evidence/source-probe/disarmed-after/tcp.bin
+20261206-v7cpu15e.tar.gz BIN: 20261206-v7cpu15e/evidence/source-disarmed-after/tcp.bin
+20261206-v7cpu15e.tar.gz artifact counts {'.json': 25, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 12, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'FAIL': 3}
+  collection_exits_and_cleanup FAIL None
+  phases_complete FAIL None
+  complete_parseable_evidence FAIL 'after'
+20261206-v8cand1.tar.gz BIN: 20261206-v8cand1/state/fcu/eeprom.bin
+20261206-v8cand1.tar.gz BIN: 20261206-v8cand1/state/fcu/logs/00000001.BIN
+20261206-v8cand1.tar.gz BIN: 20261206-v8cand1/evidence/source-disarmed-before/tcp.bin
+20261206-v8cand1.tar.gz BIN: 20261206-v8cand1/evidence/source-probe/disarmed-before/tcp.bin
+20261206-v8cand1.tar.gz BIN: 20261206-v8cand1/evidence/source-probe/disarmed-after/tcp.bin
+20261206-v8cand1.tar.gz BIN: 20261206-v8cand1/evidence/source-disarmed-after/tcp.bin
+20261206-v8cand1.tar.gz artifact counts {'.json': 26, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 18, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'PASS': 62}
+20261206-v8cand2.tar.gz BIN: 20261206-v8cand2/state/fcu/eeprom.bin
+20261206-v8cand2.tar.gz BIN: 20261206-v8cand2/state/fcu/logs/00000001.BIN
+20261206-v8cand2.tar.gz BIN: 20261206-v8cand2/evidence/source-disarmed-before/tcp.bin
+20261206-v8cand2.tar.gz BIN: 20261206-v8cand2/evidence/source-probe/disarmed-before/tcp.bin
+20261206-v8cand2.tar.gz BIN: 20261206-v8cand2/evidence/source-probe/disarmed-after/tcp.bin
+20261206-v8cand2.tar.gz BIN: 20261206-v8cand2/evidence/source-disarmed-after/tcp.bin
+20261206-v8cand2.tar.gz artifact counts {'.json': 26, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 18, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'PASS': 62}
+20261206-v8cand200.tar.gz BIN: 20261206-v8cand200/state/fcu/eeprom.bin
+20261206-v8cand200.tar.gz BIN: 20261206-v8cand200/state/fcu/logs/00000001.BIN
+20261206-v8cand200.tar.gz BIN: 20261206-v8cand200/evidence/source-disarmed-before/tcp.bin
+20261206-v8cand200.tar.gz BIN: 20261206-v8cand200/evidence/source-probe/disarmed-before/tcp.bin
+20261206-v8cand200.tar.gz BIN: 20261206-v8cand200/evidence/source-probe/disarmed-after/tcp.bin
+20261206-v8cand200.tar.gz BIN: 20261206-v8cand200/evidence/source-disarmed-after/tcp.bin
+20261206-v8cand200.tar.gz artifact counts {'.json': 26, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 18, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'PASS': 62}
+20261206-v8cand3.tar.gz BIN: 20261206-v8cand3/state/fcu/eeprom.bin
+20261206-v8cand3.tar.gz BIN: 20261206-v8cand3/state/fcu/logs/00000001.BIN
+20261206-v8cand3.tar.gz BIN: 20261206-v8cand3/evidence/source-disarmed-before/tcp.bin
+20261206-v8cand3.tar.gz BIN: 20261206-v8cand3/evidence/source-probe/disarmed-before/tcp.bin
+20261206-v8cand3.tar.gz BIN: 20261206-v8cand3/evidence/source-probe/disarmed-after/tcp.bin
+20261206-v8cand3.tar.gz BIN: 20261206-v8cand3/evidence/source-disarmed-after/tcp.bin
+20261206-v8cand3.tar.gz artifact counts {'.json': 26, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 18, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'PASS': 62}
+20261206-v8cand300.tar.gz BIN: 20261206-v8cand300/state/fcu/eeprom.bin
+20261206-v8cand300.tar.gz BIN: 20261206-v8cand300/state/fcu/logs/00000001.BIN
+20261206-v8cand300.tar.gz BIN: 20261206-v8cand300/evidence/source-disarmed-before/tcp.bin
+20261206-v8cand300.tar.gz BIN: 20261206-v8cand300/evidence/source-probe/disarmed-before/tcp.bin
+20261206-v8cand300.tar.gz BIN: 20261206-v8cand300/evidence/source-probe/disarmed-after/tcp.bin
+20261206-v8cand300.tar.gz BIN: 20261206-v8cand300/evidence/source-disarmed-after/tcp.bin
+20261206-v8cand300.tar.gz artifact counts {'.json': 26, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 18, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'PASS': 62}
+20261206-v8candcpu2.tar.gz BIN: 20261206-v8candcpu2/state/fcu/eeprom.bin
+20261206-v8candcpu2.tar.gz BIN: 20261206-v8candcpu2/state/fcu/logs/00000001.BIN
+20261206-v8candcpu2.tar.gz BIN: 20261206-v8candcpu2/evidence/source-disarmed-before/tcp.bin
+20261206-v8candcpu2.tar.gz BIN: 20261206-v8candcpu2/evidence/source-probe/disarmed-before/tcp.bin
+20261206-v8candcpu2.tar.gz BIN: 20261206-v8candcpu2/evidence/source-probe/disarmed-after/tcp.bin
+20261206-v8candcpu2.tar.gz BIN: 20261206-v8candcpu2/evidence/source-disarmed-after/tcp.bin
+20261206-v8candcpu2.tar.gz artifact counts {'.json': 26, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 18, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'PASS': 62}
+20261206-v8cpu2recheck1.tar.gz BIN: 20261206-v8cpu2recheck1/state/fcu/eeprom.bin
+20261206-v8cpu2recheck1.tar.gz BIN: 20261206-v8cpu2recheck1/state/fcu/logs/00000001.BIN
+20261206-v8cpu2recheck1.tar.gz BIN: 20261206-v8cpu2recheck1/evidence/source-disarmed-before/tcp.bin
+20261206-v8cpu2recheck1.tar.gz BIN: 20261206-v8cpu2recheck1/evidence/source-probe/disarmed-before/tcp.bin
+20261206-v8cpu2recheck1.tar.gz BIN: 20261206-v8cpu2recheck1/evidence/source-probe/disarmed-after/tcp.bin
+20261206-v8cpu2recheck1.tar.gz BIN: 20261206-v8cpu2recheck1/evidence/source-disarmed-after/tcp.bin
+20261206-v8cpu2recheck1.tar.gz artifact counts {'.json': 25, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 12, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'FAIL': 3}
+  collection_exits_and_cleanup FAIL None
+  phases_complete FAIL None
+  complete_parseable_evidence FAIL 'after'
+20261206-v8cpu2recheck2.tar.gz BIN: 20261206-v8cpu2recheck2/state/fcu/eeprom.bin
+20261206-v8cpu2recheck2.tar.gz BIN: 20261206-v8cpu2recheck2/state/fcu/logs/00000001.BIN
+20261206-v8cpu2recheck2.tar.gz BIN: 20261206-v8cpu2recheck2/evidence/source-disarmed-before/tcp.bin
+20261206-v8cpu2recheck2.tar.gz BIN: 20261206-v8cpu2recheck2/evidence/source-probe/disarmed-before/tcp.bin
+20261206-v8cpu2recheck2.tar.gz BIN: 20261206-v8cpu2recheck2/evidence/source-probe/disarmed-after/tcp.bin
+20261206-v8cpu2recheck2.tar.gz BIN: 20261206-v8cpu2recheck2/evidence/source-disarmed-after/tcp.bin
+20261206-v8cpu2recheck2.tar.gz artifact counts {'.json': 26, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 18, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'PASS': 62}
+20261206-v8derot1.tar.gz BIN: 20261206-v8derot1/state/fcu/eeprom.bin
+20261206-v8derot1.tar.gz BIN: 20261206-v8derot1/state/fcu/logs/00000001.BIN
+20261206-v8derot1.tar.gz BIN: 20261206-v8derot1/evidence/source-disarmed-before/tcp.bin
+20261206-v8derot1.tar.gz BIN: 20261206-v8derot1/evidence/source-probe/disarmed-before/tcp.bin
+20261206-v8derot1.tar.gz BIN: 20261206-v8derot1/evidence/source-probe/disarmed-after/tcp.bin
+20261206-v8derot1.tar.gz BIN: 20261206-v8derot1/evidence/source-disarmed-after/tcp.bin
+20261206-v8derot1.tar.gz artifact counts {'.json': 26, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 18, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'PASS': 62}
+20261206-v8derot2.tar.gz BIN: 20261206-v8derot2/state/fcu/eeprom.bin
+20261206-v8derot2.tar.gz BIN: 20261206-v8derot2/state/fcu/logs/00000001.BIN
+20261206-v8derot2.tar.gz BIN: 20261206-v8derot2/evidence/source-disarmed-before/tcp.bin
+20261206-v8derot2.tar.gz BIN: 20261206-v8derot2/evidence/source-probe/disarmed-before/tcp.bin
+20261206-v8derot2.tar.gz BIN: 20261206-v8derot2/evidence/source-probe/disarmed-after/tcp.bin
+20261206-v8derot2.tar.gz BIN: 20261206-v8derot2/evidence/source-disarmed-after/tcp.bin
+20261206-v8derot2.tar.gz artifact counts {'.json': 26, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 18, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'PASS': 62}
+20261206-v9cand1.tar.gz BIN: 20261206-v9cand1/state/fcu/eeprom.bin
+20261206-v9cand1.tar.gz BIN: 20261206-v9cand1/state/fcu/logs/00000001.BIN
+20261206-v9cand1.tar.gz BIN: 20261206-v9cand1/evidence/source-disarmed-before/tcp.bin
+20261206-v9cand1.tar.gz BIN: 20261206-v9cand1/evidence/source-probe/disarmed-before/tcp.bin
+20261206-v9cand1.tar.gz BIN: 20261206-v9cand1/evidence/source-probe/disarmed-after/tcp.bin
+20261206-v9cand1.tar.gz BIN: 20261206-v9cand1/evidence/source-disarmed-after/tcp.bin
+20261206-v9cand1.tar.gz artifact counts {'.json': 26, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 18, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'PASS': 62}
+20261206-v9cand2.tar.gz BIN: 20261206-v9cand2/state/fcu/eeprom.bin
+20261206-v9cand2.tar.gz BIN: 20261206-v9cand2/state/fcu/logs/00000001.BIN
+20261206-v9cand2.tar.gz BIN: 20261206-v9cand2/evidence/source-disarmed-before/tcp.bin
+20261206-v9cand2.tar.gz BIN: 20261206-v9cand2/evidence/source-probe/disarmed-before/tcp.bin
+20261206-v9cand2.tar.gz BIN: 20261206-v9cand2/evidence/source-probe/disarmed-after/tcp.bin
+20261206-v9cand2.tar.gz BIN: 20261206-v9cand2/evidence/source-disarmed-after/tcp.bin
+20261206-v9cand2.tar.gz artifact counts {'.json': 26, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 18, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'PASS': 62}
+20261206-v9cand200.tar.gz BIN: 20261206-v9cand200/state/fcu/eeprom.bin
+20261206-v9cand200.tar.gz BIN: 20261206-v9cand200/state/fcu/logs/00000001.BIN
+20261206-v9cand200.tar.gz BIN: 20261206-v9cand200/evidence/source-disarmed-before/tcp.bin
+20261206-v9cand200.tar.gz BIN: 20261206-v9cand200/evidence/source-probe/disarmed-before/tcp.bin
+20261206-v9cand200.tar.gz BIN: 20261206-v9cand200/evidence/source-probe/disarmed-after/tcp.bin
+20261206-v9cand200.tar.gz BIN: 20261206-v9cand200/evidence/source-disarmed-after/tcp.bin
+20261206-v9cand200.tar.gz artifact counts {'.json': 26, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 18, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'PASS': 62}
+20261206-v9cand3.tar.gz BIN: 20261206-v9cand3/state/fcu/eeprom.bin
+20261206-v9cand3.tar.gz BIN: 20261206-v9cand3/state/fcu/logs/00000001.BIN
+20261206-v9cand3.tar.gz BIN: 20261206-v9cand3/evidence/source-disarmed-before/tcp.bin
+20261206-v9cand3.tar.gz BIN: 20261206-v9cand3/evidence/source-probe/disarmed-before/tcp.bin
+20261206-v9cand3.tar.gz BIN: 20261206-v9cand3/evidence/source-probe/disarmed-after/tcp.bin
+20261206-v9cand3.tar.gz BIN: 20261206-v9cand3/evidence/source-disarmed-after/tcp.bin
+20261206-v9cand3.tar.gz artifact counts {'.json': 26, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 18, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'PASS': 62}
+20261206-v9cand300.tar.gz BIN: 20261206-v9cand300/state/fcu/eeprom.bin
+20261206-v9cand300.tar.gz BIN: 20261206-v9cand300/state/fcu/logs/00000001.BIN
+20261206-v9cand300.tar.gz BIN: 20261206-v9cand300/evidence/source-disarmed-before/tcp.bin
+20261206-v9cand300.tar.gz BIN: 20261206-v9cand300/evidence/source-probe/disarmed-before/tcp.bin
+20261206-v9cand300.tar.gz BIN: 20261206-v9cand300/evidence/source-probe/disarmed-after/tcp.bin
+20261206-v9cand300.tar.gz BIN: 20261206-v9cand300/evidence/source-disarmed-after/tcp.bin
+20261206-v9cand300.tar.gz artifact counts {'.json': 26, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 18, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'PASS': 62}
+20261206-v9candcpu2.tar.gz BIN: 20261206-v9candcpu2/state/fcu/eeprom.bin
+20261206-v9candcpu2.tar.gz BIN: 20261206-v9candcpu2/state/fcu/logs/00000001.BIN
+20261206-v9candcpu2.tar.gz BIN: 20261206-v9candcpu2/evidence/source-disarmed-before/tcp.bin
+20261206-v9candcpu2.tar.gz BIN: 20261206-v9candcpu2/evidence/source-probe/disarmed-before/tcp.bin
+20261206-v9candcpu2.tar.gz BIN: 20261206-v9candcpu2/evidence/source-probe/disarmed-after/tcp.bin
+20261206-v9candcpu2.tar.gz BIN: 20261206-v9candcpu2/evidence/source-disarmed-after/tcp.bin
+20261206-v9candcpu2.tar.gz artifact counts {'.json': 25, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 12, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'FAIL': 3}
+  collection_exits_and_cleanup FAIL None
+  phases_complete FAIL None
+  complete_parseable_evidence FAIL 'after'
+20261206-v9candcpu2b.tar.gz BIN: 20261206-v9candcpu2b/state/fcu/eeprom.bin
+20261206-v9candcpu2b.tar.gz BIN: 20261206-v9candcpu2b/state/fcu/logs/00000001.BIN
+20261206-v9candcpu2b.tar.gz BIN: 20261206-v9candcpu2b/evidence/source-disarmed-before/tcp.bin
+20261206-v9candcpu2b.tar.gz BIN: 20261206-v9candcpu2b/evidence/source-probe/disarmed-before/tcp.bin
+20261206-v9candcpu2b.tar.gz BIN: 20261206-v9candcpu2b/evidence/source-probe/disarmed-after/tcp.bin
+20261206-v9candcpu2b.tar.gz BIN: 20261206-v9candcpu2b/evidence/source-disarmed-after/tcp.bin
+20261206-v9candcpu2b.tar.gz artifact counts {'.json': 25, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 12, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'FAIL': 3}
+  collection_exits_and_cleanup FAIL None
+  phases_complete FAIL None
+  complete_parseable_evidence FAIL 'after'
+20261206-v9candcpu2c.tar.gz BIN: 20261206-v9candcpu2c/state/fcu/eeprom.bin
+20261206-v9candcpu2c.tar.gz BIN: 20261206-v9candcpu2c/state/fcu/logs/00000001.BIN
+20261206-v9candcpu2c.tar.gz BIN: 20261206-v9candcpu2c/evidence/source-disarmed-before/tcp.bin
+20261206-v9candcpu2c.tar.gz BIN: 20261206-v9candcpu2c/evidence/source-probe/disarmed-before/tcp.bin
+20261206-v9candcpu2c.tar.gz BIN: 20261206-v9candcpu2c/evidence/source-probe/disarmed-after/tcp.bin
+20261206-v9candcpu2c.tar.gz BIN: 20261206-v9candcpu2c/evidence/source-disarmed-after/tcp.bin
+20261206-v9candcpu2c.tar.gz artifact counts {'.json': 25, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 12, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'FAIL': 3}
+  collection_exits_and_cleanup FAIL None
+  phases_complete FAIL None
+  complete_parseable_evidence FAIL 'after'
+20261206-v9cpu2recheck1.tar.gz BIN: 20261206-v9cpu2recheck1/state/fcu/eeprom.bin
+20261206-v9cpu2recheck1.tar.gz BIN: 20261206-v9cpu2recheck1/state/fcu/logs/00000001.BIN
+20261206-v9cpu2recheck1.tar.gz BIN: 20261206-v9cpu2recheck1/evidence/source-disarmed-before/tcp.bin
+20261206-v9cpu2recheck1.tar.gz BIN: 20261206-v9cpu2recheck1/evidence/source-probe/disarmed-before/tcp.bin
+20261206-v9cpu2recheck1.tar.gz BIN: 20261206-v9cpu2recheck1/evidence/source-probe/disarmed-after/tcp.bin
+20261206-v9cpu2recheck1.tar.gz BIN: 20261206-v9cpu2recheck1/evidence/source-disarmed-after/tcp.bin
+20261206-v9cpu2recheck1.tar.gz artifact counts {'.json': 26, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 18, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'PASS': 60, 'FAIL': 2}
+  publication_availability FAIL {'n': 312, 'p50': 0.11692970049625728, 'p95': 0.3957550290986546, 'p99': 0.4863898834472638, 'max': 1.2758350420044735}
+  subscriber_availability FAIL {'n': 312, 'p50': 0.11702511948533356, 'p95': 0.3956000055419281, 'p99': 0.4862385715715936, 'max': 1.275188027007971}
+20261206-v9cpu2recheck2.tar.gz BIN: 20261206-v9cpu2recheck2/state/fcu/eeprom.bin
+20261206-v9cpu2recheck2.tar.gz BIN: 20261206-v9cpu2recheck2/state/fcu/logs/00000001.BIN
+20261206-v9cpu2recheck2.tar.gz BIN: 20261206-v9cpu2recheck2/evidence/source-disarmed-before/tcp.bin
+20261206-v9cpu2recheck2.tar.gz BIN: 20261206-v9cpu2recheck2/evidence/source-probe/disarmed-before/tcp.bin
+20261206-v9cpu2recheck2.tar.gz BIN: 20261206-v9cpu2recheck2/evidence/source-probe/disarmed-after/tcp.bin
+20261206-v9cpu2recheck2.tar.gz BIN: 20261206-v9cpu2recheck2/evidence/source-disarmed-after/tcp.bin
+20261206-v9cpu2recheck2.tar.gz artifact counts {'.json': 25, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 12, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'FAIL': 3}
+  collection_exits_and_cleanup FAIL None
+  phases_complete FAIL None
+  complete_parseable_evidence FAIL 'after'
+20261206-v9derot1.tar.gz BIN: 20261206-v9derot1/state/fcu/eeprom.bin
+20261206-v9derot1.tar.gz BIN: 20261206-v9derot1/state/fcu/logs/00000001.BIN
+20261206-v9derot1.tar.gz BIN: 20261206-v9derot1/evidence/source-disarmed-before/tcp.bin
+20261206-v9derot1.tar.gz BIN: 20261206-v9derot1/evidence/source-probe/disarmed-before/tcp.bin
+20261206-v9derot1.tar.gz BIN: 20261206-v9derot1/evidence/source-probe/disarmed-after/tcp.bin
+20261206-v9derot1.tar.gz BIN: 20261206-v9derot1/evidence/source-disarmed-after/tcp.bin
+20261206-v9derot1.tar.gz artifact counts {'.json': 26, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 18, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'PASS': 62}
+20261206-v9derot2.tar.gz BIN: 20261206-v9derot2/state/fcu/eeprom.bin
+20261206-v9derot2.tar.gz BIN: 20261206-v9derot2/state/fcu/logs/00000001.BIN
+20261206-v9derot2.tar.gz BIN: 20261206-v9derot2/evidence/source-disarmed-before/tcp.bin
+20261206-v9derot2.tar.gz BIN: 20261206-v9derot2/evidence/source-probe/disarmed-before/tcp.bin
+20261206-v9derot2.tar.gz BIN: 20261206-v9derot2/evidence/source-probe/disarmed-after/tcp.bin
+20261206-v9derot2.tar.gz BIN: 20261206-v9derot2/evidence/source-disarmed-after/tcp.bin
+20261206-v9derot2.tar.gz artifact counts {'.json': 26, '.yaml': 3, '.env': 1, '.dat': 1, '.bin': 6, '.txt': 3, '.jsonl': 18, '.log': 15, '.csv': 1, '.exit': 2, '.png': 1, '.sdf': 4, '.parm': 1, '.py': 4, '.config': 1}
+  SOURCE_RESULT.json {'PASS': 62}

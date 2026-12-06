@@ -1,0 +1,3 @@
+expired pending at t=102: True None {'sent_monotonic_s': 100.0, 'sequence': 0}
+diagnostic read exceeded 2-second bound: b'event_set True\n'
+exit=0

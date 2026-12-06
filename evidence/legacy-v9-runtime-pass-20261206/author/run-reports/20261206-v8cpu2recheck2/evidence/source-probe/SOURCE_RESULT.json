@@ -1,0 +1,852 @@
+{
+  "source_continuity": "PASS",
+  "overall_decision": "HOLD",
+  "execution_allowed": false,
+  "forwarding_enabled": false,
+  "limits": {
+    "publication_age_sim_s": 0.157,
+    "observer_age_sim_s": 0.2,
+    "clock_age_sim_s": 0.2,
+    "host_receipt_age_s": 0.5,
+    "availability_wall_s": 0.5,
+    "imu_gap_sim_s": 0.02
+  },
+  "checks": [
+    {
+      "name": "collection_exits_and_cleanup",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "phases_complete",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "phase_order",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "camera_shape_preserved",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "witness_health",
+      "status": "PASS",
+      "detail": []
+    },
+    {
+      "name": "expected_disarmed_heartbeat_evidence",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "witness_covers_phases",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "capture_bounds",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "isolated_profile_enabled",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "publication_limit_unchanged",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "worker_health",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "profile_complete",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "no_record_overflow",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "no_recovery_or_imu_gap",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "one_clock_publisher",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "source_and_independent_messages",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "stamp_order_unique",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "independent_delivery",
+      "status": "PASS",
+      "detail": {
+        "source": 300,
+        "received": 300
+      }
+    },
+    {
+      "name": "independent_data_valid",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "source_rows_match_publications",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "publication_checks",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "no_post_ready_clock_errors",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "publication_host_order",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "publication_availability",
+      "status": "PASS",
+      "detail": {
+        "n": 300,
+        "p50": 0.14761178148910403,
+        "p95": 0.40504590183554684,
+        "p99": 0.459859200667997,
+        "max": 0.4995678080013022
+      }
+    },
+    {
+      "name": "subscriber_host_order",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "subscriber_availability",
+      "status": "PASS",
+      "detail": {
+        "n": 300,
+        "p50": 0.1476183784834575,
+        "p95": 0.4051910119887907,
+        "p99": 0.4603762219016786,
+        "max": 0.4998504920222331
+      }
+    },
+    {
+      "name": "bounded_readiness_and_observation",
+      "status": "PASS",
+      "detail": {
+        "startup_wall_s": 2.097365905996412,
+        "post_ready_wall_s": 57.90278136401321
+      }
+    },
+    {
+      "name": "ipc_trace_present",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "no_publication_while_gate_blocked",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "before_camera_present",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "before_camera_order",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "before_clock_present",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "before_clock_order",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "before_imu_present",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "before_imu_order",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "before_resources_present",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "before_cpu_stat_available",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "on_camera_present",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "on_camera_order",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "on_clock_present",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "on_clock_order",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "on_imu_present",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "on_imu_order",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "on_resources_present",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "on_cpu_stat_available",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "after_camera_present",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "after_camera_order",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "after_clock_present",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "after_clock_order",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "after_imu_present",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "after_imu_order",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "after_resources_present",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "after_cpu_stat_available",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "imu_order_and_max_gap",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "ros_clock_order",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "imu_ipc_receipt_order",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "clock_ipc_receipt_order",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "evidence_clocks.jsonl",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "evidence_native_imu.jsonl",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "evidence_ros_camera.jsonl",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "evidence_native_camera.jsonl",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "evidence_process_load.json",
+      "status": "PASS",
+      "detail": null
+    }
+  ],
+  "measurements": {
+    "capture_duration_wall_s": 60.00014727000962,
+    "publication_gaps_wall_s": {
+      "n": 300,
+      "p50": 0.14761178148910403,
+      "p95": 0.40504590183554684,
+      "p99": 0.459859200667997,
+      "max": 0.4995678080013022
+    },
+    "publication_first_outage": null,
+    "subscriber_gaps_wall_s": {
+      "n": 300,
+      "p50": 0.1476183784834575,
+      "p95": 0.4051910119887907,
+      "p99": 0.4603762219016786,
+      "max": 0.4998504920222331
+    },
+    "subscriber_first_outage": null,
+    "startup_wall_s": 2.097365905996412,
+    "counts": {
+      "source": 300,
+      "independent": 300,
+      "frames": 312
+    },
+    "source_rate_sim_hz": 10.0,
+    "source_rate_wall_hz": 5.167131860931234,
+    "camera_profile": {
+      "enabled": true,
+      "ros_callbacks": 313,
+      "unsupported": 0,
+      "bad_age": 8,
+      "reader_reliability": "RELIABLE",
+      "reader_depth": 32,
+      "publisher_endpoints": [
+        {
+          "node": "ros_gz_bridge",
+          "reliability": "1"
+        }
+      ],
+      "ros_record_overflows": 0,
+      "native_record_overflows": 0
+    },
+    "source_errors": [
+      {
+        "t": 53.2,
+        "host": 228288.994625888,
+        "error": "sensor/clock warmup"
+      },
+      {
+        "t": 53.3,
+        "host": 228289.112766944,
+        "error": "sensor/clock warmup"
+      },
+      {
+        "t": 53.4,
+        "host": 228289.211847752,
+        "error": "sensor/clock warmup"
+      },
+      {
+        "t": 53.5,
+        "host": 228289.302061101,
+        "error": "sensor/clock warmup"
+      },
+      {
+        "t": 53.6,
+        "host": 228289.428500579,
+        "error": "sensor/clock warmup"
+      },
+      {
+        "t": 53.7,
+        "host": 228289.541426382,
+        "error": "sensor/clock warmup"
+      },
+      {
+        "t": 53.8,
+        "host": 228289.647870625,
+        "error": "sensor/clock warmup"
+      },
+      {
+        "t": 53.9,
+        "host": 228289.787535675,
+        "error": "sensor/clock warmup"
+      }
+    ],
+    "flow_coverage": {
+      "full_window": {
+        "accepted": 303,
+        "frames": 312
+      },
+      "after_first_publication": {
+        "accepted": 300,
+        "frames": 300
+      }
+    },
+    "publication_age_sim_s": {
+      "n": 300,
+      "p50": 0.018000000000000682,
+      "p95": 0.029000000000003467,
+      "p99": 0.03700000000000614,
+      "max": 0.04000000000000625
+    },
+    "publication_to_subscriber_wall_s": {
+      "n": 300,
+      "p50": 0.0002536320098442957,
+      "p95": 0.0013327056876732968,
+      "p99": 0.036353040112298896,
+      "max": 0.038701562996720895
+    },
+    "processing_s": {
+      "n": 312,
+      "p50": 0.01214898748730775,
+      "p95": 0.10307416135910899,
+      "p99": 0.12471151751495177,
+      "max": 0.16250271099852398
+    },
+    "processing_thread_cpu_s": {
+      "n": 312,
+      "p50": 0.00872608950000009,
+      "p95": 0.03020069149999992,
+      "p99": 0.04310101056999986,
+      "max": 0.04675049900000028
+    },
+    "imu_processing_wall_s": {
+      "n": 304,
+      "p50": 0.0006612800207221881,
+      "p95": 0.007549394945090169,
+      "p99": 0.02672465084353448,
+      "max": 0.038836608990095556
+    },
+    "imu_processing_thread_cpu_s": {
+      "n": 304,
+      "p50": 0.0004356265000002857,
+      "p95": 0.004473437299999842,
+      "p99": 0.008965051480000126,
+      "max": 0.012039804999999681
+    },
+    "frontend_wall_s": {
+      "n": 304,
+      "p50": 0.006233767999219708,
+      "p95": 0.05039991722587718,
+      "p99": 0.0856168427396912,
+      "max": 0.09248346099047922
+    },
+    "audit_wall_s": {
+      "n": 303,
+      "p50": 0.008007583004655316,
+      "p95": 0.07660003119090106,
+      "p99": 0.09109091833874122,
+      "max": 0.134787649003556
+    },
+    "ipc_delivery_s": {
+      "n": 12941,
+      "p50": 0.0003032540262211114,
+      "p95": 0.0016336000117007643,
+      "p99": 0.016454224399058155,
+      "max": 0.0364747779967729
+    },
+    "camera_callback_to_consumer_wall_s": {
+      "n": 312,
+      "p50": 0.0019207084988011047,
+      "p95": 0.009263413464941526,
+      "p99": 0.027306433972553314,
+      "max": 0.033687307994114235
+    },
+    "native_arrival_to_callback_wall_s": {
+      "n": 313,
+      "p50": 0.0008627000206615776,
+      "p95": 0.02077195639139971,
+      "p99": 0.030428108591586348,
+      "max": 0.03267057699849829
+    },
+    "native_arrival_to_publication_wall_s": {
+      "n": 300,
+      "p50": 0.021803110008477233,
+      "p95": 0.10841897360660371,
+      "p99": 0.1450708597979974,
+      "max": 0.1938198829884641
+    },
+    "camera_callback_gaps_wall_s": {
+      "n": 312,
+      "p50": 0.14390183049545158,
+      "p95": 0.41046745831845327,
+      "p99": 0.45705220140371233,
+      "max": 0.4772885449929163
+    },
+    "camera_queue_wait_s": {
+      "n": 312,
+      "p50": 0.0012776715,
+      "p95": 0.00206493975,
+      "p99": 0.009598985359999902,
+      "max": 0.018931927
+    },
+    "camera_queue_replacements": 0,
+    "source_imu_processing": {
+      "wall_s": {
+        "n": 304,
+        "p50": 0.000332859,
+        "p95": 0.007748489399999985,
+        "p99": 0.026039828049999866,
+        "max": 0.038703913
+      },
+      "thread_cpu_s": {
+        "n": 304,
+        "p50": 0.000310671,
+        "p95": 0.004261018349999995,
+        "p99": 0.008832837109999997,
+        "max": 0.011816607
+      },
+      "runqueue_wait_s": {
+        "n": 304,
+        "p50": 0.0,
+        "p95": 9.775499999999842e-06,
+        "p99": 0.016779333119999962,
+        "max": 0.029643776
+      }
+    },
+    "source_frontend": {
+      "wall_s": {
+        "n": 304,
+        "p50": 0.005760088,
+        "p95": 0.044865920499999996,
+        "p99": 0.08467528855999962,
+        "max": 0.091271531
+      },
+      "thread_cpu_s": {
+        "n": 304,
+        "p50": 0.0053144665,
+        "p95": 0.019397864899999992,
+        "p99": 0.02744879297999993,
+        "max": 0.030538985
+      },
+      "runqueue_wait_s": {
+        "n": 304,
+        "p50": 0.0,
+        "p95": 0.027098420249999967,
+        "p99": 0.053138819289999625,
+        "max": 0.05737654
+      }
+    },
+    "source_spatial_audit": {
+      "wall_s": {
+        "n": 303,
+        "p50": 0.006189319,
+        "p95": 0.054152596899999995,
+        "p99": 0.07871735436000003,
+        "max": 0.087497407
+      },
+      "thread_cpu_s": {
+        "n": 303,
+        "p50": 0.005501144,
+        "p95": 0.019849778299999996,
+        "p99": 0.02485113984000003,
+        "max": 0.031636258
+      },
+      "runqueue_wait_s": {
+        "n": 303,
+        "p50": 0.0,
+        "p95": 0.03163725699999999,
+        "p99": 0.049358627940000004,
+        "max": 0.054809553
+      }
+    },
+    "gate_blocks_after_first_publication": [],
+    "before": {
+      "camera": {
+        "count": 99,
+        "arrival_gap_wall_s": {
+          "n": 98,
+          "p50": 0.0999597924965201,
+          "p95": 0.10113159863685724,
+          "p99": 0.1273077098093927,
+          "max": 0.14352451902232133
+        },
+        "stamp_gap_sim_s": {
+          "n": 98,
+          "p50": 0.10000000000000142,
+          "p95": 0.10000000000000142,
+          "p99": 0.10000000000000142,
+          "max": 0.10000000000000142
+        },
+        "rate_sim_hz": 9.999999999999996,
+        "rate_wall_hz": 9.911791850203496,
+        "simulation_progress_per_arrival_wall_s": 0.99117918502035
+      },
+      "clock": {
+        "count": 9956,
+        "arrival_gap_wall_s": {
+          "n": 9955,
+          "p50": 0.0009999019966926426,
+          "p95": 0.0010318259970517828,
+          "p99": 0.0012955936149228254,
+          "max": 0.003942046983866021
+        },
+        "stamp_gap_sim_s": {
+          "n": 9955,
+          "p50": 0.0009999999999976694,
+          "p95": 0.0010000000000047748,
+          "p99": 0.0010000000000047748,
+          "max": 0.0010000000000047748
+        },
+        "rate_sim_hz": 1000.0000000000002,
+        "rate_wall_hz": 991.244639496158,
+        "simulation_progress_per_arrival_wall_s": 0.9912446394961578
+      },
+      "imu": {
+        "count": 9957,
+        "arrival_gap_wall_s": {
+          "n": 9956,
+          "p50": 0.001000012518488802,
+          "p95": 0.0010604537310427986,
+          "p99": 0.0013259101469884674,
+          "max": 0.00395591399865225
+        },
+        "stamp_gap_sim_s": {
+          "n": 9956,
+          "p50": 0.0009999999999976694,
+          "p95": 0.0010000000000047748,
+          "p99": 0.0010000000000047748,
+          "max": 0.0010000000000047748
+        },
+        "rate_sim_hz": 999.9999999999997,
+        "rate_wall_hz": 991.252579996925,
+        "simulation_progress_per_arrival_wall_s": 0.9912525799969253
+      },
+      "cgroup": {
+        "start_host": 228278.417506693,
+        "end_host": 228288.133238406,
+        "cpu_max": "200000 100000",
+        "delta": {
+          "usage_usec": 8933507,
+          "user_usec": 8052022,
+          "system_usec": 881486,
+          "nice_usec": 0,
+          "nr_periods": 97,
+          "nr_throttled": 0,
+          "throttled_usec": 0,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        }
+      }
+    },
+    "on": {
+      "camera": {
+        "count": 328,
+        "arrival_gap_wall_s": {
+          "n": 327,
+          "p50": 0.13610368798254058,
+          "p95": 0.40030906969041097,
+          "p99": 0.4557694962521783,
+          "max": 0.4654536960006226
+        },
+        "stamp_gap_sim_s": {
+          "n": 327,
+          "p50": 0.10000000000000142,
+          "p95": 0.10000000000000853,
+          "p99": 0.10000000000000853,
+          "max": 0.10000000000000853
+        },
+        "rate_sim_hz": 10.0,
+        "rate_wall_hz": 5.310726549060493,
+        "simulation_progress_per_arrival_wall_s": 0.5310726549060493
+      },
+      "clock": {
+        "count": 32734,
+        "arrival_gap_wall_s": {
+          "n": 32733,
+          "p50": 0.001001649012323469,
+          "p95": 0.0038590561889577657,
+          "p99": 0.02128361132577994,
+          "max": 0.042170086002442986
+        },
+        "stamp_gap_sim_s": {
+          "n": 32733,
+          "p50": 0.0010000000000047748,
+          "p95": 0.0010000000000047748,
+          "p99": 0.0010000000000047748,
+          "max": 0.0010000000000047748
+        },
+        "rate_sim_hz": 999.9999999999999,
+        "rate_wall_hz": 531.327501913381,
+        "simulation_progress_per_arrival_wall_s": 0.531327501913381
+      },
+      "imu": {
+        "count": 32733,
+        "arrival_gap_wall_s": {
+          "n": 32732,
+          "p50": 0.0010128494905075058,
+          "p95": 0.0038598195940721773,
+          "p99": 0.02164834218070607,
+          "max": 0.04228032799437642
+        },
+        "stamp_gap_sim_s": {
+          "n": 32732,
+          "p50": 0.0010000000000047748,
+          "p95": 0.0010000000000047748,
+          "p99": 0.0010000000000047748,
+          "max": 0.0010000000000047748
+        },
+        "rate_sim_hz": 1000.0,
+        "rate_wall_hz": 531.3196407427612,
+        "simulation_progress_per_arrival_wall_s": 0.5313196407427612
+      },
+      "cgroup": {
+        "start_host": 228288.706327351,
+        "end_host": 228349.886520745,
+        "cpu_max": "200000 100000",
+        "delta": {
+          "usage_usec": 120358079,
+          "user_usec": 103924908,
+          "system_usec": 16433171,
+          "nice_usec": 0,
+          "nr_periods": 612,
+          "nr_throttled": 491,
+          "throttled_usec": 29840028,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        }
+      }
+    },
+    "after": {
+      "camera": {
+        "count": 98,
+        "arrival_gap_wall_s": {
+          "n": 97,
+          "p50": 0.1000375009898562,
+          "p95": 0.11791554720839484,
+          "p99": 0.1401120978500694,
+          "max": 0.14248454198241234
+        },
+        "stamp_gap_sim_s": {
+          "n": 97,
+          "p50": 0.09999999999999432,
+          "p95": 0.10000000000000853,
+          "p99": 0.10000000000000853,
+          "max": 0.10000000000000853
+        },
+        "rate_sim_hz": 9.999999999999996,
+        "rate_wall_hz": 9.783614484224708,
+        "simulation_progress_per_arrival_wall_s": 0.9783614484224711
+      },
+      "clock": {
+        "count": 9829,
+        "arrival_gap_wall_s": {
+          "n": 9828,
+          "p50": 0.0009999339818023145,
+          "p95": 0.0010440341895446182,
+          "p99": 0.0018478907106327784,
+          "max": 0.004447961982805282
+        },
+        "stamp_gap_sim_s": {
+          "n": 9828,
+          "p50": 0.0010000000000047748,
+          "p95": 0.0010000000000047748,
+          "p99": 0.0010000000000047748,
+          "max": 0.0010000000000047748
+        },
+        "rate_sim_hz": 1000.0000000000011,
+        "rate_wall_hz": 978.5654856691153,
+        "simulation_progress_per_arrival_wall_s": 0.9785654856691143
+      },
+      "imu": {
+        "count": 9829,
+        "arrival_gap_wall_s": {
+          "n": 9828,
+          "p50": 0.0010000875045079738,
+          "p95": 0.0011023929459042846,
+          "p99": 0.0018616458293399742,
+          "max": 0.004459518997464329
+        },
+        "stamp_gap_sim_s": {
+          "n": 9828,
+          "p50": 0.0010000000000047748,
+          "p95": 0.0010000000000047748,
+          "p99": 0.0010000000000047748,
+          "max": 0.0010000000000047748
+        },
+        "rate_sim_hz": 999.9999999999997,
+        "rate_wall_hz": 978.5697996209435,
+        "simulation_progress_per_arrival_wall_s": 0.9785697996209438
+      },
+      "cgroup": {
+        "start_host": 228350.429876588,
+        "end_host": 228359.905388196,
+        "cpu_max": "200000 100000",
+        "delta": {
+          "usage_usec": 9279408,
+          "user_usec": 8475419,
+          "system_usec": 803989,
+          "nice_usec": 0,
+          "nr_periods": 95,
+          "nr_throttled": 0,
+          "throttled_usec": 0,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        }
+      }
+    },
+    "imu_stamp_gaps_sim_s": {
+      "n": 30376,
+      "p50": 0.0010000000000047748,
+      "p95": 0.0010000000000047748,
+      "p99": 0.0010000000000047748,
+      "max": 0.0010000000000047748
+    }
+  },
+  "fault_injection": "NOT TESTED: normal OFF/ON/OFF only",
+  "camera_generation_and_bridge_internal_timing": "NOT TESTED: native receipt is not generation/bridge publication",
+  "fcu_latency": "NOT TESTED: no MAVROS/FCU vision route"
+}

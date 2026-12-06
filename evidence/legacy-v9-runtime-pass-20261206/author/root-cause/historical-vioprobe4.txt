@@ -1,0 +1,23 @@
+# input: origin/main 4885621:handoff/legacy-phase1-20261205/evidence/legacy-vio-orphan-reaping-validation-20261205/evidence/source-probe
+# sha256 d876f6433c33fe8f51055a18b446843b503bac6c52c1479f71443eefa176a3d7  source/stages.jsonl
+# sha256 b5d75f55b1e3dbecf182b3c5bcdeaeca0c8be6cd0cec355591969b1849ba0adc  source/capture_meta.json
+# sha256 e5f70524b67517ab4ede67ec177edfd94e10971659be0f76730704e560ae1842  source/gate_transitions.json
+# command: python3 tools/analyze_probe_stalls.py <that dir>
+== handoff/legacy-phase1-20261205/evidence/legacy-vio-orphan-reaping-validation-20261205/evidence/source-probe
+stalls (start_s, wall_ms, main_thread_cpu_ms, process_cpu_ms, stage):
+  19267.815254 116.8 0.27 92.3 source_loop_sleep
+  19280.510801 123.1 0.30 105.6 source_loop_sleep
+  19293.312754 154.4 0.33 138.7 source_loop_sleep
+intervals between stalls, s: [12.7, 12.8]
+20 ms stack-sampler gaps > 80 ms (start_s, gap_ms): [(19267.813, 118.1), (19280.498, 133.0), (19293.294, 173.8)]
+worker send cadence median 3.39 ms -> 32-batch queue covers ~108 ms of consumer stall
+receive gaps > 80 ms (start_s, ms): [(19267.816, 116.1), (19280.511, 120.0)]
+peak pending batches 26 at 19280.631
+last accepted packet seq 12231 received 19293.311764
+produced 12264 accepted 12232 unconsumed 32 failure 'isolated IMU receiver closed/failed' worker_fault True
+first-fault source recorded: NOT RECORDED (field absent in this code version)
+first isolated-IMU gate block: 19293.467272 'isolated IMU receiver closed/failed'
+gc pauses: no gc_pause rows (gc diagnostics absent, or no collection reached the threshold)
+  cgroup around 19267.815: throttled +5 periods, +342.1 ms
+  cgroup around 19280.511: throttled +5 periods, +369.2 ms
+  cgroup around 19293.313: throttled +4 periods, +251.8 ms

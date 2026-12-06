@@ -1,0 +1,38 @@
++ date -Ins
+2026-12-06T14:04:31,002289899+02:00
++ export PHASE1_SOURCE_SHA=4d12cbbdee58192d2fb886992c558ee764ca3cc1
++ PHASE1_SOURCE_SHA=4d12cbbdee58192d2fb886992c558ee764ca3cc1
+++ git branch --show-current
++ test review/legacy-v9-no-derotation-20261206 = review/legacy-v9-no-derotation-20261206
+++ git rev-parse HEAD
++ test 4d12cbbdee58192d2fb886992c558ee764ca3cc1 = 4d12cbbdee58192d2fb886992c558ee764ca3cc1
+++ git rev-parse 'HEAD^{tree}'
++ test d879d5918d720abf2c5baf084b24f2770257c72e = d879d5918d720abf2c5baf084b24f2770257c72e
+++ git status --porcelain=v1
++ test -z ''
++ git cat-file -e 'd33f66008fd7b6de332c96dd324b8ddbd320c194^{commit}'
++ test -r /usr/share/glvnd/egl_vendor.d/10_nvidia.json
++ test '!' -e integration/linux_gpu_runs/20261206-v9-disarmed1
++ rc=0
++ python3 -B integration/linux_gpu/run_source_runtime.py --run-id 20261206-v9-disarmed1 --ros-domain 123 --egl-vendor-file /usr/share/glvnd/egl_vendor.d/10_nvidia.json --execute --probe
+Traceback (most recent call last):
+  File "/home/solomiia/visual/v9-disarmed-runtime-20261206.jf6bF5uI/checkout/integration/linux_gpu/run_source_runtime.py", line 383, in <module>
+    if __name__=='__main__':main()
+                            ~~~~^^
+  File "/home/solomiia/visual/v9-disarmed-runtime-20261206.jf6bF5uI/checkout/integration/linux_gpu/run_source_runtime.py", line 371, in main
+    run,plan=prepare(args.run_id,args.camera_image,args.fcu_image,args.egl_vendor_file,args.ros_domain)
+             ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/solomiia/visual/v9-disarmed-runtime-20261206.jf6bF5uI/checkout/integration/linux_gpu/run_source_runtime.py", line 127, in prepare
+    run = run_camera.prepare(run_id, 'nvidia', camera_image, fcu_image, 30)
+  File "/home/solomiia/visual/v9-disarmed-runtime-20261206.jf6bF5uI/checkout/integration/linux_gpu/run_camera.py", line 30, in prepare
+    validate_run_id(run_id)
+    ~~~~~~~~~~~~~~~^^^^^^^^
+  File "/home/solomiia/visual/v9-disarmed-runtime-20261206.jf6bF5uI/checkout/integration/launch_phase1.py", line 47, in validate_run_id
+    raise ValueError('Use a new ID such as 20261110-check1')
+ValueError: Use a new ID such as 20261110-check1
++ rc=1
++ date -Ins
+2026-12-06T14:04:31,469327139+02:00
++ printf 'launcher_exit=%s\n' 1
+launcher_exit=1
++ exit 1

@@ -1,0 +1,27 @@
+aarch64
+Python 3.12.3
+== reviewed (isolated_imu.py sha256 8e9135898279de77)
+outbox_fixture stall 1.05 s: accepted 200, accepted older than 1.0 s: 14 (max 1.052 s), fault False, first_fault None
+slow_fixture stall 2.00 s: accepted 5, accepted older than 1.0 s: 5 (max 2.003 s), fault False, first_fault None
+d1 send at t=0 -> True
+d1 at t=2: returned True delivered 1 fault False None
+holder acquired 7 shared locks
+repro_defects exit=124 after 30 s (124 = blocked until killed)
+== v7 (isolated_imu.py sha256 51601cd9a5f6e8f2)
+outbox_fixture stall 1.05 s: accepted 200, accepted older than 1.0 s: 14 (max 1.052 s), fault False, first_fault None
+slow_fixture stall 2.00 s: accepted 5, accepted older than 1.0 s: 5 (max 2.007 s), fault False, first_fault None
+d1 send at t=0 -> True
+d1 at t=2: returned False delivered 0 fault True {'source': 'queue_full_backlog_expired', 'monotonic_s': 53.283518208, 'sequence': 0, 'writer': 'receiver'}
+holder acquired 0 shared locks
+d2 set() returned in 0.00 s, is_set=True
+d2 first() returned within 2 s: True {'source': 'after_holder_death', 'monotonic_s': 53.306839463, 'sequence': 7, 'writer': 'receiver'}
+repro_defects exit=0 after 0 s (124 = blocked until killed)
+== final (isolated_imu.py sha256 48f51f9fc732121f)
+outbox_fixture stall 1.05 s: accepted 0, accepted older than 1.0 s: 0 (max 0.000 s), fault True, first_fault receiver_packet_expired
+slow_fixture stall 2.00 s: accepted 0, accepted older than 1.0 s: 0 (max 0.000 s), fault True, first_fault receiver_packet_expired
+d1 send at t=0 -> True
+d1 at t=2: returned False delivered 0 fault True {'source': 'queue_full_backlog_expired', 'monotonic_s': 58.991295783, 'sequence': 0, 'writer': 'receiver'}
+holder acquired 0 shared locks
+d2 set() returned in 0.00 s, is_set=True
+d2 first() returned within 2 s: True {'source': 'after_holder_death', 'monotonic_s': 59.01344195, 'sequence': 7, 'writer': 'receiver'}
+repro_defects exit=0 after 0 s (124 = blocked until killed)

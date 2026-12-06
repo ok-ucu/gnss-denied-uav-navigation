@@ -1,0 +1,2 @@
+probe exit=0
+rog_run exit=0 run=/home/ra/gnss-v6-evidence/cand/integration/linux_gpu_runs/20261205-v6cand1

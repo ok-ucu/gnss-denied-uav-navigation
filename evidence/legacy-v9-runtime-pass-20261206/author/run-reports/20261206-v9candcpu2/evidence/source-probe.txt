@@ -1,0 +1,1 @@
+Evidence: /tmp/gnss-vio-source-20261206-v9candcpu2; exit=1; decision=HOLD; forwarding_enabled=false; execution_allowed=false

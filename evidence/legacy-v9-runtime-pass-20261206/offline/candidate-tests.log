@@ -1,0 +1,935 @@
++ source /opt/ros/jazzy/setup.bash
+++ AMENT_SHELL=bash
+++++ dirname /opt/ros/jazzy/setup.bash
++++ builtin cd /opt/ros/jazzy
++++ pwd
+++ AMENT_CURRENT_PREFIX=/opt/ros/jazzy
+++ '[' -n '' ']'
+++ . /opt/ros/jazzy/setup.sh
++++ : /opt/ros/jazzy
++++ : bash
++++ _prefix_setup_IFS=' 	
+'
++++ IFS='
+'
++++ _UNIQUE_PREFIX_PATH=
++++ '[' -z SKIP_PARENT_PREFIX_PATH ']'
++++ ament_append_unique_value _UNIQUE_PREFIX_PATH /opt/ros/jazzy
++++ _listname=_UNIQUE_PREFIX_PATH
++++ _value=/opt/ros/jazzy
++++ eval '_values=$_UNIQUE_PREFIX_PATH'
+++++ _values=
++++ _duplicate=
++++ _ament_append_unique_value_IFS='
+'
++++ IFS=:
++++ '[' bash = zsh ']'
++++ unset _item
++++ '[' -z '' ']'
++++ '[' -z '' ']'
++++ eval '_UNIQUE_PREFIX_PATH="/opt/ros/jazzy"'
+++++ _UNIQUE_PREFIX_PATH=/opt/ros/jazzy
++++ IFS='
+'
++++ unset _ament_append_unique_value_IFS
++++ unset _duplicate
++++ unset _values
++++ unset _value
++++ unset _listname
++++ unset AMENT_CURRENT_PREFIX
++++ _prefix_setup_AMENT_SHELL=bash
++++ IFS=:
++++ '[' bash = zsh ']'
++++ for _path in $_UNIQUE_PREFIX_PATH
++++ '[' -n '' ']'
++++ '[' -f /opt/ros/jazzy/local_setup.bash ']'
++++ '[' bash = sh ']'
++++ IFS=' 	
+'
++++ . /opt/ros/jazzy/local_setup.bash
+++++ AMENT_SHELL=bash
+++++++ dirname /opt/ros/jazzy/local_setup.bash
++++++ builtin cd /opt/ros/jazzy
++++++ pwd
+++++ AMENT_CURRENT_PREFIX=/opt/ros/jazzy
+++++ '[' -n '' ']'
+++++ . /opt/ros/jazzy/local_setup.sh
++++++ _ament_prefix_sh_AMENT_CURRENT_PREFIX=/opt/ros/jazzy
++++++ '[' -z /opt/ros/jazzy ']'
++++++ _ament_prefix_sh_AMENT_CURRENT_PREFIX=/opt/ros/jazzy
++++++ : bash
++++++ _ament_python_executable=/usr/bin/python3
++++++ '[' -n '' ']'
++++++ '[' '!' -f /usr/bin/python3 ']'
++++++ _ament_additional_extension=
++++++ '[' bash '!=' sh ']'
++++++ _ament_additional_extension=bash
+++++++ /usr/bin/python3 /opt/ros/jazzy/_local_setup_util.py sh bash
++++++ _ament_ordered_commands='export AMENT_PREFIX_PATH="/opt/ros/jazzy:$AMENT_PREFIX_PATH"
+export PATH="/opt/ros/jazzy/bin:$PATH"
+export PYTHONPATH="/opt/ros/jazzy/lib/python3.12/site-packages:$PYTHONPATH"
+export LD_LIBRARY_PATH="/opt/ros/jazzy/lib:$LD_LIBRARY_PATH"
+export LD_LIBRARY_PATH="/opt/ros/jazzy/opt/gz_cmake_vendor/lib:$LD_LIBRARY_PATH"
+export CMAKE_PREFIX_PATH="/opt/ros/jazzy/opt/gz_cmake_vendor:$CMAKE_PREFIX_PATH"
+export LD_LIBRARY_PATH="/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:$LD_LIBRARY_PATH"
+export CMAKE_PREFIX_PATH="/opt/ros/jazzy/opt/gz_dartsim_vendor:$CMAKE_PREFIX_PATH"
+export PATH="/opt/ros/jazzy/opt/gz_ogre_next_vendor/bin:$PATH"
+export LD_LIBRARY_PATH="/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:$LD_LIBRARY_PATH"
+export CMAKE_PREFIX_PATH="/opt/ros/jazzy/opt/gz_ogre_next_vendor:$CMAKE_PREFIX_PATH"
+export PATH="/opt/ros/jazzy/opt/gz_tools_vendor/bin:$PATH"
+export LD_LIBRARY_PATH="/opt/ros/jazzy/opt/gz_tools_vendor/lib:$LD_LIBRARY_PATH"
+export CMAKE_PREFIX_PATH="/opt/ros/jazzy/opt/gz_tools_vendor:$CMAKE_PREFIX_PATH"
+export LD_LIBRARY_PATH="/opt/ros/jazzy/opt/gz_utils_vendor/lib:$LD_LIBRARY_PATH"
+export CMAKE_PREFIX_PATH="/opt/ros/jazzy/opt/gz_utils_vendor:$CMAKE_PREFIX_PATH"
+export LD_LIBRARY_PATH="/opt/ros/jazzy/opt/gz_math_vendor/lib:$LD_LIBRARY_PATH"
+export CMAKE_PREFIX_PATH="/opt/ros/jazzy/opt/gz_math_vendor:$CMAKE_PREFIX_PATH"
+export PYTHONPATH="/opt/ros/jazzy/opt/gz_math_vendor/lib/python:$PYTHONPATH"
+export GZ_CONFIG_PATH="/opt/ros/jazzy/opt/gz_common_vendor/share/gz:$GZ_CONFIG_PATH"
+export LD_LIBRARY_PATH="/opt/ros/jazzy/opt/gz_common_vendor/lib:$LD_LIBRARY_PATH"
+export CMAKE_PREFIX_PATH="/opt/ros/jazzy/opt/gz_common_vendor:$CMAKE_PREFIX_PATH"
+export GZ_CONFIG_PATH="/opt/ros/jazzy/opt/gz_msgs_vendor/share/gz:$GZ_CONFIG_PATH"
+export PATH="/opt/ros/jazzy/opt/gz_msgs_vendor/bin:$PATH"
+export LD_LIBRARY_PATH="/opt/ros/jazzy/opt/gz_msgs_vendor/lib:$LD_LIBRARY_PATH"
+export CMAKE_PREFIX_PATH="/opt/ros/jazzy/opt/gz_msgs_vendor:$CMAKE_PREFIX_PATH"
+export PYTHONPATH="/opt/ros/jazzy/opt/gz_msgs_vendor/lib/python:$PYTHONPATH"
+export GZ_CONFIG_PATH="/opt/ros/jazzy/opt/gz_fuel_tools_vendor/share/gz:$GZ_CONFIG_PATH"
+export LD_LIBRARY_PATH="/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:$LD_LIBRARY_PATH"
+export CMAKE_PREFIX_PATH="/opt/ros/jazzy/opt/gz_fuel_tools_vendor:$CMAKE_PREFIX_PATH"
+export GZ_CONFIG_PATH="/opt/ros/jazzy/opt/gz_plugin_vendor/share/gz:$GZ_CONFIG_PATH"
+export LD_LIBRARY_PATH="/opt/ros/jazzy/opt/gz_plugin_vendor/lib:$LD_LIBRARY_PATH"
+export CMAKE_PREFIX_PATH="/opt/ros/jazzy/opt/gz_plugin_vendor:$CMAKE_PREFIX_PATH"
+export GZ_CONFIG_PATH="/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz:$GZ_CONFIG_PATH"
+export LD_LIBRARY_PATH="/opt/ros/jazzy/opt/gz_rendering_vendor/lib:$LD_LIBRARY_PATH"
+export CMAKE_PREFIX_PATH="/opt/ros/jazzy/opt/gz_rendering_vendor:$CMAKE_PREFIX_PATH"
+export GZ_CONFIG_PATH="/opt/ros/jazzy/opt/gz_transport_vendor/share/gz:$GZ_CONFIG_PATH"
+export LD_LIBRARY_PATH="/opt/ros/jazzy/opt/gz_transport_vendor/lib:$LD_LIBRARY_PATH"
+export CMAKE_PREFIX_PATH="/opt/ros/jazzy/opt/gz_transport_vendor:$CMAKE_PREFIX_PATH"
+export PYTHONPATH="/opt/ros/jazzy/opt/gz_transport_vendor/lib/python:$PYTHONPATH"
+export GZ_CONFIG_PATH="/opt/ros/jazzy/opt/gz_gui_vendor/share/gz:$GZ_CONFIG_PATH"
+export LD_LIBRARY_PATH="/opt/ros/jazzy/opt/gz_gui_vendor/lib:$LD_LIBRARY_PATH"
+export CMAKE_PREFIX_PATH="/opt/ros/jazzy/opt/gz_gui_vendor:$CMAKE_PREFIX_PATH"
+AMENT_CURRENT_PREFIX="/opt/ros/jazzy" _ament_prefix_sh_source_script "/opt/ros/jazzy/share/ros2cli/environment/ros2-argcomplete.bash"
+AMENT_CURRENT_PREFIX="/opt/ros/jazzy" _ament_prefix_sh_source_script "/opt/ros/jazzy/share/ros_environment/environment/0.ros_distro_check.sh"
+export ROS_AUTOMATIC_DISCOVERY_RANGE="SUBNET"
+export ROS_DISTRO="jazzy"
+export ROS_PYTHON_VERSION="3"
+export ROS_VERSION="2"
+export LD_LIBRARY_PATH="/opt/ros/jazzy/lib/x86_64-linux-gnu:$LD_LIBRARY_PATH"
+AMENT_CURRENT_PREFIX="/opt/ros/jazzy" _ament_prefix_sh_source_script "/opt/ros/jazzy/share/rosidl_cli/environment/rosidl-argcomplete.bash"
+export LD_LIBRARY_PATH="/opt/ros/jazzy/opt/rviz_ogre_vendor/lib:$LD_LIBRARY_PATH"
+export GZ_CONFIG_PATH="/opt/ros/jazzy/opt/sdformat_vendor/share/gz:$GZ_CONFIG_PATH"
+export LD_LIBRARY_PATH="/opt/ros/jazzy/opt/sdformat_vendor/lib:$LD_LIBRARY_PATH"
+export CMAKE_PREFIX_PATH="/opt/ros/jazzy/opt/sdformat_vendor:$CMAKE_PREFIX_PATH"
+export PYTHONPATH="/opt/ros/jazzy/opt/sdformat_vendor/lib/python:$PYTHONPATH"
+export LD_LIBRARY_PATH="/opt/ros/jazzy/opt/gz_physics_vendor/lib:$LD_LIBRARY_PATH"
+export CMAKE_PREFIX_PATH="/opt/ros/jazzy/opt/gz_physics_vendor:$CMAKE_PREFIX_PATH"
+export LD_LIBRARY_PATH="/opt/ros/jazzy/opt/gz_sensors_vendor/lib:$LD_LIBRARY_PATH"
+export CMAKE_PREFIX_PATH="/opt/ros/jazzy/opt/gz_sensors_vendor:$CMAKE_PREFIX_PATH"
+export GZ_CONFIG_PATH="/opt/ros/jazzy/opt/gz_sim_vendor/share/gz:$GZ_CONFIG_PATH"
+export LD_LIBRARY_PATH="/opt/ros/jazzy/opt/gz_sim_vendor/lib:$LD_LIBRARY_PATH"
+export CMAKE_PREFIX_PATH="/opt/ros/jazzy/opt/gz_sim_vendor:$CMAKE_PREFIX_PATH"
+export PYTHONPATH="/opt/ros/jazzy/opt/gz_sim_vendor/lib/python:$PYTHONPATH"
+export GZ_SIM_RESOURCE_PATH="/opt/ros/jazzy/share:$GZ_SIM_RESOURCE_PATH"
+export AMENT_PREFIX_PATH=${AMENT_PREFIX_PATH#:}
+export AMENT_PREFIX_PATH=${AMENT_PREFIX_PATH%:}
+export LD_LIBRARY_PATH=${LD_LIBRARY_PATH#:}
+export LD_LIBRARY_PATH=${LD_LIBRARY_PATH%:}
+export CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH#:}
+export CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH%:}
+export GZ_CONFIG_PATH=${GZ_CONFIG_PATH#:}
+export GZ_CONFIG_PATH=${GZ_CONFIG_PATH%:}
+export ROS_PYTHON_VERSION=${ROS_PYTHON_VERSION#:}
+export ROS_PYTHON_VERSION=${ROS_PYTHON_VERSION%:}
+export ROS_VERSION=${ROS_VERSION#:}
+export ROS_VERSION=${ROS_VERSION%:}
+export GZ_SIM_RESOURCE_PATH=${GZ_SIM_RESOURCE_PATH#:}
+export GZ_SIM_RESOURCE_PATH=${GZ_SIM_RESOURCE_PATH%:}'
++++++ unset _ament_additional_extension
++++++ unset _ament_python_executable
++++++ '[' -n '' ']'
++++++ eval 'export AMENT_PREFIX_PATH="/opt/ros/jazzy:$AMENT_PREFIX_PATH"
+export PATH="/opt/ros/jazzy/bin:$PATH"
+export PYTHONPATH="/opt/ros/jazzy/lib/python3.12/site-packages:$PYTHONPATH"
+export LD_LIBRARY_PATH="/opt/ros/jazzy/lib:$LD_LIBRARY_PATH"
+export LD_LIBRARY_PATH="/opt/ros/jazzy/opt/gz_cmake_vendor/lib:$LD_LIBRARY_PATH"
+export CMAKE_PREFIX_PATH="/opt/ros/jazzy/opt/gz_cmake_vendor:$CMAKE_PREFIX_PATH"
+export LD_LIBRARY_PATH="/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:$LD_LIBRARY_PATH"
+export CMAKE_PREFIX_PATH="/opt/ros/jazzy/opt/gz_dartsim_vendor:$CMAKE_PREFIX_PATH"
+export PATH="/opt/ros/jazzy/opt/gz_ogre_next_vendor/bin:$PATH"
+export LD_LIBRARY_PATH="/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:$LD_LIBRARY_PATH"
+export CMAKE_PREFIX_PATH="/opt/ros/jazzy/opt/gz_ogre_next_vendor:$CMAKE_PREFIX_PATH"
+export PATH="/opt/ros/jazzy/opt/gz_tools_vendor/bin:$PATH"
+export LD_LIBRARY_PATH="/opt/ros/jazzy/opt/gz_tools_vendor/lib:$LD_LIBRARY_PATH"
+export CMAKE_PREFIX_PATH="/opt/ros/jazzy/opt/gz_tools_vendor:$CMAKE_PREFIX_PATH"
+export LD_LIBRARY_PATH="/opt/ros/jazzy/opt/gz_utils_vendor/lib:$LD_LIBRARY_PATH"
+export CMAKE_PREFIX_PATH="/opt/ros/jazzy/opt/gz_utils_vendor:$CMAKE_PREFIX_PATH"
+export LD_LIBRARY_PATH="/opt/ros/jazzy/opt/gz_math_vendor/lib:$LD_LIBRARY_PATH"
+export CMAKE_PREFIX_PATH="/opt/ros/jazzy/opt/gz_math_vendor:$CMAKE_PREFIX_PATH"
+export PYTHONPATH="/opt/ros/jazzy/opt/gz_math_vendor/lib/python:$PYTHONPATH"
+export GZ_CONFIG_PATH="/opt/ros/jazzy/opt/gz_common_vendor/share/gz:$GZ_CONFIG_PATH"
+export LD_LIBRARY_PATH="/opt/ros/jazzy/opt/gz_common_vendor/lib:$LD_LIBRARY_PATH"
+export CMAKE_PREFIX_PATH="/opt/ros/jazzy/opt/gz_common_vendor:$CMAKE_PREFIX_PATH"
+export GZ_CONFIG_PATH="/opt/ros/jazzy/opt/gz_msgs_vendor/share/gz:$GZ_CONFIG_PATH"
+export PATH="/opt/ros/jazzy/opt/gz_msgs_vendor/bin:$PATH"
+export LD_LIBRARY_PATH="/opt/ros/jazzy/opt/gz_msgs_vendor/lib:$LD_LIBRARY_PATH"
+export CMAKE_PREFIX_PATH="/opt/ros/jazzy/opt/gz_msgs_vendor:$CMAKE_PREFIX_PATH"
+export PYTHONPATH="/opt/ros/jazzy/opt/gz_msgs_vendor/lib/python:$PYTHONPATH"
+export GZ_CONFIG_PATH="/opt/ros/jazzy/opt/gz_fuel_tools_vendor/share/gz:$GZ_CONFIG_PATH"
+export LD_LIBRARY_PATH="/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:$LD_LIBRARY_PATH"
+export CMAKE_PREFIX_PATH="/opt/ros/jazzy/opt/gz_fuel_tools_vendor:$CMAKE_PREFIX_PATH"
+export GZ_CONFIG_PATH="/opt/ros/jazzy/opt/gz_plugin_vendor/share/gz:$GZ_CONFIG_PATH"
+export LD_LIBRARY_PATH="/opt/ros/jazzy/opt/gz_plugin_vendor/lib:$LD_LIBRARY_PATH"
+export CMAKE_PREFIX_PATH="/opt/ros/jazzy/opt/gz_plugin_vendor:$CMAKE_PREFIX_PATH"
+export GZ_CONFIG_PATH="/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz:$GZ_CONFIG_PATH"
+export LD_LIBRARY_PATH="/opt/ros/jazzy/opt/gz_rendering_vendor/lib:$LD_LIBRARY_PATH"
+export CMAKE_PREFIX_PATH="/opt/ros/jazzy/opt/gz_rendering_vendor:$CMAKE_PREFIX_PATH"
+export GZ_CONFIG_PATH="/opt/ros/jazzy/opt/gz_transport_vendor/share/gz:$GZ_CONFIG_PATH"
+export LD_LIBRARY_PATH="/opt/ros/jazzy/opt/gz_transport_vendor/lib:$LD_LIBRARY_PATH"
+export CMAKE_PREFIX_PATH="/opt/ros/jazzy/opt/gz_transport_vendor:$CMAKE_PREFIX_PATH"
+export PYTHONPATH="/opt/ros/jazzy/opt/gz_transport_vendor/lib/python:$PYTHONPATH"
+export GZ_CONFIG_PATH="/opt/ros/jazzy/opt/gz_gui_vendor/share/gz:$GZ_CONFIG_PATH"
+export LD_LIBRARY_PATH="/opt/ros/jazzy/opt/gz_gui_vendor/lib:$LD_LIBRARY_PATH"
+export CMAKE_PREFIX_PATH="/opt/ros/jazzy/opt/gz_gui_vendor:$CMAKE_PREFIX_PATH"
+AMENT_CURRENT_PREFIX="/opt/ros/jazzy" _ament_prefix_sh_source_script "/opt/ros/jazzy/share/ros2cli/environment/ros2-argcomplete.bash"
+AMENT_CURRENT_PREFIX="/opt/ros/jazzy" _ament_prefix_sh_source_script "/opt/ros/jazzy/share/ros_environment/environment/0.ros_distro_check.sh"
+export ROS_AUTOMATIC_DISCOVERY_RANGE="SUBNET"
+export ROS_DISTRO="jazzy"
+export ROS_PYTHON_VERSION="3"
+export ROS_VERSION="2"
+export LD_LIBRARY_PATH="/opt/ros/jazzy/lib/x86_64-linux-gnu:$LD_LIBRARY_PATH"
+AMENT_CURRENT_PREFIX="/opt/ros/jazzy" _ament_prefix_sh_source_script "/opt/ros/jazzy/share/rosidl_cli/environment/rosidl-argcomplete.bash"
+export LD_LIBRARY_PATH="/opt/ros/jazzy/opt/rviz_ogre_vendor/lib:$LD_LIBRARY_PATH"
+export GZ_CONFIG_PATH="/opt/ros/jazzy/opt/sdformat_vendor/share/gz:$GZ_CONFIG_PATH"
+export LD_LIBRARY_PATH="/opt/ros/jazzy/opt/sdformat_vendor/lib:$LD_LIBRARY_PATH"
+export CMAKE_PREFIX_PATH="/opt/ros/jazzy/opt/sdformat_vendor:$CMAKE_PREFIX_PATH"
+export PYTHONPATH="/opt/ros/jazzy/opt/sdformat_vendor/lib/python:$PYTHONPATH"
+export LD_LIBRARY_PATH="/opt/ros/jazzy/opt/gz_physics_vendor/lib:$LD_LIBRARY_PATH"
+export CMAKE_PREFIX_PATH="/opt/ros/jazzy/opt/gz_physics_vendor:$CMAKE_PREFIX_PATH"
+export LD_LIBRARY_PATH="/opt/ros/jazzy/opt/gz_sensors_vendor/lib:$LD_LIBRARY_PATH"
+export CMAKE_PREFIX_PATH="/opt/ros/jazzy/opt/gz_sensors_vendor:$CMAKE_PREFIX_PATH"
+export GZ_CONFIG_PATH="/opt/ros/jazzy/opt/gz_sim_vendor/share/gz:$GZ_CONFIG_PATH"
+export LD_LIBRARY_PATH="/opt/ros/jazzy/opt/gz_sim_vendor/lib:$LD_LIBRARY_PATH"
+export CMAKE_PREFIX_PATH="/opt/ros/jazzy/opt/gz_sim_vendor:$CMAKE_PREFIX_PATH"
+export PYTHONPATH="/opt/ros/jazzy/opt/gz_sim_vendor/lib/python:$PYTHONPATH"
+export GZ_SIM_RESOURCE_PATH="/opt/ros/jazzy/share:$GZ_SIM_RESOURCE_PATH"
+export AMENT_PREFIX_PATH=${AMENT_PREFIX_PATH#:}
+export AMENT_PREFIX_PATH=${AMENT_PREFIX_PATH%:}
+export LD_LIBRARY_PATH=${LD_LIBRARY_PATH#:}
+export LD_LIBRARY_PATH=${LD_LIBRARY_PATH%:}
+export CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH#:}
+export CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH%:}
+export GZ_CONFIG_PATH=${GZ_CONFIG_PATH#:}
+export GZ_CONFIG_PATH=${GZ_CONFIG_PATH%:}
+export ROS_PYTHON_VERSION=${ROS_PYTHON_VERSION#:}
+export ROS_PYTHON_VERSION=${ROS_PYTHON_VERSION%:}
+export ROS_VERSION=${ROS_VERSION#:}
+export ROS_VERSION=${ROS_VERSION%:}
+export GZ_SIM_RESOURCE_PATH=${GZ_SIM_RESOURCE_PATH#:}
+export GZ_SIM_RESOURCE_PATH=${GZ_SIM_RESOURCE_PATH%:}'
+++++++ export AMENT_PREFIX_PATH=/opt/ros/jazzy:
+++++++ AMENT_PREFIX_PATH=/opt/ros/jazzy:
+++++++ export PATH=/opt/ros/jazzy/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+++++++ PATH=/opt/ros/jazzy/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+++++++ export PYTHONPATH=/opt/ros/jazzy/lib/python3.12/site-packages:/home/solomiia/visual/archive-validation-20261206/candidate/integration:/home/solomiia/visual/archive-validation-20261206/candidate/integration/tests:/home/solomiia/visual/archive-validation-20261206/candidate/vio
+++++++ PYTHONPATH=/opt/ros/jazzy/lib/python3.12/site-packages:/home/solomiia/visual/archive-validation-20261206/candidate/integration:/home/solomiia/visual/archive-validation-20261206/candidate/integration/tests:/home/solomiia/visual/archive-validation-20261206/candidate/vio
+++++++ export LD_LIBRARY_PATH=/opt/ros/jazzy/lib:
+++++++ LD_LIBRARY_PATH=/opt/ros/jazzy/lib:
+++++++ export LD_LIBRARY_PATH=/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib:
+++++++ LD_LIBRARY_PATH=/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib:
+++++++ export CMAKE_PREFIX_PATH=/opt/ros/jazzy/opt/gz_cmake_vendor:
+++++++ CMAKE_PREFIX_PATH=/opt/ros/jazzy/opt/gz_cmake_vendor:
+++++++ export LD_LIBRARY_PATH=/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib:
+++++++ LD_LIBRARY_PATH=/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib:
+++++++ export CMAKE_PREFIX_PATH=/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:
+++++++ CMAKE_PREFIX_PATH=/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:
+++++++ export PATH=/opt/ros/jazzy/opt/gz_ogre_next_vendor/bin:/opt/ros/jazzy/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+++++++ PATH=/opt/ros/jazzy/opt/gz_ogre_next_vendor/bin:/opt/ros/jazzy/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+++++++ export LD_LIBRARY_PATH=/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib:
+++++++ LD_LIBRARY_PATH=/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib:
+++++++ export CMAKE_PREFIX_PATH=/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:
+++++++ CMAKE_PREFIX_PATH=/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:
+++++++ export PATH=/opt/ros/jazzy/opt/gz_tools_vendor/bin:/opt/ros/jazzy/opt/gz_ogre_next_vendor/bin:/opt/ros/jazzy/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+++++++ PATH=/opt/ros/jazzy/opt/gz_tools_vendor/bin:/opt/ros/jazzy/opt/gz_ogre_next_vendor/bin:/opt/ros/jazzy/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+++++++ export LD_LIBRARY_PATH=/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib:
+++++++ LD_LIBRARY_PATH=/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib:
+++++++ export CMAKE_PREFIX_PATH=/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:
+++++++ CMAKE_PREFIX_PATH=/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:
+++++++ export LD_LIBRARY_PATH=/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib:
+++++++ LD_LIBRARY_PATH=/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib:
+++++++ export CMAKE_PREFIX_PATH=/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:
+++++++ CMAKE_PREFIX_PATH=/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:
+++++++ export LD_LIBRARY_PATH=/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib:
+++++++ LD_LIBRARY_PATH=/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib:
+++++++ export CMAKE_PREFIX_PATH=/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:
+++++++ CMAKE_PREFIX_PATH=/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:
+++++++ export PYTHONPATH=/opt/ros/jazzy/opt/gz_math_vendor/lib/python:/opt/ros/jazzy/lib/python3.12/site-packages:/home/solomiia/visual/archive-validation-20261206/candidate/integration:/home/solomiia/visual/archive-validation-20261206/candidate/integration/tests:/home/solomiia/visual/archive-validation-20261206/candidate/vio
+++++++ PYTHONPATH=/opt/ros/jazzy/opt/gz_math_vendor/lib/python:/opt/ros/jazzy/lib/python3.12/site-packages:/home/solomiia/visual/archive-validation-20261206/candidate/integration:/home/solomiia/visual/archive-validation-20261206/candidate/integration/tests:/home/solomiia/visual/archive-validation-20261206/candidate/vio
+++++++ export GZ_CONFIG_PATH=/opt/ros/jazzy/opt/gz_common_vendor/share/gz:
+++++++ GZ_CONFIG_PATH=/opt/ros/jazzy/opt/gz_common_vendor/share/gz:
+++++++ export LD_LIBRARY_PATH=/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib:
+++++++ LD_LIBRARY_PATH=/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib:
+++++++ export CMAKE_PREFIX_PATH=/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:
+++++++ CMAKE_PREFIX_PATH=/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:
+++++++ export GZ_CONFIG_PATH=/opt/ros/jazzy/opt/gz_msgs_vendor/share/gz:/opt/ros/jazzy/opt/gz_common_vendor/share/gz:
+++++++ GZ_CONFIG_PATH=/opt/ros/jazzy/opt/gz_msgs_vendor/share/gz:/opt/ros/jazzy/opt/gz_common_vendor/share/gz:
+++++++ export PATH=/opt/ros/jazzy/opt/gz_msgs_vendor/bin:/opt/ros/jazzy/opt/gz_tools_vendor/bin:/opt/ros/jazzy/opt/gz_ogre_next_vendor/bin:/opt/ros/jazzy/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+++++++ PATH=/opt/ros/jazzy/opt/gz_msgs_vendor/bin:/opt/ros/jazzy/opt/gz_tools_vendor/bin:/opt/ros/jazzy/opt/gz_ogre_next_vendor/bin:/opt/ros/jazzy/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+++++++ export LD_LIBRARY_PATH=/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib:
+++++++ LD_LIBRARY_PATH=/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib:
+++++++ export CMAKE_PREFIX_PATH=/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:
+++++++ CMAKE_PREFIX_PATH=/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:
+++++++ export PYTHONPATH=/opt/ros/jazzy/opt/gz_msgs_vendor/lib/python:/opt/ros/jazzy/opt/gz_math_vendor/lib/python:/opt/ros/jazzy/lib/python3.12/site-packages:/home/solomiia/visual/archive-validation-20261206/candidate/integration:/home/solomiia/visual/archive-validation-20261206/candidate/integration/tests:/home/solomiia/visual/archive-validation-20261206/candidate/vio
+++++++ PYTHONPATH=/opt/ros/jazzy/opt/gz_msgs_vendor/lib/python:/opt/ros/jazzy/opt/gz_math_vendor/lib/python:/opt/ros/jazzy/lib/python3.12/site-packages:/home/solomiia/visual/archive-validation-20261206/candidate/integration:/home/solomiia/visual/archive-validation-20261206/candidate/integration/tests:/home/solomiia/visual/archive-validation-20261206/candidate/vio
+++++++ export GZ_CONFIG_PATH=/opt/ros/jazzy/opt/gz_fuel_tools_vendor/share/gz:/opt/ros/jazzy/opt/gz_msgs_vendor/share/gz:/opt/ros/jazzy/opt/gz_common_vendor/share/gz:
+++++++ GZ_CONFIG_PATH=/opt/ros/jazzy/opt/gz_fuel_tools_vendor/share/gz:/opt/ros/jazzy/opt/gz_msgs_vendor/share/gz:/opt/ros/jazzy/opt/gz_common_vendor/share/gz:
+++++++ export LD_LIBRARY_PATH=/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib:
+++++++ LD_LIBRARY_PATH=/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib:
+++++++ export CMAKE_PREFIX_PATH=/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:
+++++++ CMAKE_PREFIX_PATH=/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:
+++++++ export GZ_CONFIG_PATH=/opt/ros/jazzy/opt/gz_plugin_vendor/share/gz:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/share/gz:/opt/ros/jazzy/opt/gz_msgs_vendor/share/gz:/opt/ros/jazzy/opt/gz_common_vendor/share/gz:
+++++++ GZ_CONFIG_PATH=/opt/ros/jazzy/opt/gz_plugin_vendor/share/gz:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/share/gz:/opt/ros/jazzy/opt/gz_msgs_vendor/share/gz:/opt/ros/jazzy/opt/gz_common_vendor/share/gz:
+++++++ export LD_LIBRARY_PATH=/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib:
+++++++ LD_LIBRARY_PATH=/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib:
+++++++ export CMAKE_PREFIX_PATH=/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:
+++++++ CMAKE_PREFIX_PATH=/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:
+++++++ export GZ_CONFIG_PATH=/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz:/opt/ros/jazzy/opt/gz_plugin_vendor/share/gz:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/share/gz:/opt/ros/jazzy/opt/gz_msgs_vendor/share/gz:/opt/ros/jazzy/opt/gz_common_vendor/share/gz:
+++++++ GZ_CONFIG_PATH=/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz:/opt/ros/jazzy/opt/gz_plugin_vendor/share/gz:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/share/gz:/opt/ros/jazzy/opt/gz_msgs_vendor/share/gz:/opt/ros/jazzy/opt/gz_common_vendor/share/gz:
+++++++ export LD_LIBRARY_PATH=/opt/ros/jazzy/opt/gz_rendering_vendor/lib:/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib:
+++++++ LD_LIBRARY_PATH=/opt/ros/jazzy/opt/gz_rendering_vendor/lib:/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib:
+++++++ export CMAKE_PREFIX_PATH=/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:
+++++++ CMAKE_PREFIX_PATH=/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:
+++++++ export GZ_CONFIG_PATH=/opt/ros/jazzy/opt/gz_transport_vendor/share/gz:/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz:/opt/ros/jazzy/opt/gz_plugin_vendor/share/gz:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/share/gz:/opt/ros/jazzy/opt/gz_msgs_vendor/share/gz:/opt/ros/jazzy/opt/gz_common_vendor/share/gz:
+++++++ GZ_CONFIG_PATH=/opt/ros/jazzy/opt/gz_transport_vendor/share/gz:/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz:/opt/ros/jazzy/opt/gz_plugin_vendor/share/gz:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/share/gz:/opt/ros/jazzy/opt/gz_msgs_vendor/share/gz:/opt/ros/jazzy/opt/gz_common_vendor/share/gz:
+++++++ export LD_LIBRARY_PATH=/opt/ros/jazzy/opt/gz_transport_vendor/lib:/opt/ros/jazzy/opt/gz_rendering_vendor/lib:/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib:
+++++++ LD_LIBRARY_PATH=/opt/ros/jazzy/opt/gz_transport_vendor/lib:/opt/ros/jazzy/opt/gz_rendering_vendor/lib:/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib:
+++++++ export CMAKE_PREFIX_PATH=/opt/ros/jazzy/opt/gz_transport_vendor:/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:
+++++++ CMAKE_PREFIX_PATH=/opt/ros/jazzy/opt/gz_transport_vendor:/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:
+++++++ export PYTHONPATH=/opt/ros/jazzy/opt/gz_transport_vendor/lib/python:/opt/ros/jazzy/opt/gz_msgs_vendor/lib/python:/opt/ros/jazzy/opt/gz_math_vendor/lib/python:/opt/ros/jazzy/lib/python3.12/site-packages:/home/solomiia/visual/archive-validation-20261206/candidate/integration:/home/solomiia/visual/archive-validation-20261206/candidate/integration/tests:/home/solomiia/visual/archive-validation-20261206/candidate/vio
+++++++ PYTHONPATH=/opt/ros/jazzy/opt/gz_transport_vendor/lib/python:/opt/ros/jazzy/opt/gz_msgs_vendor/lib/python:/opt/ros/jazzy/opt/gz_math_vendor/lib/python:/opt/ros/jazzy/lib/python3.12/site-packages:/home/solomiia/visual/archive-validation-20261206/candidate/integration:/home/solomiia/visual/archive-validation-20261206/candidate/integration/tests:/home/solomiia/visual/archive-validation-20261206/candidate/vio
+++++++ export GZ_CONFIG_PATH=/opt/ros/jazzy/opt/gz_gui_vendor/share/gz:/opt/ros/jazzy/opt/gz_transport_vendor/share/gz:/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz:/opt/ros/jazzy/opt/gz_plugin_vendor/share/gz:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/share/gz:/opt/ros/jazzy/opt/gz_msgs_vendor/share/gz:/opt/ros/jazzy/opt/gz_common_vendor/share/gz:
+++++++ GZ_CONFIG_PATH=/opt/ros/jazzy/opt/gz_gui_vendor/share/gz:/opt/ros/jazzy/opt/gz_transport_vendor/share/gz:/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz:/opt/ros/jazzy/opt/gz_plugin_vendor/share/gz:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/share/gz:/opt/ros/jazzy/opt/gz_msgs_vendor/share/gz:/opt/ros/jazzy/opt/gz_common_vendor/share/gz:
+++++++ export LD_LIBRARY_PATH=/opt/ros/jazzy/opt/gz_gui_vendor/lib:/opt/ros/jazzy/opt/gz_transport_vendor/lib:/opt/ros/jazzy/opt/gz_rendering_vendor/lib:/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib:
+++++++ LD_LIBRARY_PATH=/opt/ros/jazzy/opt/gz_gui_vendor/lib:/opt/ros/jazzy/opt/gz_transport_vendor/lib:/opt/ros/jazzy/opt/gz_rendering_vendor/lib:/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib:
+++++++ export CMAKE_PREFIX_PATH=/opt/ros/jazzy/opt/gz_gui_vendor:/opt/ros/jazzy/opt/gz_transport_vendor:/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:
+++++++ CMAKE_PREFIX_PATH=/opt/ros/jazzy/opt/gz_gui_vendor:/opt/ros/jazzy/opt/gz_transport_vendor:/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:
+++++++ AMENT_CURRENT_PREFIX=/opt/ros/jazzy
+++++++ _ament_prefix_sh_source_script /opt/ros/jazzy/share/ros2cli/environment/ros2-argcomplete.bash
+++++++ '[' -f /opt/ros/jazzy/share/ros2cli/environment/ros2-argcomplete.bash ']'
+++++++ '[' -n '' ']'
+++++++ . /opt/ros/jazzy/share/ros2cli/environment/ros2-argcomplete.bash
++++++++ type register-python-argcomplete3
++++++++ type register-python-argcomplete
+++++++++ register-python-argcomplete ros2
++++++++ eval '
+# Run something, muting output or redirecting it to the debug stream
+# depending on the value of _ARC_DEBUG.
+# If ARGCOMPLETE_USE_TEMPFILES is set, use tempfiles for IPC.
+__python_argcomplete_run() {
+    if [[ -z "${ARGCOMPLETE_USE_TEMPFILES-}" ]]; then
+        __python_argcomplete_run_inner "$@"
+        return
+    fi
+    local tmpfile="$(mktemp)"
+    _ARGCOMPLETE_STDOUT_FILENAME="$tmpfile" __python_argcomplete_run_inner "$@"
+    local code=$?
+    cat "$tmpfile"
+    rm "$tmpfile"
+    return $code
+}
+
+__python_argcomplete_run_inner() {
+    if [[ -z "${_ARC_DEBUG-}" ]]; then
+        "$@" 8>&1 9>&2 1>/dev/null 2>&1
+    else
+        "$@" 8>&1 9>&2 1>&9 2>&1
+    fi
+}
+
+_python_argcomplete() {
+    local IFS=$'\''\013'\''
+    local script=""
+    if [[ -n "${ZSH_VERSION-}" ]]; then
+        local completions
+        completions=($(IFS="$IFS" \
+            COMP_LINE="$BUFFER" \
+            COMP_POINT="$CURSOR" \
+            _ARGCOMPLETE=1 \
+            _ARGCOMPLETE_SHELL="zsh" \
+            _ARGCOMPLETE_SUPPRESS_SPACE=1 \
+            __python_argcomplete_run ${script:-${words[1]}}))
+        _describe "${words[1]}" completions -o nosort
+    else
+        local SUPPRESS_SPACE=0
+        if compopt +o nospace 2> /dev/null; then
+            SUPPRESS_SPACE=1
+        fi
+        COMPREPLY=($(IFS="$IFS" \
+            COMP_LINE="$COMP_LINE" \
+            COMP_POINT="$COMP_POINT" \
+            COMP_TYPE="$COMP_TYPE" \
+            _ARGCOMPLETE_COMP_WORDBREAKS="$COMP_WORDBREAKS" \
+            _ARGCOMPLETE=1 \
+            _ARGCOMPLETE_SHELL="bash" \
+            _ARGCOMPLETE_SUPPRESS_SPACE=$SUPPRESS_SPACE \
+            __python_argcomplete_run ${script:-$1}))
+        if [[ $? != 0 ]]; then
+            unset COMPREPLY
+        elif [[ $SUPPRESS_SPACE == 1 ]] && [[ "${COMPREPLY-}" =~ [=/:]$ ]]; then
+            compopt -o nospace
+        fi
+    fi
+}
+if [[ -z "${ZSH_VERSION-}" ]]; then
+    complete -o nospace -o default -o bashdefault -F _python_argcomplete ros2
+else
+    compdef _python_argcomplete ros2
+fi'
+++++++++ [[ -z '' ]]
+++++++++ complete -o nospace -o default -o bashdefault -F _python_argcomplete ros2
+++++++ AMENT_CURRENT_PREFIX=/opt/ros/jazzy
+++++++ _ament_prefix_sh_source_script /opt/ros/jazzy/share/ros_environment/environment/0.ros_distro_check.sh
+++++++ '[' -f /opt/ros/jazzy/share/ros_environment/environment/0.ros_distro_check.sh ']'
+++++++ '[' -n '' ']'
+++++++ . /opt/ros/jazzy/share/ros_environment/environment/0.ros_distro_check.sh
++++++++ '[' -n jazzy -a jazzy '!=' jazzy ']'
+++++++ export ROS_AUTOMATIC_DISCOVERY_RANGE=SUBNET
+++++++ ROS_AUTOMATIC_DISCOVERY_RANGE=SUBNET
+++++++ export ROS_DISTRO=jazzy
+++++++ ROS_DISTRO=jazzy
+++++++ export ROS_PYTHON_VERSION=3
+++++++ ROS_PYTHON_VERSION=3
+++++++ export ROS_VERSION=2
+++++++ ROS_VERSION=2
+++++++ export LD_LIBRARY_PATH=/opt/ros/jazzy/lib/x86_64-linux-gnu:/opt/ros/jazzy/opt/gz_gui_vendor/lib:/opt/ros/jazzy/opt/gz_transport_vendor/lib:/opt/ros/jazzy/opt/gz_rendering_vendor/lib:/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib:
+++++++ LD_LIBRARY_PATH=/opt/ros/jazzy/lib/x86_64-linux-gnu:/opt/ros/jazzy/opt/gz_gui_vendor/lib:/opt/ros/jazzy/opt/gz_transport_vendor/lib:/opt/ros/jazzy/opt/gz_rendering_vendor/lib:/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib:
+++++++ AMENT_CURRENT_PREFIX=/opt/ros/jazzy
+++++++ _ament_prefix_sh_source_script /opt/ros/jazzy/share/rosidl_cli/environment/rosidl-argcomplete.bash
+++++++ '[' -f /opt/ros/jazzy/share/rosidl_cli/environment/rosidl-argcomplete.bash ']'
+++++++ '[' -n '' ']'
+++++++ . /opt/ros/jazzy/share/rosidl_cli/environment/rosidl-argcomplete.bash
++++++++ type register-python-argcomplete3
++++++++ type register-python-argcomplete
+++++++++ register-python-argcomplete rosidl
++++++++ eval '
+# Run something, muting output or redirecting it to the debug stream
+# depending on the value of _ARC_DEBUG.
+# If ARGCOMPLETE_USE_TEMPFILES is set, use tempfiles for IPC.
+__python_argcomplete_run() {
+    if [[ -z "${ARGCOMPLETE_USE_TEMPFILES-}" ]]; then
+        __python_argcomplete_run_inner "$@"
+        return
+    fi
+    local tmpfile="$(mktemp)"
+    _ARGCOMPLETE_STDOUT_FILENAME="$tmpfile" __python_argcomplete_run_inner "$@"
+    local code=$?
+    cat "$tmpfile"
+    rm "$tmpfile"
+    return $code
+}
+
+__python_argcomplete_run_inner() {
+    if [[ -z "${_ARC_DEBUG-}" ]]; then
+        "$@" 8>&1 9>&2 1>/dev/null 2>&1
+    else
+        "$@" 8>&1 9>&2 1>&9 2>&1
+    fi
+}
+
+_python_argcomplete() {
+    local IFS=$'\''\013'\''
+    local script=""
+    if [[ -n "${ZSH_VERSION-}" ]]; then
+        local completions
+        completions=($(IFS="$IFS" \
+            COMP_LINE="$BUFFER" \
+            COMP_POINT="$CURSOR" \
+            _ARGCOMPLETE=1 \
+            _ARGCOMPLETE_SHELL="zsh" \
+            _ARGCOMPLETE_SUPPRESS_SPACE=1 \
+            __python_argcomplete_run ${script:-${words[1]}}))
+        _describe "${words[1]}" completions -o nosort
+    else
+        local SUPPRESS_SPACE=0
+        if compopt +o nospace 2> /dev/null; then
+            SUPPRESS_SPACE=1
+        fi
+        COMPREPLY=($(IFS="$IFS" \
+            COMP_LINE="$COMP_LINE" \
+            COMP_POINT="$COMP_POINT" \
+            COMP_TYPE="$COMP_TYPE" \
+            _ARGCOMPLETE_COMP_WORDBREAKS="$COMP_WORDBREAKS" \
+            _ARGCOMPLETE=1 \
+            _ARGCOMPLETE_SHELL="bash" \
+            _ARGCOMPLETE_SUPPRESS_SPACE=$SUPPRESS_SPACE \
+            __python_argcomplete_run ${script:-$1}))
+        if [[ $? != 0 ]]; then
+            unset COMPREPLY
+        elif [[ $SUPPRESS_SPACE == 1 ]] && [[ "${COMPREPLY-}" =~ [=/:]$ ]]; then
+            compopt -o nospace
+        fi
+    fi
+}
+if [[ -z "${ZSH_VERSION-}" ]]; then
+    complete -o nospace -o default -o bashdefault -F _python_argcomplete rosidl
+else
+    compdef _python_argcomplete rosidl
+fi'
+++++++++ [[ -z '' ]]
+++++++++ complete -o nospace -o default -o bashdefault -F _python_argcomplete rosidl
+++++++ export LD_LIBRARY_PATH=/opt/ros/jazzy/opt/rviz_ogre_vendor/lib:/opt/ros/jazzy/lib/x86_64-linux-gnu:/opt/ros/jazzy/opt/gz_gui_vendor/lib:/opt/ros/jazzy/opt/gz_transport_vendor/lib:/opt/ros/jazzy/opt/gz_rendering_vendor/lib:/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib:
+++++++ LD_LIBRARY_PATH=/opt/ros/jazzy/opt/rviz_ogre_vendor/lib:/opt/ros/jazzy/lib/x86_64-linux-gnu:/opt/ros/jazzy/opt/gz_gui_vendor/lib:/opt/ros/jazzy/opt/gz_transport_vendor/lib:/opt/ros/jazzy/opt/gz_rendering_vendor/lib:/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib:
+++++++ export GZ_CONFIG_PATH=/opt/ros/jazzy/opt/sdformat_vendor/share/gz:/opt/ros/jazzy/opt/gz_gui_vendor/share/gz:/opt/ros/jazzy/opt/gz_transport_vendor/share/gz:/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz:/opt/ros/jazzy/opt/gz_plugin_vendor/share/gz:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/share/gz:/opt/ros/jazzy/opt/gz_msgs_vendor/share/gz:/opt/ros/jazzy/opt/gz_common_vendor/share/gz:
+++++++ GZ_CONFIG_PATH=/opt/ros/jazzy/opt/sdformat_vendor/share/gz:/opt/ros/jazzy/opt/gz_gui_vendor/share/gz:/opt/ros/jazzy/opt/gz_transport_vendor/share/gz:/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz:/opt/ros/jazzy/opt/gz_plugin_vendor/share/gz:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/share/gz:/opt/ros/jazzy/opt/gz_msgs_vendor/share/gz:/opt/ros/jazzy/opt/gz_common_vendor/share/gz:
+++++++ export LD_LIBRARY_PATH=/opt/ros/jazzy/opt/sdformat_vendor/lib:/opt/ros/jazzy/opt/rviz_ogre_vendor/lib:/opt/ros/jazzy/lib/x86_64-linux-gnu:/opt/ros/jazzy/opt/gz_gui_vendor/lib:/opt/ros/jazzy/opt/gz_transport_vendor/lib:/opt/ros/jazzy/opt/gz_rendering_vendor/lib:/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib:
+++++++ LD_LIBRARY_PATH=/opt/ros/jazzy/opt/sdformat_vendor/lib:/opt/ros/jazzy/opt/rviz_ogre_vendor/lib:/opt/ros/jazzy/lib/x86_64-linux-gnu:/opt/ros/jazzy/opt/gz_gui_vendor/lib:/opt/ros/jazzy/opt/gz_transport_vendor/lib:/opt/ros/jazzy/opt/gz_rendering_vendor/lib:/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib:
+++++++ export CMAKE_PREFIX_PATH=/opt/ros/jazzy/opt/sdformat_vendor:/opt/ros/jazzy/opt/gz_gui_vendor:/opt/ros/jazzy/opt/gz_transport_vendor:/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:
+++++++ CMAKE_PREFIX_PATH=/opt/ros/jazzy/opt/sdformat_vendor:/opt/ros/jazzy/opt/gz_gui_vendor:/opt/ros/jazzy/opt/gz_transport_vendor:/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:
+++++++ export PYTHONPATH=/opt/ros/jazzy/opt/sdformat_vendor/lib/python:/opt/ros/jazzy/opt/gz_transport_vendor/lib/python:/opt/ros/jazzy/opt/gz_msgs_vendor/lib/python:/opt/ros/jazzy/opt/gz_math_vendor/lib/python:/opt/ros/jazzy/lib/python3.12/site-packages:/home/solomiia/visual/archive-validation-20261206/candidate/integration:/home/solomiia/visual/archive-validation-20261206/candidate/integration/tests:/home/solomiia/visual/archive-validation-20261206/candidate/vio
+++++++ PYTHONPATH=/opt/ros/jazzy/opt/sdformat_vendor/lib/python:/opt/ros/jazzy/opt/gz_transport_vendor/lib/python:/opt/ros/jazzy/opt/gz_msgs_vendor/lib/python:/opt/ros/jazzy/opt/gz_math_vendor/lib/python:/opt/ros/jazzy/lib/python3.12/site-packages:/home/solomiia/visual/archive-validation-20261206/candidate/integration:/home/solomiia/visual/archive-validation-20261206/candidate/integration/tests:/home/solomiia/visual/archive-validation-20261206/candidate/vio
+++++++ export LD_LIBRARY_PATH=/opt/ros/jazzy/opt/gz_physics_vendor/lib:/opt/ros/jazzy/opt/sdformat_vendor/lib:/opt/ros/jazzy/opt/rviz_ogre_vendor/lib:/opt/ros/jazzy/lib/x86_64-linux-gnu:/opt/ros/jazzy/opt/gz_gui_vendor/lib:/opt/ros/jazzy/opt/gz_transport_vendor/lib:/opt/ros/jazzy/opt/gz_rendering_vendor/lib:/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib:
+++++++ LD_LIBRARY_PATH=/opt/ros/jazzy/opt/gz_physics_vendor/lib:/opt/ros/jazzy/opt/sdformat_vendor/lib:/opt/ros/jazzy/opt/rviz_ogre_vendor/lib:/opt/ros/jazzy/lib/x86_64-linux-gnu:/opt/ros/jazzy/opt/gz_gui_vendor/lib:/opt/ros/jazzy/opt/gz_transport_vendor/lib:/opt/ros/jazzy/opt/gz_rendering_vendor/lib:/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib:
+++++++ export CMAKE_PREFIX_PATH=/opt/ros/jazzy/opt/gz_physics_vendor:/opt/ros/jazzy/opt/sdformat_vendor:/opt/ros/jazzy/opt/gz_gui_vendor:/opt/ros/jazzy/opt/gz_transport_vendor:/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:
+++++++ CMAKE_PREFIX_PATH=/opt/ros/jazzy/opt/gz_physics_vendor:/opt/ros/jazzy/opt/sdformat_vendor:/opt/ros/jazzy/opt/gz_gui_vendor:/opt/ros/jazzy/opt/gz_transport_vendor:/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:
+++++++ export LD_LIBRARY_PATH=/opt/ros/jazzy/opt/gz_sensors_vendor/lib:/opt/ros/jazzy/opt/gz_physics_vendor/lib:/opt/ros/jazzy/opt/sdformat_vendor/lib:/opt/ros/jazzy/opt/rviz_ogre_vendor/lib:/opt/ros/jazzy/lib/x86_64-linux-gnu:/opt/ros/jazzy/opt/gz_gui_vendor/lib:/opt/ros/jazzy/opt/gz_transport_vendor/lib:/opt/ros/jazzy/opt/gz_rendering_vendor/lib:/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib:
+++++++ LD_LIBRARY_PATH=/opt/ros/jazzy/opt/gz_sensors_vendor/lib:/opt/ros/jazzy/opt/gz_physics_vendor/lib:/opt/ros/jazzy/opt/sdformat_vendor/lib:/opt/ros/jazzy/opt/rviz_ogre_vendor/lib:/opt/ros/jazzy/lib/x86_64-linux-gnu:/opt/ros/jazzy/opt/gz_gui_vendor/lib:/opt/ros/jazzy/opt/gz_transport_vendor/lib:/opt/ros/jazzy/opt/gz_rendering_vendor/lib:/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib:
+++++++ export CMAKE_PREFIX_PATH=/opt/ros/jazzy/opt/gz_sensors_vendor:/opt/ros/jazzy/opt/gz_physics_vendor:/opt/ros/jazzy/opt/sdformat_vendor:/opt/ros/jazzy/opt/gz_gui_vendor:/opt/ros/jazzy/opt/gz_transport_vendor:/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:
+++++++ CMAKE_PREFIX_PATH=/opt/ros/jazzy/opt/gz_sensors_vendor:/opt/ros/jazzy/opt/gz_physics_vendor:/opt/ros/jazzy/opt/sdformat_vendor:/opt/ros/jazzy/opt/gz_gui_vendor:/opt/ros/jazzy/opt/gz_transport_vendor:/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:
+++++++ export GZ_CONFIG_PATH=/opt/ros/jazzy/opt/gz_sim_vendor/share/gz:/opt/ros/jazzy/opt/sdformat_vendor/share/gz:/opt/ros/jazzy/opt/gz_gui_vendor/share/gz:/opt/ros/jazzy/opt/gz_transport_vendor/share/gz:/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz:/opt/ros/jazzy/opt/gz_plugin_vendor/share/gz:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/share/gz:/opt/ros/jazzy/opt/gz_msgs_vendor/share/gz:/opt/ros/jazzy/opt/gz_common_vendor/share/gz:
+++++++ GZ_CONFIG_PATH=/opt/ros/jazzy/opt/gz_sim_vendor/share/gz:/opt/ros/jazzy/opt/sdformat_vendor/share/gz:/opt/ros/jazzy/opt/gz_gui_vendor/share/gz:/opt/ros/jazzy/opt/gz_transport_vendor/share/gz:/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz:/opt/ros/jazzy/opt/gz_plugin_vendor/share/gz:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/share/gz:/opt/ros/jazzy/opt/gz_msgs_vendor/share/gz:/opt/ros/jazzy/opt/gz_common_vendor/share/gz:
+++++++ export LD_LIBRARY_PATH=/opt/ros/jazzy/opt/gz_sim_vendor/lib:/opt/ros/jazzy/opt/gz_sensors_vendor/lib:/opt/ros/jazzy/opt/gz_physics_vendor/lib:/opt/ros/jazzy/opt/sdformat_vendor/lib:/opt/ros/jazzy/opt/rviz_ogre_vendor/lib:/opt/ros/jazzy/lib/x86_64-linux-gnu:/opt/ros/jazzy/opt/gz_gui_vendor/lib:/opt/ros/jazzy/opt/gz_transport_vendor/lib:/opt/ros/jazzy/opt/gz_rendering_vendor/lib:/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib:
+++++++ LD_LIBRARY_PATH=/opt/ros/jazzy/opt/gz_sim_vendor/lib:/opt/ros/jazzy/opt/gz_sensors_vendor/lib:/opt/ros/jazzy/opt/gz_physics_vendor/lib:/opt/ros/jazzy/opt/sdformat_vendor/lib:/opt/ros/jazzy/opt/rviz_ogre_vendor/lib:/opt/ros/jazzy/lib/x86_64-linux-gnu:/opt/ros/jazzy/opt/gz_gui_vendor/lib:/opt/ros/jazzy/opt/gz_transport_vendor/lib:/opt/ros/jazzy/opt/gz_rendering_vendor/lib:/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib:
+++++++ export CMAKE_PREFIX_PATH=/opt/ros/jazzy/opt/gz_sim_vendor:/opt/ros/jazzy/opt/gz_sensors_vendor:/opt/ros/jazzy/opt/gz_physics_vendor:/opt/ros/jazzy/opt/sdformat_vendor:/opt/ros/jazzy/opt/gz_gui_vendor:/opt/ros/jazzy/opt/gz_transport_vendor:/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:
+++++++ CMAKE_PREFIX_PATH=/opt/ros/jazzy/opt/gz_sim_vendor:/opt/ros/jazzy/opt/gz_sensors_vendor:/opt/ros/jazzy/opt/gz_physics_vendor:/opt/ros/jazzy/opt/sdformat_vendor:/opt/ros/jazzy/opt/gz_gui_vendor:/opt/ros/jazzy/opt/gz_transport_vendor:/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:
+++++++ export PYTHONPATH=/opt/ros/jazzy/opt/gz_sim_vendor/lib/python:/opt/ros/jazzy/opt/sdformat_vendor/lib/python:/opt/ros/jazzy/opt/gz_transport_vendor/lib/python:/opt/ros/jazzy/opt/gz_msgs_vendor/lib/python:/opt/ros/jazzy/opt/gz_math_vendor/lib/python:/opt/ros/jazzy/lib/python3.12/site-packages:/home/solomiia/visual/archive-validation-20261206/candidate/integration:/home/solomiia/visual/archive-validation-20261206/candidate/integration/tests:/home/solomiia/visual/archive-validation-20261206/candidate/vio
+++++++ PYTHONPATH=/opt/ros/jazzy/opt/gz_sim_vendor/lib/python:/opt/ros/jazzy/opt/sdformat_vendor/lib/python:/opt/ros/jazzy/opt/gz_transport_vendor/lib/python:/opt/ros/jazzy/opt/gz_msgs_vendor/lib/python:/opt/ros/jazzy/opt/gz_math_vendor/lib/python:/opt/ros/jazzy/lib/python3.12/site-packages:/home/solomiia/visual/archive-validation-20261206/candidate/integration:/home/solomiia/visual/archive-validation-20261206/candidate/integration/tests:/home/solomiia/visual/archive-validation-20261206/candidate/vio
+++++++ export GZ_SIM_RESOURCE_PATH=/opt/ros/jazzy/share:
+++++++ GZ_SIM_RESOURCE_PATH=/opt/ros/jazzy/share:
+++++++ export AMENT_PREFIX_PATH=/opt/ros/jazzy:
+++++++ AMENT_PREFIX_PATH=/opt/ros/jazzy:
+++++++ export AMENT_PREFIX_PATH=/opt/ros/jazzy
+++++++ AMENT_PREFIX_PATH=/opt/ros/jazzy
+++++++ export LD_LIBRARY_PATH=/opt/ros/jazzy/opt/gz_sim_vendor/lib:/opt/ros/jazzy/opt/gz_sensors_vendor/lib:/opt/ros/jazzy/opt/gz_physics_vendor/lib:/opt/ros/jazzy/opt/sdformat_vendor/lib:/opt/ros/jazzy/opt/rviz_ogre_vendor/lib:/opt/ros/jazzy/lib/x86_64-linux-gnu:/opt/ros/jazzy/opt/gz_gui_vendor/lib:/opt/ros/jazzy/opt/gz_transport_vendor/lib:/opt/ros/jazzy/opt/gz_rendering_vendor/lib:/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib:
+++++++ LD_LIBRARY_PATH=/opt/ros/jazzy/opt/gz_sim_vendor/lib:/opt/ros/jazzy/opt/gz_sensors_vendor/lib:/opt/ros/jazzy/opt/gz_physics_vendor/lib:/opt/ros/jazzy/opt/sdformat_vendor/lib:/opt/ros/jazzy/opt/rviz_ogre_vendor/lib:/opt/ros/jazzy/lib/x86_64-linux-gnu:/opt/ros/jazzy/opt/gz_gui_vendor/lib:/opt/ros/jazzy/opt/gz_transport_vendor/lib:/opt/ros/jazzy/opt/gz_rendering_vendor/lib:/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib:
+++++++ export LD_LIBRARY_PATH=/opt/ros/jazzy/opt/gz_sim_vendor/lib:/opt/ros/jazzy/opt/gz_sensors_vendor/lib:/opt/ros/jazzy/opt/gz_physics_vendor/lib:/opt/ros/jazzy/opt/sdformat_vendor/lib:/opt/ros/jazzy/opt/rviz_ogre_vendor/lib:/opt/ros/jazzy/lib/x86_64-linux-gnu:/opt/ros/jazzy/opt/gz_gui_vendor/lib:/opt/ros/jazzy/opt/gz_transport_vendor/lib:/opt/ros/jazzy/opt/gz_rendering_vendor/lib:/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib
+++++++ LD_LIBRARY_PATH=/opt/ros/jazzy/opt/gz_sim_vendor/lib:/opt/ros/jazzy/opt/gz_sensors_vendor/lib:/opt/ros/jazzy/opt/gz_physics_vendor/lib:/opt/ros/jazzy/opt/sdformat_vendor/lib:/opt/ros/jazzy/opt/rviz_ogre_vendor/lib:/opt/ros/jazzy/lib/x86_64-linux-gnu:/opt/ros/jazzy/opt/gz_gui_vendor/lib:/opt/ros/jazzy/opt/gz_transport_vendor/lib:/opt/ros/jazzy/opt/gz_rendering_vendor/lib:/opt/ros/jazzy/opt/gz_plugin_vendor/lib:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/lib:/opt/ros/jazzy/opt/gz_msgs_vendor/lib:/opt/ros/jazzy/opt/gz_common_vendor/lib:/opt/ros/jazzy/opt/gz_math_vendor/lib:/opt/ros/jazzy/opt/gz_utils_vendor/lib:/opt/ros/jazzy/opt/gz_tools_vendor/lib:/opt/ros/jazzy/opt/gz_ogre_next_vendor/lib:/opt/ros/jazzy/opt/gz_dartsim_vendor/lib:/opt/ros/jazzy/opt/gz_cmake_vendor/lib:/opt/ros/jazzy/lib
+++++++ export CMAKE_PREFIX_PATH=/opt/ros/jazzy/opt/gz_sim_vendor:/opt/ros/jazzy/opt/gz_sensors_vendor:/opt/ros/jazzy/opt/gz_physics_vendor:/opt/ros/jazzy/opt/sdformat_vendor:/opt/ros/jazzy/opt/gz_gui_vendor:/opt/ros/jazzy/opt/gz_transport_vendor:/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:
+++++++ CMAKE_PREFIX_PATH=/opt/ros/jazzy/opt/gz_sim_vendor:/opt/ros/jazzy/opt/gz_sensors_vendor:/opt/ros/jazzy/opt/gz_physics_vendor:/opt/ros/jazzy/opt/sdformat_vendor:/opt/ros/jazzy/opt/gz_gui_vendor:/opt/ros/jazzy/opt/gz_transport_vendor:/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor:
+++++++ export CMAKE_PREFIX_PATH=/opt/ros/jazzy/opt/gz_sim_vendor:/opt/ros/jazzy/opt/gz_sensors_vendor:/opt/ros/jazzy/opt/gz_physics_vendor:/opt/ros/jazzy/opt/sdformat_vendor:/opt/ros/jazzy/opt/gz_gui_vendor:/opt/ros/jazzy/opt/gz_transport_vendor:/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor
+++++++ CMAKE_PREFIX_PATH=/opt/ros/jazzy/opt/gz_sim_vendor:/opt/ros/jazzy/opt/gz_sensors_vendor:/opt/ros/jazzy/opt/gz_physics_vendor:/opt/ros/jazzy/opt/sdformat_vendor:/opt/ros/jazzy/opt/gz_gui_vendor:/opt/ros/jazzy/opt/gz_transport_vendor:/opt/ros/jazzy/opt/gz_rendering_vendor:/opt/ros/jazzy/opt/gz_plugin_vendor:/opt/ros/jazzy/opt/gz_fuel_tools_vendor:/opt/ros/jazzy/opt/gz_msgs_vendor:/opt/ros/jazzy/opt/gz_common_vendor:/opt/ros/jazzy/opt/gz_math_vendor:/opt/ros/jazzy/opt/gz_utils_vendor:/opt/ros/jazzy/opt/gz_tools_vendor:/opt/ros/jazzy/opt/gz_ogre_next_vendor:/opt/ros/jazzy/opt/gz_dartsim_vendor:/opt/ros/jazzy/opt/gz_cmake_vendor
+++++++ export GZ_CONFIG_PATH=/opt/ros/jazzy/opt/gz_sim_vendor/share/gz:/opt/ros/jazzy/opt/sdformat_vendor/share/gz:/opt/ros/jazzy/opt/gz_gui_vendor/share/gz:/opt/ros/jazzy/opt/gz_transport_vendor/share/gz:/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz:/opt/ros/jazzy/opt/gz_plugin_vendor/share/gz:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/share/gz:/opt/ros/jazzy/opt/gz_msgs_vendor/share/gz:/opt/ros/jazzy/opt/gz_common_vendor/share/gz:
+++++++ GZ_CONFIG_PATH=/opt/ros/jazzy/opt/gz_sim_vendor/share/gz:/opt/ros/jazzy/opt/sdformat_vendor/share/gz:/opt/ros/jazzy/opt/gz_gui_vendor/share/gz:/opt/ros/jazzy/opt/gz_transport_vendor/share/gz:/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz:/opt/ros/jazzy/opt/gz_plugin_vendor/share/gz:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/share/gz:/opt/ros/jazzy/opt/gz_msgs_vendor/share/gz:/opt/ros/jazzy/opt/gz_common_vendor/share/gz:
+++++++ export GZ_CONFIG_PATH=/opt/ros/jazzy/opt/gz_sim_vendor/share/gz:/opt/ros/jazzy/opt/sdformat_vendor/share/gz:/opt/ros/jazzy/opt/gz_gui_vendor/share/gz:/opt/ros/jazzy/opt/gz_transport_vendor/share/gz:/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz:/opt/ros/jazzy/opt/gz_plugin_vendor/share/gz:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/share/gz:/opt/ros/jazzy/opt/gz_msgs_vendor/share/gz:/opt/ros/jazzy/opt/gz_common_vendor/share/gz
+++++++ GZ_CONFIG_PATH=/opt/ros/jazzy/opt/gz_sim_vendor/share/gz:/opt/ros/jazzy/opt/sdformat_vendor/share/gz:/opt/ros/jazzy/opt/gz_gui_vendor/share/gz:/opt/ros/jazzy/opt/gz_transport_vendor/share/gz:/opt/ros/jazzy/opt/gz_rendering_vendor/share/gz:/opt/ros/jazzy/opt/gz_plugin_vendor/share/gz:/opt/ros/jazzy/opt/gz_fuel_tools_vendor/share/gz:/opt/ros/jazzy/opt/gz_msgs_vendor/share/gz:/opt/ros/jazzy/opt/gz_common_vendor/share/gz
+++++++ export ROS_PYTHON_VERSION=3
+++++++ ROS_PYTHON_VERSION=3
+++++++ export ROS_PYTHON_VERSION=3
+++++++ ROS_PYTHON_VERSION=3
+++++++ export ROS_VERSION=2
+++++++ ROS_VERSION=2
+++++++ export ROS_VERSION=2
+++++++ ROS_VERSION=2
+++++++ export GZ_SIM_RESOURCE_PATH=/opt/ros/jazzy/share:
+++++++ GZ_SIM_RESOURCE_PATH=/opt/ros/jazzy/share:
+++++++ export GZ_SIM_RESOURCE_PATH=/opt/ros/jazzy/share
+++++++ GZ_SIM_RESOURCE_PATH=/opt/ros/jazzy/share
++++++ unset _ament_ordered_commands
++++++ unset _ament_prefix_sh_source_script
++++++ unset _ament_prefix_sh_AMENT_CURRENT_PREFIX
++++ AMENT_SHELL=bash
++++ unset _path
++++ IFS=' 	
+'
++++ unset _prefix_setup_IFS
++++ unset _prefix_setup_AMENT_SHELL
++++ unset _UNIQUE_PREFIX_PATH
++++ unset AMENT_SHELL
++ python3 -VV
+Python 3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]
++ python3 -B -c 'import numpy,cv2,rclpy; print(numpy.__version__,cv2.__version__)'
+1.26.4 4.6.0
++ git rev-parse HEAD
+48856211a535a7a46e340b032a9aaf0d085a48bb
++ bash -n integration/run_vio_source_probe.sh
++ timeout 150 python3 -B -m unittest -v test_isolated_imu test_vio_backlog test_vio_sensor_capture test_vio_source_probe test_source_runtime test_runtime_gc test_vio_quality_gate test_stage_latency test_heartbeat_witness test_ros_source_bootstrap test_source_cleanup test_vio_flow_consistency test_vio_latency_contract test_vio_frame_bridge test_adapter test_covariance_experiment test_odom_continuity test_runtime_candidate test_reset_safety
+test_no_deferral_when_clock_ahead_missing_or_far_behind (test_isolated_imu.ClockDeferralTests.test_no_deferral_when_clock_ahead_missing_or_far_behind) ... ok
+test_wait_is_bounded_and_checks_still_decide (test_isolated_imu.ClockDeferralTests.test_wait_is_bounded_and_checks_still_decide) ... ok
+test_waits_for_late_pose_within_window (test_isolated_imu.ClockDeferralTests.test_waits_for_late_pose_within_window) ... ok
+test_waits_until_clock_reaches_frame (test_isolated_imu.ClockDeferralTests.test_waits_until_clock_reaches_frame) ... ok
+test_accepted_records_leave_gc_tracking_before_old_generation (test_isolated_imu.IsolatedImuTests.test_accepted_records_leave_gc_tracking_before_old_generation) ... ok
+test_actual_spawn_preserves_order_stamps_and_shuts_down (test_isolated_imu.IsolatedImuTests.test_actual_spawn_preserves_order_stamps_and_shuts_down) ... ok
+test_clock_diagnostic_distinguishes_receipt_delay_and_clock_lag (test_isolated_imu.IsolatedImuTests.test_clock_diagnostic_distinguishes_receipt_delay_and_clock_lag) ... ok
+test_clock_duplicates_are_preserved_without_invented_stamps (test_isolated_imu.IsolatedImuTests.test_clock_duplicates_are_preserved_without_invented_stamps) ... ok
+test_close_records_a_worker_that_already_exited (test_isolated_imu.IsolatedImuTests.test_close_records_a_worker_that_already_exited) ... ok
+test_fault_flag_is_set_even_if_recording_fails (test_isolated_imu.IsolatedImuTests.test_fault_flag_is_set_even_if_recording_fails) ... ok
+test_fault_state_has_no_cross_process_lock (test_isolated_imu.IsolatedImuTests.test_fault_state_has_no_cross_process_lock) ... ok
+test_fault_state_never_blocks_after_a_lock_holder_dies (test_isolated_imu.IsolatedImuTests.test_fault_state_never_blocks_after_a_lock_holder_dies) ... ok
+test_first_fault_distinguishes_worker_exception_from_exit (test_isolated_imu.IsolatedImuTests.test_first_fault_distinguishes_worker_exception_from_exit) ... Process SpawnProcess-9:
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/usr/lib/python3.12/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/solomiia/visual/archive-validation-20261206/candidate/integration/tests/test_isolated_imu.py", line 64, in raising_fixture
+    raise RuntimeError('offline fixture failure')
+RuntimeError: offline fixture failure
+ok
+test_first_fault_records_queue_full_and_is_not_overwritten (test_isolated_imu.IsolatedImuTests.test_first_fault_records_queue_full_and_is_not_overwritten) ... ok
+test_flag_opt_in_and_all_entry_points_parse_without_ros (test_isolated_imu.IsolatedImuTests.test_flag_opt_in_and_all_entry_points_parse_without_ros) ... ok
+test_flush_target_keeps_clock_level_with_frames (test_isolated_imu.IsolatedImuTests.test_flush_target_keeps_clock_level_with_frames) ... ok
+test_health_check_records_a_silent_worker_exit (test_isolated_imu.IsolatedImuTests.test_health_check_records_a_silent_worker_exit) ... ok
+test_ipc_metric_records_cover_a_probe_with_margin (test_isolated_imu.IsolatedImuTests.test_ipc_metric_records_cover_a_probe_with_margin) ... ok
+test_ipc_metric_records_scale_with_run_duration (test_isolated_imu.IsolatedImuTests.test_ipc_metric_records_scale_with_run_duration) ... ok
+test_original_callback_age_is_not_refreshed_by_ipc (test_isolated_imu.IsolatedImuTests.test_original_callback_age_is_not_refreshed_by_ipc) ... ok
+test_outbox_checks_age_before_every_delivery (test_isolated_imu.IsolatedImuTests.test_outbox_checks_age_before_every_delivery) ... ok
+test_outbox_expiry_is_a_first_fault_never_a_silent_drop (test_isolated_imu.IsolatedImuTests.test_outbox_expiry_is_a_first_fault_never_a_silent_drop) ... ok
+test_outbox_keeps_order_without_fault_while_consumer_is_stalled (test_isolated_imu.IsolatedImuTests.test_outbox_keeps_order_without_fault_while_consumer_is_stalled) ... ok
+test_outbox_never_delivers_a_packet_older_than_the_limit (test_isolated_imu.IsolatedImuTests.test_outbox_never_delivers_a_packet_older_than_the_limit) ... ok
+test_queue_full_is_a_fault_never_silent_drop_or_block (test_isolated_imu.IsolatedImuTests.test_queue_full_is_a_fault_never_silent_drop_or_block) ... ok
+test_receiver_never_accepts_a_packet_older_than_the_limit (test_isolated_imu.IsolatedImuTests.test_receiver_never_accepts_a_packet_older_than_the_limit) ... ok
+test_requested_stop_is_not_reported_as_worker_exit (test_isolated_imu.IsolatedImuTests.test_requested_stop_is_not_reported_as_worker_exit) ... ok
+test_sequence_session_reset_nonfinite_and_bad_batch_latch (test_isolated_imu.IsolatedImuTests.test_sequence_session_reset_nonfinite_and_bad_batch_latch) ... ok
+test_spawned_consumer_stall_just_over_the_limit_is_a_fault (test_isolated_imu.IsolatedImuTests.test_spawned_consumer_stall_just_over_the_limit_is_a_fault) ... ok
+test_spawned_worker_faults_when_stall_exceeds_backlog_age (test_isolated_imu.IsolatedImuTests.test_spawned_worker_faults_when_stall_exceeds_backlog_age) ... ok
+test_spawned_worker_survives_consumer_stall_longer_than_queue (test_isolated_imu.IsolatedImuTests.test_spawned_worker_survives_consumer_stall_longer_than_queue) ... ok
+test_worker_death_and_startup_failure_block_snapshot_and_latest (test_isolated_imu.IsolatedImuTests.test_worker_death_and_startup_failure_block_snapshot_and_latest) ... ok
+test_worker_killed_after_fault_keeps_first_fault_and_exit_status (test_isolated_imu.IsolatedImuTests.test_worker_killed_after_fault_keeps_first_fault_and_exit_status) ... ok
+test_admits_until_it_has_history (test_vio_backlog.AdmissionTests.test_admits_until_it_has_history) ... ok
+test_limit_must_be_the_positive_publication_age (test_vio_backlog.AdmissionTests.test_limit_must_be_the_positive_publication_age) ... ok
+test_skips_predicted_stale_but_never_twice_in_a_row (test_vio_backlog.AdmissionTests.test_skips_predicted_stale_but_never_twice_in_a_row) ... ok
+test_uses_pessimistic_recent_processing_time (test_vio_backlog.AdmissionTests.test_uses_pessimistic_recent_processing_time) ... ok
+test_climb_like_rising_load (test_vio_backlog.FreshnessUnderLoad.test_climb_like_rising_load) ... ok
+test_frames_faster_than_frame_path_processing (test_vio_backlog.FreshnessUnderLoad.test_frames_faster_than_frame_path_processing) ... ok
+test_idle_imu_alone_fixes_latency_when_there_is_headroom (test_vio_backlog.FreshnessUnderLoad.test_idle_imu_alone_fixes_latency_when_there_is_headroom) ... ok
+test_sustained_overload_is_reported_not_hidden (test_vio_backlog.FreshnessUnderLoad.test_sustained_overload_is_reported_not_hidden) ... ok
+test_bad_sample_is_left_for_the_frame_path (test_vio_backlog.PreintegrationEquivalence.test_bad_sample_is_left_for_the_frame_path) ... ok
+test_bit_identical_to_frame_path_integration (test_vio_backlog.PreintegrationEquivalence.test_bit_identical_to_frame_path_integration) ... ok
+test_frame_stamp_bookkeeping (test_vio_backlog.PreintegrationEquivalence.test_frame_stamp_bookkeeping) ... ok
+test_most_work_leaves_the_frame_path (test_vio_backlog.PreintegrationEquivalence.test_most_work_leaves_the_frame_path) ... ok
+test_no_preintegration_before_init_or_during_reset (test_vio_backlog.PreintegrationEquivalence.test_no_preintegration_before_init_or_during_reset) ... ok
+test_overrun_fails_closed (test_vio_backlog.PreintegrationEquivalence.test_overrun_fails_closed) ... ok
+test_rolling_window_is_bit_identical_and_never_loses_needed_samples (test_vio_backlog.PreintegrationEquivalence.test_rolling_window_is_bit_identical_and_never_loses_needed_samples) ... ok
+test_rolling_window_reports_loss_when_consumer_stalls (test_vio_backlog.PreintegrationEquivalence.test_rolling_window_reports_loss_when_consumer_stalls) ... ok
+test_superseded_frames_and_frames_failing_before_imu (test_vio_backlog.PreintegrationEquivalence.test_superseded_frames_and_frames_failing_before_imu) ... ok
+test_acquisition_37_9_expired_as_recorded_and_is_fresh_after_fix (test_vio_backlog.RecordedRegression.test_acquisition_37_9_expired_as_recorded_and_is_fresh_after_fix) ... ok
+test_climb_window_stays_fresh_and_continuous (test_vio_backlog.RecordedRegression.test_climb_window_stays_fresh_and_continuous) ... ok
+test_replay_reproduces_the_recording (test_vio_backlog.RecordedRegression.test_replay_reproduces_the_recording) ... ok
+test_whole_flight_improves_and_residual_is_visible (test_vio_backlog.RecordedRegression.test_whole_flight_improves_and_residual_is_visible) ... ok
+test_reports_every_superseded_stamp (test_vio_backlog.SlotAccountingTests.test_reports_every_superseded_stamp) ... ok
+test_superseded_frames_are_logged_with_acquisition_ns (test_vio_backlog.SlotAccountingTests.test_superseded_frames_are_logged_with_acquisition_ns) ... ok
+test_matches_snapshot_indices (test_vio_backlog.TailFromTests.test_matches_snapshot_indices) ... ok
+test_capacity_and_overflow_are_explicit (test_vio_sensor_capture.BufferRecoveryTests.test_capacity_and_overflow_are_explicit) ... ok
+test_concurrent_capture (test_vio_sensor_capture.BufferRecoveryTests.test_concurrent_capture) ... ok
+test_frame_record_keeps_metadata_not_the_image (test_vio_sensor_capture.BufferRecoveryTests.test_frame_record_keeps_metadata_not_the_image) ... ok
+test_gaps_staleness_and_duplicate_rejected (test_vio_sensor_capture.BufferRecoveryTests.test_gaps_staleness_and_duplicate_rejected) ... ok
+test_insufficient_continuous_span_rejected (test_vio_sensor_capture.BufferRecoveryTests.test_insufficient_continuous_span_rejected) ... ok
+test_later_continuous_window_can_recover (test_vio_sensor_capture.BufferRecoveryTests.test_later_continuous_window_can_recover) ... ok
+test_non_rolling_buffer_keeps_overflow_as_fault (test_vio_sensor_capture.BufferRecoveryTests.test_non_rolling_buffer_keeps_overflow_as_fault) ... ok
+test_nonfinite_threshold_rejected (test_vio_sensor_capture.BufferRecoveryTests.test_nonfinite_threshold_rejected) ... ok
+test_rolling_window_counts_unconsumed_eviction_as_loss (test_vio_sensor_capture.BufferRecoveryTests.test_rolling_window_counts_unconsumed_eviction_as_loss) ... ok
+test_rolling_window_evicts_consumed_records_without_fault (test_vio_sensor_capture.BufferRecoveryTests.test_rolling_window_evicts_consumed_records_without_fault) ... ok
+test_wait_and_recover_without_synthetic_samples (test_vio_sensor_capture.BufferRecoveryTests.test_wait_and_recover_without_synthetic_samples) ... ok
+test_native_and_ros_buffers_have_independent_counters (test_vio_sensor_capture.ReliableCaptureConfigurationTests.test_native_and_ros_buffers_have_independent_counters) ... ok
+test_cleanup_still_fails_for_a_live_leader_outside_its_group (test_vio_source_probe.HeartbeatWitnessTests.test_cleanup_still_fails_for_a_live_leader_outside_its_group) ... ok
+test_cleanup_treats_an_unreaped_leader_as_stopped (test_vio_source_probe.HeartbeatWitnessTests.test_cleanup_treats_an_unreaped_leader_as_stopped) ... ok
+test_dead_witness_or_camera_cannot_be_masked_by_live_observer (test_vio_source_probe.HeartbeatWitnessTests.test_dead_witness_or_camera_cannot_be_masked_by_live_observer) ... ok
+test_incomplete_readiness_does_not_disable_three_second_freshness (test_vio_source_probe.HeartbeatWitnessTests.test_incomplete_readiness_does_not_disable_three_second_freshness) ... ok
+test_late_heartbeat_cannot_restore_readiness_after_outage (test_vio_source_probe.HeartbeatWitnessTests.test_late_heartbeat_cannot_restore_readiness_after_outage) ... ok
+test_no_heartbeat_before_ready_uses_existing_ten_second_guard (test_vio_source_probe.HeartbeatWitnessTests.test_no_heartbeat_before_ready_uses_existing_ten_second_guard) ... ok
+test_post_ready_silence_fails_on_monotonic_timeout_and_triggers_cleanup (test_vio_source_probe.HeartbeatWitnessTests.test_post_ready_silence_fails_on_monotonic_timeout_and_triggers_cleanup) ... ok
+test_actual_renderer_file_formats_and_cpu_fallbacks (test_vio_source_probe.SourceProbeTests.test_actual_renderer_file_formats_and_cpu_fallbacks) ... ok
+test_blocked_gate_never_qualifies_as_normal_publication (test_vio_source_probe.SourceProbeTests.test_blocked_gate_never_qualifies_as_normal_publication) ... ok
+test_capture_must_cover_the_configured_duration (test_vio_source_probe.SourceProbeTests.test_capture_must_cover_the_configured_duration) ... ok
+test_clock_receipt_between_frame_entry_and_snapshot_is_not_future (test_vio_source_probe.SourceProbeTests.test_clock_receipt_between_frame_entry_and_snapshot_is_not_future) ... ok
+test_complete_capture_passes_only_source_gate (test_vio_source_probe.SourceProbeTests.test_complete_capture_passes_only_source_gate) ... ok
+test_downstream_diagnostic_distinguishes_startup_from_loss (test_vio_source_probe.SourceProbeTests.test_downstream_diagnostic_distinguishes_startup_from_loss) ... ok
+test_final_silence_cannot_hide_behind_good_pair_gaps (test_vio_source_probe.SourceProbeTests.test_final_silence_cannot_hide_behind_good_pair_gaps) ... ok
+test_incomplete_phases_cannot_pass (test_vio_source_probe.SourceProbeTests.test_incomplete_phases_cannot_pass) ... ok
+test_independent_subscriber_required_loss_duplicate_and_invalid_fail (test_vio_source_probe.SourceProbeTests.test_independent_subscriber_required_loss_duplicate_and_invalid_fail) ... ok
+test_legacy_witness_without_expected_disarmed_validation_cannot_pass (test_vio_source_probe.SourceProbeTests.test_legacy_witness_without_expected_disarmed_validation_cannot_pass) ... ok
+test_probe_duration_bounds_scale_and_default_is_unchanged (test_vio_source_probe.SourceProbeTests.test_probe_duration_bounds_scale_and_default_is_unchanged) ... ok
+test_probe_script_passes_one_validated_duration (test_vio_source_probe.SourceProbeTests.test_probe_script_passes_one_validated_duration) ... ok
+test_publication_limit_is_the_source_latency_contract (test_vio_source_probe.SourceProbeTests.test_publication_limit_is_the_source_latency_contract) ... ok
+test_publication_older_than_contract_fails (test_vio_source_probe.SourceProbeTests.test_publication_older_than_contract_fails) ... ok
+test_quadro_requires_actual_vendor_and_cannot_override_software (test_vio_source_probe.SourceProbeTests.test_quadro_requires_actual_vendor_and_cannot_override_software) ... ok
+test_stale_publication_imu_gap_and_competing_clocks_fail (test_vio_source_probe.SourceProbeTests.test_stale_publication_imu_gap_and_competing_clocks_fail) ... ok
+test_stats_empty_and_nonfinite (test_vio_source_probe.SourceProbeTests.test_stats_empty_and_nonfinite) ... ok
+test_worker_failure_and_missing_stage_evidence_fail (test_vio_source_probe.SourceProbeTests.test_worker_failure_and_missing_stage_evidence_fail) ... ok
+test_mismatched_plugin_commit_stops_before_sdf_and_reports_actual (test_source_runtime.RendererPreflightTests.test_mismatched_plugin_commit_stops_before_sdf_and_reports_actual) ... ok
+test_missing_or_empty_identity_and_ogre_log_fail_closed (test_source_runtime.RendererPreflightTests.test_missing_or_empty_identity_and_ogre_log_fail_closed) ... ok
+test_missing_vendor_and_dangling_symlink_fail_with_target_evidence (test_source_runtime.RendererPreflightTests.test_missing_vendor_and_dangling_symlink_fail_with_target_evidence) ... ok
+test_plugin_check_does_not_normalize_spaces_or_crlf_into_valid_pin (test_source_runtime.RendererPreflightTests.test_plugin_check_does_not_normalize_spaces_or_crlf_into_valid_pin) ... ok
+test_ros_setup_failure_has_own_reason_and_keeps_stderr (test_source_runtime.RendererPreflightTests.test_ros_setup_failure_has_own_reason_and_keeps_stderr) ... ok
+test_sdf_mismatch_preserves_cmp_diagnostic_and_exit_status (test_source_runtime.RendererPreflightTests.test_sdf_mismatch_preserves_cmp_diagnostic_and_exit_status) ... ok
+test_success_has_six_separate_streams_statuses_and_monotonic_spans (test_source_runtime.RendererPreflightTests.test_success_has_six_separate_streams_statuses_and_monotonic_spans) ... ok
+test_timeout_preserves_partial_streams_without_fabricated_exit_status (test_source_runtime.RendererPreflightTests.test_timeout_preserves_partial_streams_without_fabricated_exit_status) ... ok
+test_total_renderer_budget_remains_twenty_seconds (test_source_runtime.RendererPreflightTests.test_total_renderer_budget_remains_twenty_seconds) ... ok
+test_valid_vendor_symlink_reports_resolved_target (test_source_runtime.RendererPreflightTests.test_valid_vendor_symlink_reports_resolved_target) ... ok
+test_cleanup_inspect_error_missing_original_or_replacement_never_pass (test_source_runtime.SourceRuntimeTests.test_cleanup_inspect_error_missing_original_or_replacement_never_pass) ... ok
+test_cleanup_unknown_proof_is_incomplete_and_violation_is_fail (test_source_runtime.SourceRuntimeTests.test_cleanup_unknown_proof_is_incomplete_and_violation_is_fail) ... ok
+test_collection_error_does_not_skip_stop_and_foreign_owner_never_stopped (test_source_runtime.SourceRuntimeTests.test_collection_error_does_not_skip_stop_and_foreign_owner_never_stopped) ... ok
+test_existing_container_is_rejected_before_any_start_or_stop (test_source_runtime.SourceRuntimeTests.test_existing_container_is_rejected_before_any_start_or_stop) ... ok
+test_final_inspect_failure_is_not_success (test_source_runtime.SourceRuntimeTests.test_final_inspect_failure_is_not_success) ... ok
+test_host_source_is_rechecked_before_start_if_removed_or_changed (test_source_runtime.SourceRuntimeTests.test_host_source_is_rechecked_before_start_if_removed_or_changed) ... ok
+test_invalid_host_json_or_descriptor_fails_before_preparation (test_source_runtime.SourceRuntimeTests.test_invalid_host_json_or_descriptor_fails_before_preparation) ... ok
+test_invalid_vendor_domain_rejected_before_preparation (test_source_runtime.SourceRuntimeTests.test_invalid_vendor_domain_rejected_before_preparation) ... ok
+test_missing_host_vendor_fails_without_creating_source_or_preparing_runtime (test_source_runtime.SourceRuntimeTests.test_missing_host_vendor_fails_without_creating_source_or_preparing_runtime) ... ok
+test_prepare_reuses_verified_scene_and_requires_explicit_egl (test_source_runtime.SourceRuntimeTests.test_prepare_reuses_verified_scene_and_requires_explicit_egl) ... ok
+test_probe_command_carries_duration_and_bounded_timeout (test_source_runtime.SourceRuntimeTests.test_probe_command_carries_duration_and_bounded_timeout) ... ok
+test_renaming_alone_cannot_satisfy_runtime_contract (test_source_runtime.SourceRuntimeTests.test_renaming_alone_cannot_satisfy_runtime_contract) ... ok
+test_unreadable_host_vendor_fails_before_any_docker_operation (test_source_runtime.SourceRuntimeTests.test_unreadable_host_vendor_fails_before_any_docker_operation) ... ok
+test_wrong_image_architecture_blocks_before_compose_up (test_source_runtime.SourceRuntimeTests.test_wrong_image_architecture_blocks_before_compose_up) ... ok
+test_both_entry_points_always_defer (test_runtime_gc.RuntimeGcTests.test_both_entry_points_always_defer) ... ok
+test_defer_full_gc_keeps_young_generations (test_runtime_gc.RuntimeGcTests.test_defer_full_gc_keeps_young_generations) ... ok
+test_gc_pauses_are_marked (test_runtime_gc.RuntimeGcTests.test_gc_pauses_are_marked) ... ok
+test_all_faults_fail_closed (test_vio_quality_gate.GateTests.test_all_faults_fail_closed) ... ok
+test_audit_rejection_is_not_labelled_ekf (test_vio_quality_gate.GateTests.test_audit_rejection_is_not_labelled_ekf) ... ok
+test_camera_gap_nanosecond_boundary (test_vio_quality_gate.GateTests.test_camera_gap_nanosecond_boundary) ... ok
+test_covariance (test_vio_quality_gate.GateTests.test_covariance) ... ok
+test_distributed_translation (test_vio_quality_gate.GateTests.test_distributed_translation) ... ok
+test_internal_velocity_reset_is_not_normal_acceptance (test_vio_quality_gate.GateTests.test_internal_velocity_reset_is_not_normal_acceptance) ... ok
+test_local_patch_not_background_proof (test_vio_quality_gate.GateTests.test_local_patch_not_background_proof) ... ok
+test_nanosecond_boundary_not_millisecond_relaxation (test_vio_quality_gate.GateTests.test_nanosecond_boundary_not_millisecond_relaxation) ... ok
+test_one_rejected_frame_exhausts_500ms_margin_at_10hz (test_vio_quality_gate.GateTests.test_one_rejected_frame_exhausts_500ms_margin_at_10hz) ... ok
+test_readiness_and_immediate_block (test_vio_quality_gate.GateTests.test_readiness_and_immediate_block) ... ok
+test_timestamp_reset_requires_readiness (test_vio_quality_gate.GateTests.test_timestamp_reset_requires_readiness) ... ok
+test_alternating_failures_block_until_rearmed (test_vio_quality_gate.GateToleranceTests.test_alternating_failures_block_until_rearmed) ... ok
+test_default_is_off_and_unchanged (test_vio_quality_gate.GateToleranceTests.test_default_is_off_and_unchanged) ... ok
+test_each_image_reason_is_tolerable (test_vio_quality_gate.GateToleranceTests.test_each_image_reason_is_tolerable) ... ok
+test_no_tolerance_before_first_readiness (test_vio_quality_gate.GateToleranceTests.test_no_tolerance_before_first_readiness) ... ok
+test_non_image_failures_are_never_tolerated (test_vio_quality_gate.GateToleranceTests.test_non_image_failures_are_never_tolerated) ... ok
+test_rearms_after_normal_readiness_criterion (test_vio_quality_gate.GateToleranceTests.test_rearms_after_normal_readiness_criterion) ... ok
+test_single_image_rejection_is_withheld_then_resumes (test_vio_quality_gate.GateToleranceTests.test_single_image_rejection_is_withheld_then_resumes) ... ok
+test_timestamp_reset_and_external_block_are_never_tolerated (test_vio_quality_gate.GateToleranceTests.test_timestamp_reset_and_external_block_are_never_tolerated) ... ok
+test_two_consecutive_rejections_block_as_before (test_vio_quality_gate.GateToleranceTests.test_two_consecutive_rejections_block_as_before) ... ok
+test_disabled_loop_probe_has_no_timing_reads (test_stage_latency.CameraQueueTimingTests.test_disabled_loop_probe_has_no_timing_reads) ... ok
+test_latest_slot_overwrite_dequeue_and_stamp_are_preserved (test_stage_latency.CameraQueueTimingTests.test_latest_slot_overwrite_dequeue_and_stamp_are_preserved) ... ok
+test_short_frame_call_is_retained_but_fast_empty_poll_is_not (test_stage_latency.CameraQueueTimingTests.test_short_frame_call_is_retained_but_fast_empty_poll_is_not) ... ok
+test_slot_lock_releases_and_original_exception_propagates (test_stage_latency.CameraQueueTimingTests.test_slot_lock_releases_and_original_exception_propagates) ... ok
+test_disabled_probe_does_not_read_scheduler (test_stage_latency.CriticalStageTests.test_disabled_probe_does_not_read_scheduler) ... ok
+test_summary_accepts_both_cpu_schemas_and_missing_cpu (test_stage_latency.CriticalStageTests.test_summary_accepts_both_cpu_schemas_and_missing_cpu) ... ok
+test_thread_cpu_process_cpu_and_runqueue_are_distinct (test_stage_latency.CriticalStageTests.test_thread_cpu_process_cpu_and_runqueue_are_distinct) ... ok
+test_unavailable_schedule_is_not_zero_and_error_propagates (test_stage_latency.CriticalStageTests.test_unavailable_schedule_is_not_zero_and_error_propagates) ... ok
+test_common_clock_event_keeps_age_but_checks_mapping_at_now (test_stage_latency.FinalBoundaryTests.test_common_clock_event_keeps_age_but_checks_mapping_at_now) ... ok
+test_deadline_is_rechecked_after_state_read (test_stage_latency.FinalBoundaryTests.test_deadline_is_rechecked_after_state_read) ... ok
+test_duplicate_and_reset_observations_do_not_refresh_liveness (test_stage_latency.FinalBoundaryTests.test_duplicate_and_reset_observations_do_not_refresh_liveness) ... ok
+test_fresh_ap_cannot_hide_ros_pause_or_auto_reopen (test_stage_latency.FinalBoundaryTests.test_fresh_ap_cannot_hide_ros_pause_or_auto_reopen) ... ok
+test_fresh_ros_cannot_hide_stale_ap_production (test_stage_latency.FinalBoundaryTests.test_fresh_ros_cannot_hide_stale_ap_production) ... ok
+test_original_deadline_is_not_extended (test_stage_latency.FinalBoundaryTests.test_original_deadline_is_not_extended) ... ok
+test_permission_uses_actual_ros_age_not_older_common_label (test_stage_latency.FinalBoundaryTests.test_permission_uses_actual_ros_age_not_older_common_label) ... ok
+test_ros_progress_does_not_create_an_unbracketed_anchor (test_stage_latency.FinalBoundaryTests.test_ros_progress_does_not_create_an_unbracketed_anchor) ... ok
+test_sparse_common_watermark_is_not_clock_liveness (test_stage_latency.FinalBoundaryTests.test_sparse_common_watermark_is_not_clock_liveness) ... ok
+test_clock_production_and_read_age_are_separate (test_stage_latency.ProfilingTests.test_clock_production_and_read_age_are_separate) ... ok
+test_close_while_other_threads_still_mark (test_stage_latency.ProfilingTests.test_close_while_other_threads_still_mark) ... ok
+test_closed_before_injection_is_not_a_fault_pass (test_stage_latency.ProfilingTests.test_closed_before_injection_is_not_a_fault_pass) ... ok
+test_diagnostic_overflow_is_error_not_silent_drop (test_stage_latency.ProfilingTests.test_diagnostic_overflow_is_error_not_silent_drop) ... ok
+test_diagnostic_writer_drains_and_preserves_order (test_stage_latency.ProfilingTests.test_diagnostic_writer_drains_and_preserves_order) ... ok
+test_fault_control_is_explicit_and_unknown_value_fails (test_stage_latency.ProfilingTests.test_fault_control_is_explicit_and_unknown_value_fails) ... ok
+test_heartbeat_period_is_fcu_time_not_slow_simulator_host_time (test_stage_latency.ProfilingTests.test_heartbeat_period_is_fcu_time_not_slow_simulator_host_time) ... ok
+test_latency_quantiles_keep_count_and_nonfinite_fails (test_stage_latency.ProfilingTests.test_latency_quantiles_keep_count_and_nonfinite_fails) ... ok
+test_missing_future_and_expired_heartbeat_cannot_pass (test_stage_latency.ProfilingTests.test_missing_future_and_expired_heartbeat_cannot_pass) ... ok
+test_no_reset_arithmetic_before_first_camera_timestamp (test_stage_latency.ProfilingTests.test_no_reset_arithmetic_before_first_camera_timestamp) ... ok
+test_normal_capture_missing_wire_packet_is_not_success (test_stage_latency.ProfilingTests.test_normal_capture_missing_wire_packet_is_not_success) ... ok
+test_normal_case_without_injection_timestamp_can_be_analyzed (test_stage_latency.ProfilingTests.test_normal_case_without_injection_timestamp_can_be_analyzed) ... ok
+test_profile_cannot_overwrite_and_reports_overflow (test_stage_latency.ProfilingTests.test_profile_cannot_overwrite_and_reports_overflow) ... ok
+test_profile_capacity_scales_with_run_duration (test_stage_latency.ProfilingTests.test_profile_capacity_scales_with_run_duration) ... ok
+test_wire_batch_drains_until_would_block_and_stays_bounded (test_stage_latency.ProfilingTests.test_wire_batch_drains_until_would_block_and_stays_bounded) ... ok
+test_actual_witness_only_cli_blocks_without_ros_vio_or_network (test_heartbeat_witness.WitnessAdmissionTests.test_actual_witness_only_cli_blocks_without_ros_vio_or_network) ... ok
+test_default_native_authority_stays_closed_even_with_self_reported_approval (test_heartbeat_witness.WitnessAdmissionTests.test_default_native_authority_stays_closed_even_with_self_reported_approval) ... ok
+test_endpoint_containment_registration_and_release_checked_before_dispatch (test_heartbeat_witness.WitnessAdmissionTests.test_endpoint_containment_registration_and_release_checked_before_dispatch) ... ok
+test_missing_authorization_endpoint_ids_or_safety_mismatch_never_dispatches (test_heartbeat_witness.WitnessAdmissionTests.test_missing_authorization_endpoint_ids_or_safety_mismatch_never_dispatches) ... ok
+test_shell_dispatch_precedes_prerequisites_and_preserves_legacy_body (test_heartbeat_witness.WitnessAdmissionTests.test_shell_dispatch_precedes_prerequisites_and_preserves_legacy_body) ... FAIL
+test_errexit_and_pipefail_remain_active_during_setup (test_ros_source_bootstrap.RosSourceBootstrapTests.test_errexit_and_pipefail_remain_active_during_setup) ... ok
+test_missing_setup_is_fatal (test_ros_source_bootstrap.RosSourceBootstrapTests.test_missing_setup_is_fatal) ... ok
+test_nounset_is_restored (test_ros_source_bootstrap.RosSourceBootstrapTests.test_nounset_is_restored) ... ok
+test_setup_return_status_is_propagated (test_ros_source_bootstrap.RosSourceBootstrapTests.test_setup_return_status_is_propagated) ... ok
+test_unset_optional_hook_variable_and_environment_export (test_ros_source_bootstrap.RosSourceBootstrapTests.test_unset_optional_hook_variable_and_environment_export) ... ok
+test_bridge_default_session_unchanged_and_shared_stop_does_not_kill_parent (test_source_cleanup.SourceCleanupTests.test_bridge_default_session_unchanged_and_shared_stop_does_not_kill_parent) ... ok
+test_crashed_capture_retains_bridge_in_owned_group_and_cleanup_spares_control (test_source_cleanup.SourceCleanupTests.test_crashed_capture_retains_bridge_in_owned_group_and_cleanup_spares_control) ... ok
+test_hung_export_is_bounded_and_marked_incomplete_not_pass (test_source_cleanup.SourceCleanupTests.test_hung_export_is_bounded_and_marked_incomplete_not_pass) ... ok
+test_missing_truncated_or_wrong_run_export_is_incomplete (test_source_cleanup.SourceCleanupTests.test_missing_truncated_or_wrong_run_export_is_incomplete) ... ok
+test_probe_bridge_cleanup_propagates_child_failure_and_forced_stop (test_source_cleanup.SourceCleanupTests.test_probe_bridge_cleanup_propagates_child_failure_and_forced_stop) ... ok
+test_real_owned_parent_child_and_unrelated_control_across_cleanup_paths (test_source_cleanup.SourceCleanupTests.test_real_owned_parent_child_and_unrelated_control_across_cleanup_paths) ... ok
+test_shared_bridge_without_dedicated_source_session_is_rejected_before_spawn (test_source_cleanup.SourceCleanupTests.test_shared_bridge_without_dedicated_source_session_is_rejected_before_spawn) ... ok
+test_kinematic_inconsistency_rejected_without_texture (test_vio_flow_consistency.AliasingWithPinnedFrontend.test_kinematic_inconsistency_rejected_without_texture) ... ok
+test_nonfinite_inputs_fail_closed (test_vio_flow_consistency.AliasingWithPinnedFrontend.test_nonfinite_inputs_fail_closed) ... ok
+test_periodic_texture_aliases_and_is_rejected (test_vio_flow_consistency.AliasingWithPinnedFrontend.test_periodic_texture_aliases_and_is_rejected) ... ok
+test_random_texture_same_motion_is_accepted (test_vio_flow_consistency.AliasingWithPinnedFrontend.test_random_texture_same_motion_is_accepted) ... ok
+test_small_alias_only_the_texture_check_catches (test_vio_flow_consistency.AliasingWithPinnedFrontend.test_small_alias_only_the_texture_check_catches) ... ok
+test_flow_px_inverts_the_frontend (test_vio_flow_consistency.FrontendModel.test_flow_px_inverts_the_frontend) ... ok
+test_consistency_failure_blocks_with_its_own_label (test_vio_flow_consistency.GateLabel.test_consistency_failure_blocks_with_its_own_label) ... ok
+test_check_rejects_every_aliased_frame (test_vio_flow_consistency.RecordedAliasing.test_check_rejects_every_aliased_frame) ... ok
+test_errors_are_lattice_steps (test_vio_flow_consistency.RecordedAliasing.test_errors_are_lattice_steps) ... ok
+test_small_displacements_are_correct (test_vio_flow_consistency.RecordedAliasing.test_small_displacements_are_correct) ... ok
+test_periodic_texture_found (test_vio_flow_consistency.TexturePeriods.test_periodic_texture_found) ... ok
+test_random_and_blank_have_none (test_vio_flow_consistency.TexturePeriods.test_random_and_blank_have_none) ... ok
+test_source_limit_is_derived_from_transport_limits (test_vio_latency_contract.ContractTests.test_source_limit_is_derived_from_transport_limits) ... ok
+test_source_uses_the_contract_and_no_private_limit (test_vio_latency_contract.ContractTests.test_source_uses_the_contract_and_no_private_limit) ... ok
+test_transport_limits_unchanged_and_match_contract (test_vio_latency_contract.ContractTests.test_transport_limits_unchanged_and_match_contract) ... ok
+test_transport_reports_reserve_violations (test_vio_latency_contract.ContractTests.test_transport_reports_reserve_violations) ... ok
+test_worst_case_published_sample_still_has_pairing_budget (test_vio_latency_contract.ContractTests.test_worst_case_published_sample_still_has_pairing_budget) ... ok
+test_delivery_and_pairing_within_reserves (test_vio_latency_contract.ReservesCoverRecordedFlights.test_delivery_and_pairing_within_reserves) ... ok
+test_mapping_uncertainty_within_declared_limit (test_vio_latency_contract.ReservesCoverRecordedFlights.test_mapping_uncertainty_within_declared_limit) ... ok
+test_bad_payload_rejected (test_vio_frame_bridge.FrameBridgeTests.test_bad_payload_rejected) ... ok
+test_full_covariance_with_cross_members (test_vio_frame_bridge.FrameBridgeTests.test_full_covariance_with_cross_members) ... ok
+test_guard_duplicates_reset_stale_clock_and_restart (test_vio_frame_bridge.FrameBridgeTests.test_guard_duplicates_reset_stale_clock_and_restart) ... ok
+test_identity_ned_frd_becomes_enu_yaw90 (test_vio_frame_bridge.FrameBridgeTests.test_identity_ned_frd_becomes_enu_yaw90) ... ok
+test_orientation_geometric_invariant_arbitrary_rotations (test_vio_frame_bridge.FrameBridgeTests.test_orientation_geometric_invariant_arbitrary_rotations) ... ok
+test_unknown_angular_legacy_is_explicit_approximation (test_vio_frame_bridge.FrameBridgeTests.test_unknown_angular_legacy_is_explicit_approximation) ... ok
+test_vectors_frames_stamp_and_source_unchanged (test_vio_frame_bridge.FrameBridgeTests.test_vectors_frames_stamp_and_source_unchanged) ... ok
+test_invalid_matrices (test_adapter.CovarianceTests.test_invalid_matrices) ... ok
+test_singular_psd_and_scale_invariance (test_adapter.CovarianceTests.test_singular_psd_and_scale_invariance) ... ok
+test_node_launch_arguments_and_speed_not_denied (test_adapter.LaunchStaticTests.test_node_launch_arguments_and_speed_not_denied) ... ok
+test_body_to_enu_rotation_covariance_and_timestamp (test_adapter.SpeedTests.test_body_to_enu_rotation_covariance_and_timestamp) ... ok
+test_no_invented_velocity_or_covariance (test_adapter.SpeedTests.test_no_invented_velocity_or_covariance) ... ok
+test_normal_inflated_dropout_recovery_scenario (test_adapter.SpeedTests.test_normal_inflated_dropout_recovery_scenario) ... ok
+test_bad_variance_and_duration (test_covariance_experiment.CovarianceTests.test_bad_variance_and_duration) ... ok
+test_layout_and_values (test_covariance_experiment.CovarianceTests.test_layout_and_values) ... ok
+test_wire_v2_roundtrip_when_available (test_covariance_experiment.CovarianceTests.test_wire_v2_roundtrip_when_available) ... skipped 'pymavlink absent; real MAVLink 2 wire serialization not tested'
+test_four_phases_covariance_counts_and_dropout (test_covariance_experiment.ExperimentTests.test_four_phases_covariance_counts_and_dropout) ... ok
+test_no_duplicate_timestamp_replay (test_covariance_experiment.ExperimentTests.test_no_duplicate_timestamp_replay) ... ok
+test_no_source_or_invalid_source_is_not_success (test_covariance_experiment.ExperimentTests.test_no_source_or_invalid_source_is_not_success) ... ok
+test_partial_send_error_counts_and_flush (test_covariance_experiment.ExperimentTests.test_partial_send_error_counts_and_flush) ... ok
+test_connection_uses_explicit_v2_encoder (test_covariance_experiment.LifecycleTests.test_connection_uses_explicit_v2_encoder) ... ok
+test_main_closes_on_timeout_or_transport_error (test_covariance_experiment.LifecycleTests.test_main_closes_on_timeout_or_transport_error) ... ok
+test_timeout_and_gcs_filter (test_covariance_experiment.LifecycleTests.test_timeout_and_gcs_filter) ... ok
+test_csv_selection_stamp_staleness_and_bad_order (test_covariance_experiment.SourceTests.test_csv_selection_stamp_staleness_and_bad_order) ... ok
+test_telemetry_frames_source_skew_and_age (test_covariance_experiment.SourceTests.test_telemetry_frames_source_skew_and_age) ... ok
+test_bound_is_derived_from_sensor_period (test_odom_continuity.ContinuityBoundTests.test_bound_is_derived_from_sensor_period) ... ok
+test_cli_reads_transport_log_format (test_odom_continuity.ContinuityBoundTests.test_cli_reads_transport_log_format) ... ok
+test_continuous_through_takeoff_hover_and_land (test_odom_continuity.ContinuityBoundTests.test_continuous_through_takeoff_hover_and_land) ... ok
+test_duplicate_stamps_fail (test_odom_continuity.ContinuityBoundTests.test_duplicate_stamps_fail) ... ok
+test_one_superseded_frame_is_allowed_two_are_not (test_odom_continuity.ContinuityBoundTests.test_one_superseded_frame_is_allowed_two_are_not) ... ok
+test_synthetic_climb_gap_regression (test_odom_continuity.ContinuityBoundTests.test_synthetic_climb_gap_regression) ... ok
+test_withheld_frames_always_name_a_reason (test_odom_continuity.GateReasonTests.test_withheld_frames_always_name_a_reason) ... ok
+test_recorded_gap_is_detected_in_climb (test_odom_continuity.RecordedFlightRegression.test_recorded_gap_is_detected_in_climb) ... ok
+test_source_did_not_publish_during_gap (test_odom_continuity.RecordedFlightRegression.test_source_did_not_publish_during_gap) ... ok
+test_compensation_preserves_horizontal_velocity (test_odom_continuity.ScaleCompensationTests.test_compensation_preserves_horizontal_velocity) ... ok
+test_identity_and_unusable_predictions (test_odom_continuity.ScaleCompensationTests.test_identity_and_unusable_predictions) ... ok
+test_large_scale_change_tracks_only_with_compensation (test_odom_continuity.ScaleCompensationTests.test_large_scale_change_tracks_only_with_compensation) ... ok
+test_parallel_audit_measurement_matches_inline (test_odom_continuity.ScaleCompensationTests.test_parallel_audit_measurement_matches_inline) ... ok
+test_source_pipeline_stays_continuous_through_takeoff_and_touchdown (test_odom_continuity.ScaleCompensationTests.test_source_pipeline_stays_continuous_through_takeoff_and_touchdown)
+Frontend + audit + EKF + readiness gate over the recorded height profile. ... ok
+test_rate_limited_per_reason_with_suppressed_counts (test_odom_continuity.SkipLogTests.test_rate_limited_per_reason_with_suppressed_counts) ... ok
+test_steady_state_emits_nothing (test_odom_continuity.SkipLogTests.test_steady_state_emits_nothing) ... ok
+test_external_vio_export_is_hash_checked_without_rewriting_it (test_runtime_candidate.LauncherDependencyTests.test_external_vio_export_is_hash_checked_without_rewriting_it) ... ok
+test_missing_vio_stops_before_docker_or_run_creation (test_runtime_candidate.LauncherDependencyTests.test_missing_vio_stops_before_docker_or_run_creation) ... ok
+test_only_integration_branches_are_allowed (test_runtime_candidate.LauncherDependencyTests.test_only_integration_branches_are_allowed) ... ok
+test_candidate_execute_rejected_before_docker (test_runtime_candidate.RuntimeCandidateTests.test_candidate_execute_rejected_before_docker) ... ok
+test_candidate_preparation_binds_native_artifacts_but_starts_nothing (test_runtime_candidate.RuntimeCandidateTests.test_candidate_preparation_binds_native_artifacts_but_starts_nothing) ... ok
+test_image_tags_and_self_approval_fail (test_runtime_candidate.RuntimeCandidateTests.test_image_tags_and_self_approval_fail) ... ok
+test_matching_records_remain_unadmitted (test_runtime_candidate.RuntimeCandidateTests.test_matching_records_remain_unadmitted) ... ok
+test_replay_fixture_is_complete_and_hash_bound_without_runtime_logs (test_runtime_candidate.RuntimeCandidateTests.test_replay_fixture_is_complete_and_hash_bound_without_runtime_logs) ... ok
+test_shell_runtime_inputs_are_in_source_package (test_runtime_candidate.RuntimeCandidateTests.test_shell_runtime_inputs_are_in_source_package) ... ok
+test_source_commit_parser_and_context_cannot_be_claimed (test_runtime_candidate.RuntimeCandidateTests.test_source_commit_parser_and_context_cannot_be_claimed) ... ok
+test_transport_cannot_open_unadmitted_or_changed_preparation (test_runtime_candidate.RuntimeCandidateTests.test_transport_cannot_open_unadmitted_or_changed_preparation) ... ok
+test_wrong_architecture_and_binary_changes_fail (test_runtime_candidate.RuntimeCandidateTests.test_wrong_architecture_and_binary_changes_fail) ... ok
+test_wrong_mavros_or_overlay_fails (test_runtime_candidate.RuntimeCandidateTests.test_wrong_mavros_or_overlay_fails) ... ok
+test_bad_epoch_duplicate_and_corrupt_store (test_reset_safety.ResetSafetyTests.test_bad_epoch_duplicate_and_corrupt_store) ... ok
+test_fcu_plan_requires_full_suite_and_no_reset_leaks (test_reset_safety.ResetSafetyTests.test_fcu_plan_requires_full_suite_and_no_reset_leaks) ... ok
+test_mixed_clock_domain_is_rejected_before_publication (test_reset_safety.ResetSafetyTests.test_mixed_clock_domain_is_rejected_before_publication) ... ok
+test_offset_math_both_signs_and_epoch (test_reset_safety.ResetSafetyTests.test_offset_math_both_signs_and_epoch) ... ok
+test_rate_is_not_a_minimum10_rule (test_reset_safety.ResetSafetyTests.test_rate_is_not_a_minimum10_rule) ... ok
+test_reset_restart_and_explicit_new_reference (test_reset_safety.ResetSafetyTests.test_reset_restart_and_explicit_new_reference) ... ok
+test_restart_without_reset_also_blocks (test_reset_safety.ResetSafetyTests.test_restart_without_reset_also_blocks) ... ok
+
+======================================================================
+FAIL: test_shell_dispatch_precedes_prerequisites_and_preserves_legacy_body (test_heartbeat_witness.WitnessAdmissionTests.test_shell_dispatch_precedes_prerequisites_and_preserves_legacy_body)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/solomiia/visual/archive-validation-20261206/candidate/integration/tests/test_heartbeat_witness.py", line 66, in test_shell_dispatch_precedes_prerequisites_and_preserves_legacy_body
+    self.assertEqual(legacy,original[original.index('[[ "$(uname -s)"'):])
+AssertionError: '[[ "[631 chars]; }\n# Source capture seconds; 60 is the revie[5934 chars]n.\n' != '[[ "[631 chars]; }\nhere="$(cd "$(dirname "${BASH_SOURCE[0]}"[5051 chars]n.\n'
+Diff is 8100 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 270 tests in 45.402s
+
+FAILED (failures=1, skipped=1)
+{
+  "status": "PASS",
+  "period_ns": 100000000,
+  "max_allowed_gap_ns": 200000000,
+  "bound": "2 x sensor period (latest-only frame slot may supersede one frame)",
+  "first_acquisition_ns": 0,
+  "last_acquisition_ns": 1900000000,
+  "received": 20,
+  "expected": 20,
+  "missing": 0,
+  "duplicates": 0,
+  "arrival_reordered": 0,
+  "arrival_monotonic": true,
+  "largest_gap_ns": 100000000,
+  "gaps": [],
+  "phases": {
+    "PREFLIGHT": {
+      "received": 5,
+      "gaps": 0
+    },
+    "CLIMB": {
+      "received": 15,
+      "gaps": 0
+    }
+  },
+  "flight_states": [
+    "PREFLIGHT",
+    "CLIMB"
+  ]
+}
+{
+  "status": "FAIL",
+  "period_ns": 100000000,
+  "max_allowed_gap_ns": 200000000,
+  "bound": "2 x sensor period (latest-only frame slot may supersede one frame)",
+  "first_acquisition_ns": 0,
+  "last_acquisition_ns": 1900000000,
+  "received": 16,
+  "expected": 20,
+  "missing": 4,
+  "duplicates": 0,
+  "arrival_reordered": 0,
+  "arrival_monotonic": true,
+  "largest_gap_ns": 500000000,
+  "gaps": [
+    {
+      "from_acquisition_ns": 400000000,
+      "to_acquisition_ns": 900000000,
+      "gap_ns": 500000000,
+      "missing_frames": 4,
+      "phase": "PREFLIGHT",
+      "resumed_phase": "CLIMB"
+    }
+  ],
+  "phases": {
+    "PREFLIGHT": {
+      "received": 5,
+      "gaps": 1
+    },
+    "CLIMB": {
+      "received": 11,
+      "gaps": 0
+    }
+  },
+  "flight_states": [
+    "PREFLIGHT",
+    "CLIMB"
+  ]
+}
++ echo unittest_exit=1
++ x=../extracted/changed-files-20261206
++ for f in repro_defects.py repro_queue_aging.py
+unittest_exit=1
++ timeout 30 python3 -u -B ../extracted/changed-files-20261206/tools/repro_defects.py /home/solomiia/visual/archive-validation-20261206/candidate/integration
+d1 send at t=0 -> True
+d1 at t=2: returned False delivered 0 fault True {'source': 'queue_full_backlog_expired', 'monotonic_s': 526.617974256, 'sequence': 0, 'writer': 'receiver'}
+holder acquired 0 shared locks
+d2 set() returned in 0.00 s, is_set=True
+d2 first() returned within 2 s: True {'source': 'after_holder_death', 'monotonic_s': 526.693271691, 'sequence': 7, 'writer': 'receiver'}
+repro_defects.py exit=0
++ echo 'repro_defects.py exit=0'
++ for f in repro_defects.py repro_queue_aging.py
++ timeout 30 python3 -u -B ../extracted/changed-files-20261206/tools/repro_queue_aging.py /home/solomiia/visual/archive-validation-20261206/candidate/integration
+outbox_fixture stall 1.05 s: accepted 0, accepted older than 1.0 s: 0 (max 0.000 s), fault True, first_fault receiver_packet_expired
+slow_fixture stall 2.00 s: accepted 0, accepted older than 1.0 s: 0 (max 0.000 s), fault True, first_fault receiver_packet_expired
+repro_queue_aging.py exit=0
++ echo 'repro_queue_aging.py exit=0'
+docker_exit=0

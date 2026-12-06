@@ -1,0 +1,21 @@
+tree=cand8 rev=48856211a535a7a46e340b032a9aaf0d085a48bb patch=candidate-without-derotation-v8.patch
+01ee3984c7d72f133ca3e463be886a818d9e5f81c87b6d4a58e3cec1be0061a3  candidate-without-derotation-v8.patch
+ M integration/SOURCE_FILES.txt
+ M integration/isolated_imu.py
+ M integration/linux_gpu/run_source_runtime.py
+ M integration/run_pi5_vio.py
+ M integration/run_vio_source_probe.sh
+ M integration/run_vio_stream.py
+ M integration/stage_timing.py
+ M integration/tests/test_isolated_imu.py
+ M integration/tests/test_source_runtime.py
+ M integration/tests/test_stage_latency.py
+ M integration/tests/test_vio_backlog.py
+ M integration/tests/test_vio_sensor_capture.py
+ M integration/tests/test_vio_source_probe.py
+ M integration/vio_imu_preintegration.py
+ M integration/vio_sensor_capture.py
+ M integration/vio_source_probe.py
+?? TASKS.md
+?? integration/runtime_gc.py
+?? integration/tests/test_runtime_gc.py

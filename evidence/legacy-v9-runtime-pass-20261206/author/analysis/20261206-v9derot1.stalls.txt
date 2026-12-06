@@ -1,0 +1,13 @@
+== cand9-derot/integration/linux_gpu_runs/20261206-v9derot1/evidence/source-probe
+stalls (start_s, wall_ms, main_thread_cpu_ms, process_cpu_ms, stage):
+intervals between stalls, s: []
+20 ms stack-sampler gaps > 80 ms (start_s, gap_ms): []
+worker send cadence median 3.41 ms -> 32-batch queue covers ~109 ms of consumer stall
+receive gaps > 80 ms (start_s, ms): []
+peak pending batches 1 at 226702.187
+last accepted packet seq 17864 received 226742.618642
+produced 17865 accepted 17865 unconsumed 0 failure None worker_fault False
+first-fault source recorded: None
+first isolated-IMU gate block: None
+gc pauses >= threshold (start_s, ms, generation): [(226726.21, 18.2, 0)]
+stalls explained by an overlapping gc pause: 0 of 0

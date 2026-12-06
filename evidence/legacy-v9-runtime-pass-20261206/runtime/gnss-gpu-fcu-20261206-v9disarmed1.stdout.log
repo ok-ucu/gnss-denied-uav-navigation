@@ -1,0 +1,32 @@
+2026-12-06T12:05:01.525680368Z Setting SIM_SPEEDUP=1.000000
+2026-12-06T12:05:01.525796524Z Starting SITL: JSON
+2026-12-06T12:05:01.525987626Z Home: -35.363261 149.165230 alt=584.000000m hdg=0.000000
+2026-12-06T12:05:01.525994775Z JSON control interface set to 127.0.0.1:9002
+2026-12-06T12:05:01.525998891Z Starting sketch 'ArduCopter'
+2026-12-06T12:05:01.526002519Z Starting SITL input
+2026-12-06T12:05:01.526011660Z Using Irlock at port : 9005
+2026-12-06T12:05:01.533213273Z Loaded defaults from /home/docker/ardupilot/Tools/autotest/default_params/copter.parm,/home/docker/ardupilot/Tools/autotest/default_params/gazebo-iris.parm,/run/integration/artifacts/camera.parm
+2026-12-06T12:05:02.634508386Z No JSON sensor message received, resending servos
+2026-12-06T12:05:03.735732239Z No JSON sensor message received, resending servos
+2026-12-06T12:05:04.401162276Z 
+2026-12-06T12:05:04.401179082Z JSON received:
+2026-12-06T12:05:04.401182322Z 	timestamp
+2026-12-06T12:05:04.401184530Z 	imu: gyro
+2026-12-06T12:05:04.401186500Z 	imu: accel_body
+2026-12-06T12:05:04.401188427Z 	position
+2026-12-06T12:05:04.401190329Z 	quaternion
+2026-12-06T12:05:04.401192220Z 	velocity
+2026-12-06T12:05:04.401194257Z 	no_time_sync
+2026-12-06T12:05:04.401196217Z 
+2026-12-06T12:05:05.580893890Z No JSON sensor message received, resending servos
+2026-12-06T12:05:05.921297918Z Loaded defaults from /home/docker/ardupilot/Tools/autotest/default_params/copter.parm,/home/docker/ardupilot/Tools/autotest/default_params/gazebo-iris.parm,/run/integration/artifacts/camera.parm
+2026-12-06T12:05:08.369236465Z New connection on serial port 0
+2026-12-06T12:05:13.398861520Z Closed connection on serial port 0
+2026-12-06T12:05:49.528980497Z New connection on serial port 0
+2026-12-06T12:05:54.554306598Z Closed connection on serial port 0
+2026-12-06T12:06:04.220597816Z New connection on serial port 0
+2026-12-06T12:07:32.180283838Z Closed connection on serial port 0
+2026-12-06T12:07:34.102539575Z New connection on serial port 0
+2026-12-06T12:07:39.132133074Z Closed connection on serial port 0
+2026-12-06T12:07:41.855608402Z New connection on serial port 0
+2026-12-06T12:07:46.939137943Z Closed connection on serial port 0

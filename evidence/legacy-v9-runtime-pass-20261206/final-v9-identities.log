@@ -1,0 +1,20 @@
+branch=review/legacy-v9-no-derotation-20261206 expected_tree=d879d5918d720abf2c5baf084b24f2770257c72e staged_tree=d879d5918d720abf2c5baf084b24f2770257c72e
+[review/legacy-v9-no-derotation-20261206 4d12cbb] Preserve author v9 review candidate (no-derotation)
+ 19 files changed, 1150 insertions(+), 83 deletions(-)
+ create mode 100644 TASKS.md
+ create mode 100644 integration/runtime_gc.py
+ create mode 100644 integration/tests/test_runtime_gc.py
+commit=4d12cbbdee58192d2fb886992c558ee764ca3cc1
+tree=d879d5918d720abf2c5baf084b24f2770257c72e
+parent=48856211a535a7a46e340b032a9aaf0d085a48bb
+## review/legacy-v9-no-derotation-20261206
+branch=review/legacy-v9-derotation-20261206 expected_tree=77d5bea7d233fdb9d22738a6ff594a7f5bd0a131 staged_tree=77d5bea7d233fdb9d22738a6ff594a7f5bd0a131
+[review/legacy-v9-derotation-20261206 83e47b3] Preserve author v9 review candidate (derotation)
+ 21 files changed, 1245 insertions(+), 89 deletions(-)
+ create mode 100644 TASKS.md
+ create mode 100644 integration/runtime_gc.py
+ create mode 100644 integration/tests/test_runtime_gc.py
+commit=83e47b301feb7693b60659d331365a32d85d71ea
+tree=77d5bea7d233fdb9d22738a6ff594a7f5bd0a131
+parent=48856211a535a7a46e340b032a9aaf0d085a48bb
+## review/legacy-v9-derotation-20261206
