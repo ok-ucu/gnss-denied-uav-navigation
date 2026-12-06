@@ -15,13 +15,20 @@ source /tmp/patch_install/setup.bash
 set -u
 export PYTHONPATH="$root${PYTHONPATH:+:$PYTHONPATH}"
 export PYTHONDONTWRITEBYTECODE=1
-python3 -B - "$root" <<'PY'
+overlay_sha256=$(python3 -B - "$root" <<'PY'
 import hashlib,json,sys
 from pathlib import Path
 p=Path(sys.argv[1])/'tests/fixtures/mavros_timesync_replay.jsonl'
 metadata=json.loads(p.with_suffix('.metadata.json').read_text())
 assert hashlib.sha256(p.read_bytes()).hexdigest()==metadata['fixture_sha256'], 'Replay fixture changed'
+overlay=Path('/tmp/patch_install/gnss_mavros_time_patch/lib/libgnss_mavros_time_patch.so')
+actual=hashlib.sha256(overlay.read_bytes()).hexdigest()
+expected='0439624d0179d51e9f1996e9defafffd8790881d31057caf4ce2787450b77f83'
+if actual != expected:
+    raise SystemExit(f'TIMESYNC overlay SHA-256 mismatch: expected {expected}, got {actual}')
+print(actual)
 PY
+)
 common=(python3 -B "$root/probe_patched_timesync.py"
   --input "$root/tests/fixtures/mavros_timesync_replay.jsonl"
   --dialect "$root/mavros_live_runs/20261108/mavlink_v20.py"
@@ -37,8 +44,8 @@ common=(python3 -B "$root/probe_patched_timesync.py"
 status=0
 "${common[@]}" --output "$out/bad_domain" --header-only-offset-ns 1700000000000000000 > "$out/bad_domain.log" 2>&1 || status=$?
 [[ "$status" == 2 ]] || { echo 'Negative domain fixture did not fail as expected'; exit 1; }
-python3 -B - "$out" <<'PY'
-import hashlib,json,sys
+python3 -B - "$out" "$overlay_sha256" <<'PY'
+import json,sys
 from pathlib import Path
 from vio_adapter import expand_upper_triangle,validate_covariance
 out=Path(sys.argv[1])
@@ -59,7 +66,7 @@ reset=results['reset']
 assert any(not row.get('allowed',True) for row in reset['reset_events']), 'No blocked reset pairs'
 with (out/'suite.json').open('x') as f:
     json.dump(dict(decision='HOLD',execution_allowed=False,forwarding_enabled=False,
-        overlay_sha256=hashlib.sha256(Path('/tmp/patch_install/lib/libgnss_mavros_time_patch.so').read_bytes()).hexdigest(),
+        overlay_sha256=sys.argv[2],
         scope='Recorded protocol replay; artificial TIMESYNC peer; no FCU route',
         passed=list(results),negative_domain='EXPECTED FAIL',runtime_admitted=False),f,indent=2)
 PY
