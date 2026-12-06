@@ -1,0 +1,4 @@
+baseline exit=1 expected=1
+/opt/ros/jazzy/setup.bash: line 8: AMENT_TRACE_SETUP_FILES: unbound variable
+candidate exit=1 expected=0
+shell_container_exit=1

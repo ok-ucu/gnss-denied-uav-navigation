@@ -1,0 +1,17 @@
+baseline exit=1 expected=1
+/opt/ros/jazzy/setup.bash: line 8: AMENT_TRACE_SETUP_FILES: unbound variable
+candidate exit=0 expected=0
+options=ehuB ROS_DISTRO=jazzy AMENT_PREFIX_PATH=/tmp/patch_install/gnss_mavros_time_patch:/opt/ros/jazzy COLCON_PREFIX_PATH=/tmp/patch_install
+suite_hash_path=MISSING
+ROS_DISTRO=jazzy overlay_in_AMENT_PREFIX_PATH=PASS strict_options=PASS
+ros_failure exit=17 expected=17
+overlay_failure exit=23 expected=23
+missing_setup exit=1 expected=1
+/tmp-test/tmp.5Iozcz8Liz/missing.sh: line 14: /tmp-test/tmp.5Iozcz8Liz/missing-setup: No such file or directory
+nounset_after exit=1 expected=1
+options=ehuB ROS_DISTRO=jazzy AMENT_PREFIX_PATH=/tmp/patch_install/gnss_mavros_time_patch:/opt/ros/jazzy COLCON_PREFIX_PATH=/tmp/patch_install
+suite_hash_path=MISSING
+ROS_DISTRO=jazzy overlay_in_AMENT_PREFIX_PATH=PASS strict_options=PASS
+/tmp-test/tmp.5Iozcz8Liz/nounset.sh: line 28: UNSET_POST_BOOTSTRAP_TEST_VAR: unbound variable
+Shell-only regression PASS
+shell_container_exit=0

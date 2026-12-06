@@ -1,0 +1,5 @@
++zsh:51> timeout 60 docker run --rm '--pull=never' --platform linux/amd64 --network none --read-only --tmpfs '/tmp-test:rw,exec,mode=1777' -e 'TMPDIR=/tmp-test' --cap-drop ALL --security-opt no-new-privileges --mount 'type=bind,src=/home/solomiia/visual/mavros-jazzy-bootstrap-review-20261206.JFWtYdwL,dst=/review,readonly' --mount 'type=bind,src=/home/solomiia/visual/mavros-evidence-permissions-20261206.wnyFcgEI/protocol,dst=/evidence' --entrypoint /bin/bash sha256:eeba41819880d63018915092d383c5fc6d0a327ec7d230ebe349669975685aaf /review/shell-regression.sh
+/bin/bash: /review/shell-regression.sh: Permission denied
++zsh:52> rc=126 
++zsh:53> printf 'shell_container_exit=%s\n' 126
+shell_container_exit=126

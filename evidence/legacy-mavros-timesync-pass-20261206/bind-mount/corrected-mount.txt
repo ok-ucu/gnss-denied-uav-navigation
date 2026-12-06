@@ -1,0 +1,1 @@
+type=bind,src=/home/solomiia/visual/mavros-evidence-permissions-20261206.wnyFcgEI/protocol,dst=/evidence

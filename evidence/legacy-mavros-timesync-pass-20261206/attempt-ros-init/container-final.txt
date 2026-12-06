@@ -1,0 +1,1 @@
+{"Status":"exited","Running":false,"Paused":false,"Restarting":false,"OOMKilled":false,"Dead":false,"Pid":0,"ExitCode":1,"Error":"","StartedAt":"2026-12-06T12:22:50.633254903Z","FinishedAt":"2026-12-06T12:22:50.737717041Z"} sha256:eeba41819880d63018915092d383c5fc6d0a327ec7d230ebe349669975685aaf none

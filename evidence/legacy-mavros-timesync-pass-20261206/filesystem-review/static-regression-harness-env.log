@@ -1,0 +1,38 @@
+loopback_and_output_mount=1406 1395 259:2 /home/solomiia/visual/mavros-evidence-permissions-20261206.wnyFcgEI/protocol /evidence rw,relatime - ext4 /dev/nvme0n1p2 rw
+readable /opt/ros/jazzy/setup.bash
+readable /tmp/patch_install/setup.bash
+readable /tmp/patch_install/gnss_mavros_time_patch/lib/libgnss_mavros_time_patch.so
+readable /review/checkout/integration/probe_patched_timesync.py
+readable /review/checkout/integration/tests/fixtures/mavros_timesync_replay.jsonl
+readable /review/checkout/integration/tests/fixtures/mavros_timesync_replay.metadata.json
+readable /review/checkout/integration/mavros_live_runs/20261108/mavlink_v20.py
+readable /review/checkout/integration/mavros_isolated.yaml
+readable /review/checkout/integration/vio_adapter.py
+readable /review/checkout/integration/reset_safety.py
+0439624d0179d51e9f1996e9defafffd8790881d31057caf4ce2787450b77f83  /tmp/patch_install/gnss_mavros_time_patch/lib/libgnss_mavros_time_patch.so
+verified_overlay_sha256=0439624d0179d51e9f1996e9defafffd8790881d31057caf4ce2787450b77f83 strict_options=PASS
+good exit=0
+Traceback (most recent call last):
+  File "<stdin>", line 7, in <module>
+  File "/usr/lib/python3.12/pathlib.py", line 1021, in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp-test/tmp.q2t8SJ3geL/missing.so'
+missing exit=1
+TIMESYNC overlay SHA-256 mismatch: expected 0439624d0179d51e9f1996e9defafffd8790881d31057caf4ce2787450b77f83, got 46d0d2baa9c2e0032fc70568f99fcab301087fb753b7bc050942921708cbdbca
+wrong exit=1
+/usr/bin/bash
+/usr/bin/mkdir
+/usr/bin/python3
+/opt/ros/jazzy/bin/ros2
+mavros_node executable /opt/ros/jazzy/lib/mavros/mavros_node
+/tmp/patch_install/gnss_mavros_time_patch
+ldd PASS /tmp/patch_install/gnss_mavros_time_patch/lib/libgnss_mavros_time_patch.so
+ldd PASS /opt/ros/jazzy/lib/mavros/mavros_node
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+ModuleNotFoundError: No module named 'rclpy'
+exit=1

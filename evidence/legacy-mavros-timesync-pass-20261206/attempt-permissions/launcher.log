@@ -1,0 +1,31 @@
++ date -Ins
+2026-12-06T14:17:44,217350300+02:00
+++ git -C /home/solomiia/visual/archive-validation-20261206/candidate branch --show-current
++ test review/legacy-v9-no-derotation-20261206 = review/legacy-v9-no-derotation-20261206
+++ git -C /home/solomiia/visual/archive-validation-20261206/candidate rev-parse HEAD
++ test 4d12cbbdee58192d2fb886992c558ee764ca3cc1 = 4d12cbbdee58192d2fb886992c558ee764ca3cc1
+++ git -C /home/solomiia/visual/archive-validation-20261206/candidate status --porcelain
++ test -z ''
++ test '!' -e /home/solomiia/visual/mavros-timesync-runtime-20261206.IlZfVAxK/container.id
++ test '!' -e /home/solomiia/visual/mavros-timesync-runtime-20261206.IlZfVAxK/protocol/results
++ rc=0
++ timeout --kill-after=10s 300s docker run --pull=never --platform linux/amd64 --name gnss-p1-timesync-20261206v9diag1 --cidfile /home/solomiia/visual/mavros-timesync-runtime-20261206.IlZfVAxK/container.id --network none --cap-drop ALL --security-opt no-new-privileges --env ROS_DOMAIN_ID=82 --mount type=bind,src=/home/solomiia/visual/archive-validation-20261206/candidate/integration,dst=/opt/integration,readonly --mount type=bind,src=/home/solomiia/visual/mavros-timesync-runtime-20261206.IlZfVAxK/protocol,dst=/evidence --entrypoint bash sha256:eeba41819880d63018915092d383c5fc6d0a327ec7d230ebe349669975685aaf /opt/integration/linux_gpu/check_timesync.sh /evidence/results
++ rc=1
++ printf '%s\n' 1
++ [[ -s /home/solomiia/visual/mavros-timesync-runtime-20261206.IlZfVAxK/container.id ]]
+++ cat /home/solomiia/visual/mavros-timesync-runtime-20261206.IlZfVAxK/container.id
++ cid=71b25614b2f4ececbda1a7240940ebbe94096edc34ef70bab1a531ab19694540
++ [[ 71b25614b2f4ececbda1a7240940ebbe94096edc34ef70bab1a531ab19694540 =~ ^[a-f0-9]{64}$ ]]
+++ docker container inspect --format '{{.State.Running}}' 71b25614b2f4ececbda1a7240940ebbe94096edc34ef70bab1a531ab19694540
++ [[ false == true ]]
++ docker container inspect --format '{{json .State}} {{.Image}} {{.HostConfig.NetworkMode}}' 71b25614b2f4ececbda1a7240940ebbe94096edc34ef70bab1a531ab19694540
++ docker rm 71b25614b2f4ececbda1a7240940ebbe94096edc34ef70bab1a531ab19694540
+71b25614b2f4ececbda1a7240940ebbe94096edc34ef70bab1a531ab19694540
++ code=0
++ docker container inspect 71b25614b2f4ececbda1a7240940ebbe94096edc34ef70bab1a531ab19694540
++ code=1
++ printf '%s\n' 1
++ test 1 -eq 1
++ date -Ins
+2026-12-06T14:17:44,585591096+02:00
++ exit 1

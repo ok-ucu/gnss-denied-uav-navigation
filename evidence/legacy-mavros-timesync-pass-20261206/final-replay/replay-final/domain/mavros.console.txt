@@ -1,0 +1,110 @@
+[WARN] [1796560230.805912076] [rcl]: ROS_LOCALHOST_ONLY is deprecated but still honored if it is enabled. Use ROS_AUTOMATIC_DISCOVERY_RANGE and ROS_STATIC_PEERS instead.
+[WARN] [1796560230.805954456] [rcl]: 'localhost_only' is enabled, 'automatic_discovery_range' and 'static_peers' will be ignored.
+[INFO] [1796560230.823873680] [mavros_node]: Starting mavros_node container
+[INFO] [1796560230.823971090] [mavros_node]: FCU URL: udp://127.0.0.1:14591@127.0.0.1:14590
+[INFO] [1796560230.823988756] [mavros_node]: GCS URL: 
+[INFO] [1796560230.823997310] [mavros_node]: UAS Prefix: /uas1
+[INFO] [1796560230.824004944] [mavros_node]: Starting mavros router node
+[INFO] [1796560230.832284143] [mavros_router]: Built-in SIMD instructions: SSE, SSE2
+[INFO] [1796560230.832322540] [mavros_router]: Built-in MAVLink package version: 2026.9.9
+[INFO] [1796560230.832339002] [mavros_router]: Known MAVLink dialects: common ardupilotmega ASLUAV AVSSUAS all csAirLink cubepilot development icarous loweheiser marsh paparazzi standard stemstudios storm32 uAvionix
+[INFO] [1796560230.832350121] [mavros_router]: MAVROS Router started
+[INFO] [1796560230.832495119] [mavros_node]: Starting mavros uas node
+[INFO] [1796560230.863471498] [mavros_router]: Requested to add endpoint: type: 0, url: udp://127.0.0.1:14591@127.0.0.1:14590
+[INFO] [1796560230.863537814] [mavros_router]: Endpoint link[1000] created
+[INFO] [1796560230.863864716] [mavros_router]: link[1000] opened successfully
+[INFO] [1796560230.863895532] [mavros_router]: Requested to add endpoint: type: 2, url: /uas1
+[INFO] [1796560230.863915215] [mavros_router]: Endpoint link[1001] created
+[INFO] [1796560230.868037735] [mavros_router]: link[1001] opened successfully
+[INFO] [1796560230.873508488] [mavros]: UAS Executor started, threads: 4
+[INFO] [1796560230.873536178] [mavros]: Plugin actuator_control ignored
+[INFO] [1796560230.873633321] [mavros]: Plugin adsb ignored
+[INFO] [1796560230.873648164] [mavros]: Plugin altitude ignored
+[INFO] [1796560230.873662479] [mavros]: Plugin cam_imu_sync ignored
+[INFO] [1796560230.873672813] [mavros]: Plugin camera ignored
+[INFO] [1796560230.873683903] [mavros]: Plugin cellular_status ignored
+[INFO] [1796560230.873693180] [mavros]: Plugin command ignored
+[INFO] [1796560230.873704011] [mavros]: Plugin companion_process_status ignored
+[INFO] [1796560230.873713803] [mavros]: Plugin debug_value ignored
+[INFO] [1796560230.873722697] [mavros]: Plugin distance_sensor ignored
+[INFO] [1796560230.873732773] [mavros]: Plugin esc_status ignored
+[INFO] [1796560230.873741920] [mavros]: Plugin esc_telemetry ignored
+[INFO] [1796560230.873750517] [mavros]: Plugin fake_gps ignored
+[INFO] [1796560230.873760992] [mavros]: Plugin ftp ignored
+[INFO] [1796560230.873770666] [mavros]: Plugin geofence ignored
+[INFO] [1796560230.873779935] [mavros]: Plugin gimbal_control ignored
+[INFO] [1796560230.873789968] [mavros]: Plugin global_position ignored
+[INFO] [1796560230.873799027] [mavros]: Plugin gps_input ignored
+[INFO] [1796560230.873809858] [mavros]: Plugin gps_rtk ignored
+[INFO] [1796560230.873819170] [mavros]: Plugin gps_status ignored
+[INFO] [1796560230.873827963] [mavros]: Plugin guided_target ignored
+[INFO] [1796560230.873838437] [mavros]: Plugin hil ignored
+[INFO] [1796560230.873847661] [mavros]: Plugin home_position ignored
+[INFO] [1796560230.873856681] [mavros]: Plugin imu ignored
+[INFO] [1796560230.873866358] [mavros]: Plugin landing_target ignored
+[INFO] [1796560230.873875534] [mavros]: Plugin local_position ignored
+[INFO] [1796560230.873884272] [mavros]: Plugin log_transfer ignored
+[INFO] [1796560230.873894822] [mavros]: Plugin mag_calibration_status ignored
+[INFO] [1796560230.873903819] [mavros]: Plugin manual_control ignored
+[INFO] [1796560230.873914280] [mavros]: Plugin mocap_pose_estimate ignored
+[INFO] [1796560230.873923406] [mavros]: Plugin mount_control ignored
+[INFO] [1796560230.873932449] [mavros]: Plugin nav_controller_output ignored
+[INFO] [1796560230.873942336] [mavros]: Plugin obstacle_distance ignored
+[INFO] [1796560230.873951559] [mavros]: Plugin obstacle_distance_3d ignored
+[INFO] [1796560230.873972748] [mavros]: Plugin odometry ignored
+[INFO] [1796560230.873985172] [mavros]: Plugin onboard_computer_status ignored
+[INFO] [1796560230.873996301] [mavros]: Plugin open_drone_id ignored
+[INFO] [1796560230.874005574] [mavros]: Plugin optical_flow ignored
+[INFO] [1796560230.874014604] [mavros]: Plugin param ignored
+[INFO] [1796560230.874043352] [mavros]: Plugin play_tune ignored
+[INFO] [1796560230.874057195] [mavros]: Plugin px4flow ignored
+[INFO] [1796560230.874074910] [mavros]: Plugin rallypoint ignored
+[INFO] [1796560230.874086773] [mavros]: Plugin rangefinder ignored
+[INFO] [1796560230.874095713] [mavros]: Plugin rc_io ignored
+[INFO] [1796560230.874105961] [mavros]: Plugin setpoint_accel ignored
+[INFO] [1796560230.874114963] [mavros]: Plugin setpoint_attitude ignored
+[INFO] [1796560230.874123903] [mavros]: Plugin setpoint_position ignored
+[INFO] [1796560230.874133442] [mavros]: Plugin setpoint_raw ignored
+[INFO] [1796560230.874142781] [mavros]: Plugin setpoint_trajectory ignored
+[INFO] [1796560230.874151817] [mavros]: Plugin setpoint_velocity ignored
+[INFO] [1796560230.874161856] [mavros]: Plugin sim_state ignored
+[INFO] [1796560230.900188235] [mavros]: Plugin sys_status created
+[INFO] [1796560230.900280619] [mavros]: Plugin sys_status initialized
+[INFO] [1796560230.900301745] [mavros]: Plugin sys_time ignored
+[INFO] [1796560230.907704686] [mavros.time]: TM: Timesync mode: MAVLINK
+[INFO] [1796560230.909136716] [mavros]: Plugin sys_time_patched created
+[INFO] [1796560230.909179936] [mavros]: Plugin sys_time_patched initialized
+[INFO] [1796560230.909193887] [mavros]: Plugin tdr_radio ignored
+[INFO] [1796560230.909205860] [mavros]: Plugin terrain ignored
+[INFO] [1796560230.909215775] [mavros]: Plugin trajectory ignored
+[INFO] [1796560230.909224163] [mavros]: Plugin tunnel ignored
+[INFO] [1796560230.909234358] [mavros]: Plugin vfr_hud ignored
+[INFO] [1796560230.909242662] [mavros]: Plugin vibration ignored
+[INFO] [1796560230.936847560] [mavros]: Plugin vision_pose created
+[INFO] [1796560230.936902508] [mavros]: Plugin vision_pose initialized
+[INFO] [1796560230.945739043] [mavros]: Plugin vision_speed created
+[INFO] [1796560230.945792069] [mavros]: Plugin vision_speed initialized
+[INFO] [1796560230.945805542] [mavros]: Plugin waypoint ignored
+[INFO] [1796560230.945815062] [mavros]: Plugin wheel_odometry ignored
+[INFO] [1796560230.945823450] [mavros]: Plugin wind_estimation ignored
+[INFO] [1796560230.946814176] [mavros]: Built-in SIMD instructions: SSE, SSE2
+[INFO] [1796560230.946845155] [mavros]: Built-in MAVLink package version: 2026.9.9
+[INFO] [1796560230.946854632] [mavros]: Known MAVLink dialects: common ardupilotmega ASLUAV AVSSUAS all csAirLink cubepilot development icarous loweheiser marsh paparazzi standard stemstudios storm32 uAvionix
+[INFO] [1796560230.946864610] [mavros]: MAVROS UAS via /uas1 started. MY ID 1.191, TARGET ID 1.1
+[INFO] [1796560231.008184279] [mavros_router]: link[1001] detected remote address 1.191
+[INFO] [1796560231.008925953] [mavros_router]: link[1000] detected remote address 1.1
+[INFO] [1796560231.489115578] [mavros]: CON: Got HEARTBEAT, connected. FCU: ArduPilot
+[ERROR] [1796560232.608686180] [mavros.time]: TM: Time jump detected. Resetting time synchroniser.
+[ERROR] [1796560233.490736042] [mavros.sys]: VER: autopilot version service timeout
+[ERROR] [1796560233.490806004] [mavros.sys]: VER: command plugin service call failed!
+[ERROR] [1796560234.492908622] [mavros.sys]: VER: autopilot version service timeout
+[ERROR] [1796560234.492979276] [mavros.sys]: VER: command plugin service call failed!
+[WARN] [1796560234.492991711] [mavros.sys]: VER: broadcast request timeout, retries left 4
+[ERROR] [1796560235.494909598] [mavros.sys]: VER: autopilot version service timeout
+[ERROR] [1796560235.494983711] [mavros.sys]: VER: command plugin service call failed!
+[WARN] [1796560235.494997097] [mavros.sys]: VER: broadcast request timeout, retries left 3
+[INFO] [1796560236.369976908] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[ERROR] [1796560236.496932154] [mavros.sys]: VER: autopilot version service timeout
+[ERROR] [1796560236.497904149] [mavros.sys]: VER: command plugin service call failed!
+[WARN] [1796560236.497920997] [mavros.sys]: VER: unicast request timeout, retries left 2
+[WARN] [1796560236.498011912] [mavros]: UAS Executor terminated

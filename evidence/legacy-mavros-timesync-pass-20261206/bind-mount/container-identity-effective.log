@@ -1,0 +1,9 @@
++zsh:6> docker image inspect --format '{{json .Config}}' sha256:eeba41819880d63018915092d383c5fc6d0a327ec7d230ebe349669975685aaf
++zsh:6> python3 -c 'import json,sys; print("configured_user=",repr(json.load(sys.stdin).get("User","")))'
+configured_user= ''
++zsh:7> docker run --rm '--pull=never' --network none --read-only --cap-drop ALL --security-opt no-new-privileges --mount 'type=bind,src=/home/solomiia/visual/mavros-timesync-runtime-20261206.IlZfVAxK/protocol,dst=/evidence,readonly' --entrypoint /bin/sh sha256:eeba41819880d63018915092d383c5fc6d0a327ec7d230ebe349669975685aaf -ec 'id; cat /proc/self/uid_map /proc/self/gid_map; stat -c "mode=%a owner=%u:%g" /evidence; grep " /evidence " /proc/self/mountinfo'
+uid=0(root) gid=0(root) groups=0(root)
+         0          0 4294967295
+         0          0 4294967295
+mode=775 owner=1000:1000
+1404 1395 259:2 /home/solomiia/visual/mavros-timesync-runtime-20261206.IlZfVAxK/protocol /evidence ro,relatime - ext4 /dev/nvme0n1p2 rw

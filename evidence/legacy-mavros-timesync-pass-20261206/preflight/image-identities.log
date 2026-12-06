@@ -1,0 +1,7 @@
+docker image inspect --format JSON-tags/ID/platform gnss-phase1-mavros:linux-gpu gnss-p1-transport-amd64:fusion-build01
+["gnss-phase1-mavros:linux-gpu"] sha256:24bb7bb83a97e900fdf9a0b2c932101c70cb06c17bb4c5aeb7cfb9bc000e2af7 linux/amd64
+["gnss-p1-transport-amd64:fusion-build01"] sha256:eeba41819880d63018915092d383c5fc6d0a327ec7d230ebe349669975685aaf linux/amd64
+candidate_inspect_exit=0
+
+Error response from daemon: No such image: sha256:acd5f652ca1e72744c6427ed63d7d0805412ead3b1b1da95f2a2f08dcbfa7698
+pinned_inspect_exit=1

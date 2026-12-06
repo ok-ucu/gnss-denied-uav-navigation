@@ -1,0 +1,3 @@
++zsh:11> docker image inspect --format 'configured_user={{.Config.User}} image={{.Id}}' sha256:eeba41819880d63018915092d383c5fc6d0a327ec7d230ebe349669975685aaf
+
+template parsing error: template: :1:25: executing "" at <.Config.User>: map has no entry for key "User"

@@ -1,0 +1,3 @@
+integration/build_mavros_time_patch.sh:12:docker exec "$builder" bash -lc 'source /opt/ros/jazzy/setup.bash; colcon --log-base /tmp/build_logs build --base-paths /tmp/mavros_time_patch --build-base /tmp/build --install-base /tmp/patch_install --cmake-args -DCMAKE_BUILD_TYPE=Release'
+integration/linux_gpu/check_timesync.sh:13:source /opt/ros/jazzy/setup.bash
+integration/linux_gpu/check_timesync.sh:14:source /tmp/patch_install/setup.bash

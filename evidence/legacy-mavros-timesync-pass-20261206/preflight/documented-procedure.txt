@@ -1,0 +1,29 @@
+Mesa/DRM; WSL's override mirrors the measured teammate D3D12 contract. Preparation
+only inspects images and renders Compose config. It starts no services.
+Do **not** add `--execute` or manually start the generated Compose: candidate
+admission is missing. Mapper pin, transport identity latch and permissions stay
+closed. Historical ARM64 defaults remain available through the original path.
+New preparations copy their firmware; do not restart historical run directories
+with the new Compose or auto-migrate their recorded binaries/configurations.
+
+## Isolated amd64 MAVROS validation, still no FCU
+
+This is protocol/clock replay, not a live-camera test. The input fixture retains
+actual recorded values/timestamps; only the peer clock offsets/jitter/drift and
+declared reset lifecycle are test controls. Original sys_time is excluded by
+the existing probe and sys_time_patched is loaded from the new overlay.
+
+```bash
+mkdir "$out/protocol"
+docker run --platform linux/amd64 --name "gnss-p1-timesync-$id" --network none --cap-drop ALL --security-opt no-new-privileges --env ROS_DOMAIN_ID=82 --mount "type=bind,src=$PWD/integration,dst=/opt/integration,readonly" --mount "type=bind,src=$PWD/$out/protocol,dst=/evidence" --entrypoint bash "$TRANSPORT_IMAGE" /opt/integration/linux_gpu/check_timesync.sh /evidence/results > "$out/timesync-console.log" 2>&1
+```
+
+Required outputs: actual plugin-load console; ±1s/zero/jitter/drift/domain/reset
+results; VPE/VSE raw packets with unique stamps and matching counts, finite PSD
+21/9 covariance, timestamps unchanged, reset_counter0, offset errors within
+the pre-existing20ms test budget; negative mixed-domain test must FAIL exit2.
+The reset fixture tests upstream withholding, not an FCU-origin reinitialization
+or automatic counter propagation. No result can admit a clock implementation.
+`--network none` plus loopback-only check prevents any FCU network route.
+No simulator or working ROS container participates.
+

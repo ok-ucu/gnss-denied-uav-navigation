@@ -1,0 +1,5 @@
++zsh:7> docker run --rm '--pull=never' --platform linux/amd64 --network none --read-only --cap-drop ALL --security-opt no-new-privileges --mount 'type=bind,src=/home/solomiia/visual/mavros-evidence-permissions-20261206.wnyFcgEI/protocol,dst=/evidence' --entrypoint /bin/sh sha256:eeba41819880d63018915092d383c5fc6d0a327ec7d230ebe349669975685aaf -ec 'id; grep " /evidence " /proc/self/mountinfo; mkdir /evidence/results; printf "%s\n" filesystem-only-ok > /evidence/results/write-check.txt; test "$(cat /evidence/results/write-check.txt)" = filesystem-only-ok; stat -c "%n mode=%a owner=%u:%g" /evidence/results /evidence/results/write-check.txt; mv /evidence/results /evidence/filesystem-check-results; test ! -e /evidence/results'
+uid=0(root) gid=0(root) groups=0(root)
+1404 1395 259:2 /home/solomiia/visual/mavros-evidence-permissions-20261206.wnyFcgEI/protocol /evidence rw,relatime - ext4 /dev/nvme0n1p2 rw
+/evidence/results mode=755 owner=0:0
+/evidence/results/write-check.txt mode=644 owner=0:0

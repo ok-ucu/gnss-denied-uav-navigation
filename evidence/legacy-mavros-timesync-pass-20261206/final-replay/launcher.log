@@ -1,0 +1,30 @@
++ date -Ins
+2026-12-06T14:29:50,174757856+02:00
+++ git -C /home/solomiia/visual/mavros-jazzy-bootstrap-review-20261206.JFWtYdwL/checkout branch --show-current
++ test fix/legacy-mavros-jazzy-bootstrap = fix/legacy-mavros-jazzy-bootstrap
+++ git -C /home/solomiia/visual/mavros-jazzy-bootstrap-review-20261206.JFWtYdwL/checkout rev-parse HEAD
++ test 53af62d2ab18964b43306c181766287ddccef1ec = 53af62d2ab18964b43306c181766287ddccef1ec
+++ git -C /home/solomiia/visual/mavros-jazzy-bootstrap-review-20261206.JFWtYdwL/checkout status --porcelain
++ test -z ''
++ test '!' -e /home/solomiia/visual/mavros-timesync-final-runtime-20261206.l1mumBFB/container.id
++ test '!' -e /home/solomiia/visual/mavros-evidence-permissions-20261206.wnyFcgEI/protocol/replay-final
++ rc=0
++ timeout --kill-after=10s 300s docker run --pull=never --platform linux/amd64 --name gnss-p1-timesync-20261206v9diag3 --cidfile /home/solomiia/visual/mavros-timesync-final-runtime-20261206.l1mumBFB/container.id --network none --cap-drop ALL --security-opt no-new-privileges --env ROS_DOMAIN_ID=82 --mount type=bind,src=/home/solomiia/visual/mavros-jazzy-bootstrap-review-20261206.JFWtYdwL/checkout/integration,dst=/opt/integration,readonly --mount type=bind,src=/home/solomiia/visual/mavros-evidence-permissions-20261206.wnyFcgEI/protocol,dst=/evidence --entrypoint bash sha256:eeba41819880d63018915092d383c5fc6d0a327ec7d230ebe349669975685aaf /opt/integration/linux_gpu/check_timesync.sh /evidence/replay-final
++ printf '%s\n' 0
++ [[ -s /home/solomiia/visual/mavros-timesync-final-runtime-20261206.l1mumBFB/container.id ]]
+++ cat /home/solomiia/visual/mavros-timesync-final-runtime-20261206.l1mumBFB/container.id
++ cid=8511626ecf37a8e3165fb1b827e100c5fce7d9a166f768898eb0560c4ea16664
++ [[ 8511626ecf37a8e3165fb1b827e100c5fce7d9a166f768898eb0560c4ea16664 =~ ^[a-f0-9]{64}$ ]]
+++ docker container inspect --format '{{.State.Running}}' 8511626ecf37a8e3165fb1b827e100c5fce7d9a166f768898eb0560c4ea16664
++ [[ false == true ]]
++ docker container inspect --format '{{json .State}} {{.Image}} {{.HostConfig.NetworkMode}}' 8511626ecf37a8e3165fb1b827e100c5fce7d9a166f768898eb0560c4ea16664
++ docker rm 8511626ecf37a8e3165fb1b827e100c5fce7d9a166f768898eb0560c4ea16664
+8511626ecf37a8e3165fb1b827e100c5fce7d9a166f768898eb0560c4ea16664
++ code=0
++ docker container inspect 8511626ecf37a8e3165fb1b827e100c5fce7d9a166f768898eb0560c4ea16664
++ code=1
++ printf '%s\n' 1
++ test 1 -eq 1
++ date -Ins
+2026-12-06T14:30:52,394929304+02:00
++ exit 0

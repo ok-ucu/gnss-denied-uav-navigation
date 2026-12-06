@@ -1,0 +1,10 @@
+/home/solomiia/visual/mavros-evidence-permissions-20261206.wnyFcgEI/protocol mode=770 owner=1000:1000
+# file: /home/solomiia/visual/mavros-evidence-permissions-20261206.wnyFcgEI/protocol
+# owner: 1000
+# group: 1000
+user::rwx
+user:0:rwx
+group::---
+mask::rwx
+other::---
+
