@@ -1,0 +1,14 @@
++zsh:8> mkdir -p /home/solomiia/visual/amd64-e0-20261206.EoAcV193/candidate
++zsh:9> docker image inspect --format '{{.Id}} {{.Os}}/{{.Architecture}}' sha256:8195bb92e1c8b997f046799ed862d154adb56e5733b2a2cdf859fe968dd987d0
+sha256:8195bb92e1c8b997f046799ed862d154adb56e5733b2a2cdf859fe968dd987d0 linux/amd64
++zsh:10> cid=+zsh:10> docker create '--pull=never' --network none --read-only --cap-drop ALL --entrypoint /bin/false sha256:8195bb92e1c8b997f046799ed862d154adb56e5733b2a2cdf859fe968dd987d0
++zsh:10> cid=2e7255be17c6dc0136221bdc67042821145292b8f3c82de63572ae5a13761b27 
++zsh:11> trap 'docker rm "$cid"' EXIT
++zsh:12> docker cp 2e7255be17c6dc0136221bdc67042821145292b8f3c82de63572ae5a13761b27:/opt/phase1/arducopter /home/solomiia/visual/amd64-e0-20261206.EoAcV193/candidate/arducopter
++zsh:13> docker cp 2e7255be17c6dc0136221bdc67042821145292b8f3c82de63572ae5a13761b27:/opt/phase1/ardupilot-commit.txt /home/solomiia/visual/amd64-e0-20261206.EoAcV193/candidate/
++zsh:14> docker cp 2e7255be17c6dc0136221bdc67042821145292b8f3c82de63572ae5a13761b27:/opt/phase1/firmware.sha256 /home/solomiia/visual/amd64-e0-20261206.EoAcV193/candidate/
++zsh:15> docker cp 2e7255be17c6dc0136221bdc67042821145292b8f3c82de63572ae5a13761b27:/home/docker/ardupilot/Tools/autotest/default_params /home/solomiia/visual/amd64-e0-20261206.EoAcV193/candidate/
++zsh:16> docker container inspect --format '{{.State.Status}} {{.State.Pid}}' 2e7255be17c6dc0136221bdc67042821145292b8f3c82de63572ae5a13761b27
+created 0
++zsh:6> docker rm 2e7255be17c6dc0136221bdc67042821145292b8f3c82de63572ae5a13761b27
+2e7255be17c6dc0136221bdc67042821145292b8f3c82de63572ae5a13761b27
