@@ -183,6 +183,24 @@ class SourceProbeTests(unittest.TestCase):
         self.write('phases.jsonl',[dict(phase='before',host=80)],True)
         self.assertIn('phases_complete',self.failed_checks())
 
+    def test_conflicting_phase_marker_cannot_be_overwritten(self):
+        path='phases.jsonl'
+        phases=self.read(path,True)
+        self.write(path,[dict(phase='on',host=-1)]+phases,True)
+        result=analyze(self.root)
+        self.assertEqual(result['source_continuity'],'FAIL')
+        self.assertEqual(result['checks'][-1],dict(name='complete_parseable_evidence',
+            status='FAIL',detail='Duplicate phase marker: on'))
+
+    def test_malformed_and_missing_publication_log_report_failure(self):
+        path=self.root/'source/publications.jsonl'
+        path.write_text('{"t":')
+        for remove in (False,True):
+            with self.subTest(missing=remove):
+                if remove:
+                    path.unlink()
+                self.assertIn('complete_parseable_evidence',self.failed_checks())
+
     def test_duplicate_publication_host_times_still_report_failure(self):
         path='source/publications.jsonl'
         pubs=self.read(path,True)

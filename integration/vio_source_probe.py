@@ -311,7 +311,12 @@ def analyze(directory):
     try:
         check('collection_exits_and_cleanup',int((directory/'collection.exit').read_text())==0)
         phases=rows(directory/'phases.jsonl')
-        bounds={r['phase']:r['host'] for r in phases}
+        bounds={}
+        for row in phases:
+            phase=row['phase']
+            if phase in bounds:
+                raise ValueError('Duplicate phase marker: %s' % phase)
+            bounds[phase]=row['host']
         check('phases_complete', all(n in bounds for n in ('before','on','after','end')))
         check('phase_order', bounds['before']<bounds['on']<bounds['after']<bounds['end'])
         witness_meta=json.loads((directory/'witness.json').read_text())
