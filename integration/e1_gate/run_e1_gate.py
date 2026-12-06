@@ -308,7 +308,13 @@ def parse_live_identity(text):
             sections[current] = []
         elif current:
             sections[current].append(line)
-    exe = sections.get('exe_sha', [''])[0].split()
+    exe_rows = sections.get('exe_sha', [])
+    if len(exe_rows) != 1:
+        raise ValueError('Expected exactly one executable digest row in exe_sha; found %d' % len(exe_rows))
+    exe = exe_rows[0].split()
+    if (len(exe) != 2 or not re.fullmatch('[0-9a-f]{64}', exe[0]) or
+            exe[1] != '/proc/1/exe'):
+        raise ValueError('Malformed executable digest row in exe_sha')
     files = {}
     for line in sections.get('param_sha', []):
         parts = line.split()
@@ -319,7 +325,7 @@ def parse_live_identity(text):
             raise ValueError('Duplicate parameter digest: ' + path)
         files[path] = digest
     stat = ' '.join(sections.get('stat', []))
-    return dict(exe_sha256=exe[0] if exe else None,
+    return dict(exe_sha256=exe[0],
                 exe_link=(sections.get('exe_link') or [None])[0],
                 cmdline=[c for c in sections.get('cmdline', []) if c],
                 param_files=files,

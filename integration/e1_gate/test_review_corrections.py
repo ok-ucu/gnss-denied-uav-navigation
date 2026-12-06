@@ -217,3 +217,47 @@ class ReviewCorrections(unittest.TestCase):
             with self.subTest(branch=branch):
                 self.assertNotEqual(branch, expected)
         validate_branch('gazebo-sitl-integration')  # General guard is wider than R1.
+
+
+class ExecutableDigestTests(unittest.TestCase):
+    digest = 'a' * 64
+    row = digest + '  /proc/1/exe'
+
+    def test_single_executable_digest(self):
+        self.assertEqual(gate.parse_live_identity('### exe_sha\n' + self.row)['exe_sha256'],
+                         self.digest)
+
+    def test_missing_executable_digest(self):
+        for snapshot in ('### exe_sha\n', '### exe_link\n/run/integration/artifacts/arducopter'):
+            with self.subTest(snapshot=snapshot), self.assertRaisesRegex(ValueError, 'found 0'):
+                gate.parse_live_identity(snapshot)
+
+    def test_invalid_executable_digest(self):
+        for row in ('invalid  /proc/1/exe', self.digest, self.digest + '  /other'):
+            with self.subTest(row=row), self.assertRaisesRegex(ValueError, 'Malformed executable digest'):
+                gate.parse_live_identity('### exe_sha\n' + row)
+
+    def test_repeated_identical_executable_digest(self):
+        with self.assertRaisesRegex(ValueError, 'found 2'):
+            gate.parse_live_identity('### exe_sha\n' + self.row + '\n' + self.row)
+
+    def test_conflicting_final_executable_digests(self):
+        parse_original = gate.parse_live_identity
+        is_final = iter((False, True))
+
+        def parse(snapshot):
+            if next(is_final):
+                snapshot = snapshot.replace(
+                    '### exe_link\n', '0' * 64 + '  /proc/1/exe\n### exe_link\n', 1)
+            return parse_original(snapshot)
+
+        with patch.object(gate, 'parse_live_identity', side_effect=parse):
+            result, report, _ = synthetic_execute('clean')
+        self.assertEqual(result, ('NOT TESTED', 2))
+        self.assertEqual(report['criteria']['E1.3_live_identity'], 'NOT TESTED')
+        self.assertTrue(any('exactly one executable digest row' in error for error in report['errors']))
+
+    def test_duplicate_executable_digest_section(self):
+        section = '### exe_sha\n' + self.row + '\n'
+        with self.assertRaisesRegex(ValueError, 'Duplicate identity section: exe_sha'):
+            gate.parse_live_identity(section + section)
