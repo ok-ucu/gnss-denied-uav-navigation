@@ -377,7 +377,9 @@ def analyze(directory):
         measurements['counts']=dict(source=len(pt),independent=len(ot),frames=len(stream))
         if len(pt)>1 and pt[-1]>pt[0]:
             measurements['source_rate_sim_hz']=(len(pt)-1)/(pt[-1]-pt[0])
-            measurements['source_rate_wall_hz']=(len(pt)-1)/(pubs[-1]['publish_monotonic_s']-pubs[0]['publish_monotonic_s'])
+            wall_span=pubs[-1]['publish_monotonic_s']-pubs[0]['publish_monotonic_s']
+            if wall_span>0:
+                measurements['source_rate_wall_hz']=(len(pt)-1)/wall_span
         measurements['camera_profile']=meta['camera_profile']
         measurements['source_errors']=[dict(t=r['t'],host=r['wall'],error=r['error']) for r in stream if r.get('error')]
         post_ready=[r for r in stream if pt and r['t']>=pt[0]]
@@ -423,8 +425,13 @@ def analyze(directory):
                 if len(selected)>1 and labels[-1]>labels[0]:
                     measurements[phase][kind].update(
                         rate_sim_hz=(len(selected)-1)/(labels[-1]-labels[0]),
-                        rate_wall_hz=(len(selected)-1)/(selected[-1]['host']-selected[0]['host']),
-                        simulation_progress_per_arrival_wall_s=(labels[-1]-labels[0])/(selected[-1]['host']-selected[0]['host']))
+                    )
+                    wall_span=selected[-1]['host']-selected[0]['host']
+                    if wall_span<=0:
+                        raise ValueError('Nonpositive native %s host span in phase %s' % (kind, phase))
+                    measurements[phase][kind].update(
+                        rate_wall_hz=(len(selected)-1)/wall_span,
+                        simulation_progress_per_arrival_wall_s=(labels[-1]-labels[0])/wall_span)
             selected=[r for r in resources if lo<=r['host']<hi]
             check(phase+'_resources_present',len(selected)>1)
             check(phase+'_cpu_stat_available',bool(selected) and all(r['cpu_stat'] for r in selected))

@@ -183,6 +183,28 @@ class SourceProbeTests(unittest.TestCase):
         self.write('phases.jsonl',[dict(phase='before',host=80)],True)
         self.assertIn('phases_complete',self.failed_checks())
 
+    def test_duplicate_publication_host_times_still_report_failure(self):
+        path='source/publications.jsonl'
+        pubs=self.read(path,True)
+        for row in pubs:
+            row['publish_monotonic_s']=pubs[0]['publish_monotonic_s']
+        self.write(path,pubs,True)
+        result=analyze(self.root)
+        self.assertEqual(result['source_continuity'],'FAIL')
+        self.assertIn('publication_host_order',[c['name'] for c in result['checks'] if c['status']=='FAIL'])
+        self.assertNotIn('source_rate_wall_hz',result['measurements'])
+
+    def test_zero_native_host_span_still_reports_failure(self):
+        native=self.read('native.jsonl',True)
+        for row in native:
+            if row['kind']=='camera' and 80<=row['host']<99:
+                row['host']=80.1
+        self.write('native.jsonl',native,True)
+        result=analyze(self.root)
+        self.assertEqual(result['source_continuity'],'FAIL')
+        self.assertEqual(result['checks'][-1]['name'],'complete_parseable_evidence')
+        self.assertIn('Nonpositive native camera host span',result['checks'][-1]['detail'])
+
     def test_stats_empty_and_nonfinite(self):
         self.assertIsNone(stats([])['p99'])
         self.assertEqual(stats([1,2,3])['p50'],2)
