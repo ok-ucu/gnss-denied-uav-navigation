@@ -1,0 +1,4 @@
+REPRO: image preflight ignores Config.Healthcheck/Volumes and runner starts before inspector
+REPRO: runner accepts snapshot PASS with all identity evidence missing
+REPRO: contradictory final state (live PID and OOM) still produces cleanup PASS
+REPRO: interrupt during cleanup skips remaining removal and leaves UNCONFIRMED (no false PASS)
