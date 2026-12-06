@@ -1,0 +1,307 @@
+diff --git a/integration/e1_identity/ISOLATED_RUNNER.md b/integration/e1_identity/ISOLATED_RUNNER.md
+index 3568ce7..9cfee27 100644
+--- a/integration/e1_identity/ISOLATED_RUNNER.md
++++ b/integration/e1_identity/ISOLATED_RUNNER.md
+@@ -29,3 +29,13 @@ unconfirmed; recover via the recorded ownership label after verifying ownership.
+ E1 stays NOT TESTED. This runner is intentionally limited to synthetic workers.
+ A real E1 process plan requires independent review of scope and evidence plus
+ separate runtime authorization.
++
++Before starting the created container, the runner disables image healthchecks
++and verifies the effective image, name, ID, ownership label, entrypoint,
++arguments, isolation settings and absence of mounts or volumes. A snapshot
++must include matching manifest and process identities. Resource removal and
++clean process termination are reported separately. An interruption during stop
++or evidence collection is recorded as cleanup failure; the runner attempts to
++finish removal of the verified owned resource. If ownership discovery or
++removal itself is interrupted, recovery remains unconfirmed. Reconciliation on
++a later invocation must independently verify the saved name, token and ID.
+diff --git a/integration/e1_identity/run_isolated.py b/integration/e1_identity/run_isolated.py
+index 9f72f8c..51c7f06 100644
+--- a/integration/e1_identity/run_isolated.py
++++ b/integration/e1_identity/run_isolated.py
+@@ -45,6 +45,9 @@ class Evidence:
+         except subprocess.TimeoutExpired:
+             entry['timeout'] = True
+             raise
++        except KeyboardInterrupt:
++            entry['interrupted'] = True
++            raise
+         finally:
+             self.save()
+ 
+@@ -78,26 +81,76 @@ def cleanup(evidence, name, label, cid, report):
+     if ownership[3] == 'true':
+         try:
+             evidence.run('docker', 'stop', '--timeout', '2', owned_id)
+-        except (ValueError, OSError, subprocess.SubprocessError) as error:
+-            errors.append(str(error))
++        except (ValueError, OSError, subprocess.SubprocessError, KeyboardInterrupt) as error:
++            errors.append(str(error) or type(error).__name__)
+     for args in (('container', 'inspect', '--format', '{{json .State}}', owned_id),
+                  ('logs', '--timestamps', owned_id)):
+         try:
+             result = evidence.run('docker', *args)
+             if args[0] == 'container':
+                 report['state_before_removal'] = json.loads(result)
+-        except (ValueError, OSError, subprocess.SubprocessError) as error:
+-            errors.append(str(error))
++        except (ValueError, OSError, subprocess.SubprocessError, KeyboardInterrupt) as error:
++            errors.append(str(error) or type(error).__name__)
+     evidence.run('docker', 'rm', '-f', owned_id)
+     require(not ids(), 'Owned container still visible after removal')
+     report['owned_container_absent'] = True
+     state = report.get('state_before_removal', {})
+-    if 'diagnostic_exit' not in report:
+-        # No start or a rejected inspection still permits safe cleanup.
+-        report['cleanup'] = 'PASS' if not state.get('Running', True) and not errors else 'FAIL'
++    stopped = (isinstance(state, dict) and state.get('Running') is False
++               and state.get('Pid') == 0 and state.get('OOMKilled') is False
++               and state.get('Dead') is False and state.get('Error') == '')
++    if stopped and state.get('Status') == 'exited' and state.get('ExitCode') == 0:
++        report['termination'] = 'PASS'
++    elif stopped and state.get('Status') == 'created' and not report.get('start_attempted'):
++        report['termination'] = 'NOT STARTED'
+     else:
+-        report['cleanup'] = ('PASS' if not state.get('Running', True) and
+-                             state.get('ExitCode') == 0 and not errors else 'FAIL')
++        report['termination'] = 'UNCONFIRMED'
++    report['cleanup'] = ('PASS' if report['termination'] in {'PASS', 'NOT STARTED'}
++                         and not errors else 'FAIL')
++
++
++def validate_created(evidence, cid, image, name, label):
++    # Inspect only the fields needed here. Do not emit the image's environment.
++    template = '\n'.join('{{json ' + field + '}}' for field in (
++        '.Id', '.Image', '.Name', '.Config.Labels', '.State.Status', '.Config.Healthcheck',
++        '.Config.Volumes', '.Mounts', '.Path', '.Args', '.HostConfig.NetworkMode',
++        '.HostConfig.ReadonlyRootfs', '.HostConfig.Privileged', '.HostConfig.CapDrop',
++        '.HostConfig.CapAdd', '.HostConfig.Devices', '.HostConfig.DeviceRequests',
++        '.HostConfig.Binds', '.HostConfig.PortBindings', '.HostConfig.PublishAllPorts',
++        '.HostConfig.SecurityOpt', '.Config.User',
++    ))
++    (actual_id, actual_image, actual_name, labels, status, healthcheck, volumes,
++     mounts, path, argv, network, readonly, privileged, cap_drop, cap_add,
++     devices, device_requests, binds, ports, publish_all, security, user) = [
++        json.loads(line) for line in evidence.run(
++            'docker', 'container', 'inspect', '--format', template, cid).splitlines()
++    ]
++    require((actual_id, actual_image, actual_name, (labels or {}).get('org.e1.runner')) ==
++            (cid, image, '/' + name, label.split('=', 1)[1]), 'Created container identity mismatch')
++    require(status == 'created' and healthcheck and healthcheck.get('Test') == ['NONE']
++            and not volumes and not mounts and not binds,
++            'Created container has a healthcheck, mount or unexpected state')
++    require(path == '/usr/bin/python3' and argv == ['-c', WORKER]
++            and network == 'none' and readonly is True and privileged is False
++            and cap_drop == ['ALL'] and not cap_add and not devices and not device_requests
++            and not ports and publish_all is False and security == ['no-new-privileges']
++            and user == f'{os.getuid()}:{os.getgid()}', 'Created container isolation mismatch')
++
++
++def validate_snapshot(snapshot, expected, manifest_digest):
++    require(isinstance(snapshot, dict) and snapshot.get('snapshot') == 'PASS'
++            and snapshot.get('e1') == 'NOT TESTED', 'Invalid snapshot verdict')
++    for field in ('source_commit', 'source_tree', 'image_id', 'container_id', 'exe_sha256'):
++        require(snapshot.get(field) == expected[field], f'Snapshot identity mismatch: {field}')
++    require(snapshot.get('manifest_sha256') == manifest_digest, 'Snapshot manifest digest mismatch')
++    require(type(snapshot.get('pid')) is int and snapshot['pid'] > 0
++            and isinstance(snapshot.get('started_at'), str) and snapshot['started_at']
++            and isinstance(snapshot.get('process_start_ticks'), str)
++            and snapshot['process_start_ticks'].isdigit()
++            and snapshot.get('argv') == ['/usr/bin/python3', '-c', WORKER]
++            and snapshot.get('network_interfaces') == ['lo']
++            and snapshot.get('mounts') == [] and snapshot.get('effective_mounts') == {}
++            and snapshot.get('libraries') == {} and snapshot.get('parameter_files') == [],
++            'Snapshot process or isolation evidence incomplete')
+ 
+ 
+ def run(evidence, args, report):
+@@ -117,13 +170,15 @@ def run(evidence, args, report):
+     cid = None
+     try:
+         candidate = evidence.run('docker', 'create', '--pull=never', '--name', name,
+-                                 '--label', label, '--network', 'none', '--read-only',
++                                 '--label', label, '--network', 'none', '--read-only', '--no-healthcheck',
+                                  '--ipc', 'private', '--cap-drop', 'ALL', '--security-opt',
+                                  'no-new-privileges', '--user', f'{os.getuid()}:{os.getgid()}',
+                                  '--entrypoint', '/usr/bin/python3', args.image_id, '-c', WORKER).strip()
+         require(DIGEST.fullmatch(candidate), 'Creation returned no immutable container ID')
+         cid = candidate
+         report['container_id'] = cid
++        validate_created(evidence, cid, args.image_id, name, label)
++        report['start_attempted'] = True
+         evidence.run('docker', 'start', cid)
+         until = time.monotonic() + args.ready_timeout
+         while True:
+@@ -134,24 +189,25 @@ def run(evidence, args, report):
+             time.sleep(min(0.1, remaining))
+ 
+         manifest = evidence.directory / 'snapshot-manifest.json'
+-        manifest.write_text(json.dumps(dict(schema=1, source_commit=commit, source_tree=tree,
+-                                           container_id=cid, image_id=args.image_id,
+-                                           exe_sha256=args.exe_sha256, parameter_files=[],
+-                                           libraries={}, mounts=[]), indent=2) + '\n')
++        expected = dict(schema=1, source_commit=commit, source_tree=tree, container_id=cid,
++                        image_id=args.image_id, exe_sha256=args.exe_sha256,
++                        parameter_files=[], libraries={}, mounts=[])
++        manifest.write_text(json.dumps(expected, indent=2) + '\n')
++        manifest_digest = sha(manifest)
+         snapshot = evidence.directory / 'snapshot.json'
+         try:
+             evidence.run(sys.executable, '-B', str(Path(__file__).with_name('inspect_identity.py')),
+-                         '--manifest', str(manifest), '--manifest-sha256', sha(manifest),
++                         '--manifest', str(manifest), '--manifest-sha256', manifest_digest,
+                          '--output', str(snapshot), timeout=30)
+         finally:
+             last = evidence.calls[-1]
+             report['diagnostic_exit'] = last.get('exit')
+-        require(json.loads(snapshot.read_text())['snapshot'] == 'PASS', 'Invalid snapshot verdict')
++        validate_snapshot(json.loads(snapshot.read_text()), expected, manifest_digest)
+         report['diagnostic'] = 'PASS'
+     finally:
+         try:
+             cleanup(evidence, name, label, cid, report)
+-        except (ValueError, OSError, KeyError, TypeError, subprocess.SubprocessError) as error:
++        except (ValueError, OSError, KeyError, TypeError, subprocess.SubprocessError, KeyboardInterrupt) as error:
+             report['cleanup_errors'].append(str(error))
+             report['cleanup'] = 'FAIL'
+ 
+diff --git a/integration/e1_identity/test_run_isolated.py b/integration/e1_identity/test_run_isolated.py
+index 7aaeae8..a4be5e0 100644
+--- a/integration/e1_identity/test_run_isolated.py
++++ b/integration/e1_identity/test_run_isolated.py
+@@ -1,5 +1,7 @@
+ """Mocked lifecycle failures; no Docker daemon or simulator needed."""
+ import json
++import os
++import signal
+ from pathlib import Path
+ import subprocess
+ import tempfile
+@@ -12,6 +14,21 @@ import run_isolated as runner
+ CID = 'a' * 64
+ IMAGE = 'sha256:' + 'b' * 64
+ LABEL = 'org.e1.runner=token'
++STOPPED = dict(Status='exited', Running=False, Pid=0, OOMKilled=False, Dead=False,
++               Error='', ExitCode=0)
++
++
++def created_reply(**overrides):
++    fields = dict(container_id=CID, image=IMAGE, name='/e1-synthetic-token',
++                  labels={'org.e1.runner': 'token'}, status='created',
++                  health={'Test': ['NONE']}, volumes=None, mounts=[],
++                  executable='/usr/bin/python3', args=['-c', runner.WORKER],
++                  network='none', readonly=True, privileged=False, cap_drop=['ALL'],
++                  cap_add=None, devices=[], device_requests=None, binds=None,
++                  ports={}, publish=False, security=['no-new-privileges'],
++                  user=f'{os.getuid()}:{os.getgid()}')
++    fields.update(overrides)
++    return '\n'.join(json.dumps(value) for value in fields.values())
+ 
+ 
+ class RunnerTests(unittest.TestCase):
+@@ -29,13 +46,14 @@ class RunnerTests(unittest.TestCase):
+             'c d', '', f'{IMAGE} linux amd64',
+             subprocess.TimeoutExpired('create', 8),
+             CID, f'{CID} /e1-synthetic-token token false',
+-            json.dumps({'Running': False, 'ExitCode': 0}), '', CID, '',
++            json.dumps(dict(STOPPED, Status='created')), '', CID, '',
+         ]
+         with patch.object(runner.uuid, 'uuid4', return_value=SimpleNamespace(hex='token')):
+             with self.assertRaises(subprocess.TimeoutExpired):
+                 runner.run(self.evidence, self.args, self.report)
+         self.evidence.run.assert_any_call('docker', 'rm', '-f', CID)
+         self.assertTrue(self.report['owned_container_absent'])
++        self.assertEqual(self.report['termination'], 'NOT STARTED')
+ 
+     def test_unknown_ownership_never_removes_resource(self):
+         self.evidence.run.side_effect = [CID, f'{CID} /another token true']
+@@ -76,14 +94,86 @@ class RunnerTests(unittest.TestCase):
+ 
+     def test_readiness_timeout_still_cleans_up(self):
+         self.evidence.run.side_effect = [
+-            'c d', '', f'{IMAGE} linux amd64', CID, CID,
++            'c d', '', f'{IMAGE} linux amd64', CID, created_reply(), CID,
+         ]
+-        with patch.object(runner.time, 'monotonic', side_effect=[0, 2]), \
++        with patch.object(runner.uuid, 'uuid4', return_value=SimpleNamespace(hex='token')), \
++             patch.object(runner.time, 'monotonic', side_effect=[0, 2]), \
+              patch.object(runner, 'cleanup') as cleanup:
+             with self.assertRaisesRegex(ValueError, 'readiness timeout'):
+                 runner.run(self.evidence, self.args, self.report)
+         self.assertEqual(cleanup.call_args.args[3], CID)
+ 
++    def test_confirmation_before_start_rejects_mounts_healthcheck_and_wrong_id(self):
++        variants = [dict(volumes={'/data': {}}), dict(mounts=[{'Type': 'volume'}]),
++                    dict(health={'Test': ['CMD', 'true']}), dict(image='sha256:' + 'c' * 64),
++                    dict(name='/foreign'), dict(labels={}), dict(container_id='b' * 64)]
++        for override in variants:
++            with self.subTest(override=override):
++                self.evidence.reset_mock()
++                self.evidence.run.side_effect = ['c d', '', f'{IMAGE} linux amd64',
++                                                 CID, created_reply(**override)]
++                with patch.object(runner.uuid, 'uuid4', return_value=SimpleNamespace(hex='token')), \
++                     patch.object(runner, 'cleanup'):
++                    with self.assertRaises(ValueError):
++                        runner.run(self.evidence, self.args, self.report)
++                create = self.evidence.run.call_args_list[3].args
++                self.assertIn('--no-healthcheck', create)
++                self.assertFalse(any(call.args[:2] == ('docker', 'start')
++                                     for call in self.evidence.run.call_args_list))
++
++    def test_snapshot_must_bind_complete_process_evidence(self):
++        expected = dict(source_commit='c', source_tree='d', container_id=CID,
++                        image_id=IMAGE, exe_sha256='e' * 64)
++        valid = dict(expected, snapshot='PASS', e1='NOT TESTED', manifest_sha256='f' * 64,
++                     pid=42, started_at='fixture', process_start_ticks='100',
++                     argv=['/usr/bin/python3', '-c', runner.WORKER], network_interfaces=['lo'],
++                     mounts=[], effective_mounts={}, libraries={}, parameter_files=[])
++        runner.validate_snapshot(valid, expected, 'f' * 64)
++        for invalid in ({'snapshot':'PASS'}, dict(valid, image_id='wrong'),
++                        dict(valid, manifest_sha256='wrong'), dict(valid, pid=None)):
++            with self.subTest(invalid=invalid):
++                with self.assertRaisesRegex(ValueError, '(?i)snapshot'):
++                    runner.validate_snapshot(invalid, expected, 'f' * 64)
++
++    def test_cleanup_rejects_missing_and_contradictory_terminal_state(self):
++        for state in ({'Running': False, 'ExitCode': 0},
++                      dict(STOPPED, Pid=129, OOMKilled=True)):
++            with self.subTest(state=state):
++                report = dict(cleanup_errors=[], start_attempted=True)
++                self.evidence.run.side_effect = [
++                    CID, f'{CID} /e1-synthetic-token token false',
++                    json.dumps(state), '', CID, '',
++                ]
++                runner.cleanup(self.evidence, 'e1-synthetic-token', LABEL, CID, report)
++                self.assertEqual(report['cleanup'], 'FAIL')
++                self.assertEqual(report['termination'], 'UNCONFIRMED')
++                self.assertTrue(report['owned_container_absent'])
++
++    def test_sigint_and_sigterm_during_stop_preserve_reconciliation(self):
++        for sig in (signal.SIGINT, signal.SIGTERM):
++            with self.subTest(signal=sig):
++                responses = iter([CID, f'{CID} /e1-synthetic-token token true',
++                                  None, json.dumps(STOPPED), '', CID, ''])
++
++                def docker(*args):
++                    result = next(responses)
++                    if args[:2] == ('docker', 'stop'):
++                        signal.raise_signal(sig)
++                    return result
++
++                report = dict(cleanup_errors=[], start_attempted=True)
++                self.evidence.reset_mock()
++                self.evidence.run.side_effect = docker
++                previous = signal.signal(sig, runner.interrupted)
++                try:
++                    runner.cleanup(self.evidence, 'e1-synthetic-token', LABEL, CID, report)
++                finally:
++                    signal.signal(sig, previous)
++                self.evidence.run.assert_any_call('docker', 'rm', '-f', CID)
++                self.assertTrue(report['owned_container_absent'])
++                self.assertEqual(report['cleanup'], 'FAIL')
++                self.assertIn('KeyboardInterrupt', report['cleanup_errors'])
++
+ 
+ if __name__ == '__main__':
+     unittest.main()

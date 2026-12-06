@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "/home/solomiia/visual/e1-inspector-corrections.lMI2bscl/reproduce-original.py", line 27, in <module>
+    assert tool.docker_state(cid, dict(image_id=image,mounts=[
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        dict(source=tmp,destination='/fixture')]))[2] == 123
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/solomiia/visual/e1-identity-implementation.y2GW2wSv/integration/e1_identity/inspect_identity.py", line 90, in docker_state
+    check_bind_source(source)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/home/solomiia/visual/e1-identity-implementation.y2GW2wSv/integration/e1_identity/inspect_identity.py", line 128, in check_bind_source
+    require(info.st_dev == host_stat.st_dev and
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            (stat.S_ISREG(info.st_mode) or stat.S_ISDIR(info.st_mode)),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            f'Unsupported bind entry (socket, device, symlink or sub-filesystem): {path}')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/solomiia/visual/e1-identity-implementation.y2GW2wSv/integration/e1_identity/inspect_identity.py", line 20, in require
+    raise ValueError(reason)
+ValueError: Unsupported bind entry (socket, device, symlink or sub-filesystem): /tmp/tmpdiv4u8w3/socket
+exit=1
