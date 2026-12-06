@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""Opt-in integration fixture: starts only a synthetic sleeping Python process, owns and removes only its container."""
+import argparse
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import uuid
+
+from inspect_identity import DIGEST, command, require, sha
+
+
+def run(image):
+    with tempfile.TemporaryDirectory() as tmp:
+        scratch = Path(tmp)
+        name = 'e1-identity-fixture-' + uuid.uuid4().hex
+        # Obtain ownership before starting anything. The full ID is the cleanup handle.
+        params = scratch/'params'
+        params.mkdir()
+        for name in ('one.parm', 'two.parm'):
+            (params/name).write_text(f'# synthetic {name}\n')
+        paths = [f'/fixture/{name}' for name in ('one.parm', 'two.parm')]
+        library = '/usr/lib/x86_64-linux-gnu/libc.so.6'
+        cid = command('docker', 'create', '--pull=never', '--name', name,
+                      '--network', 'none', '--ipc', 'private', '--cap-drop', 'ALL',
+                      '--read-only', '--security-opt', 'no-new-privileges',
+                      '--user', f'{os.getuid()}:{os.getgid()}',
+                      '--mount', f'type=bind,src={params},dst=/fixture,readonly',
+                      '--entrypoint', '/usr/bin/python3', image, '-c',
+                      'import time; time.sleep(120)', '--defaults', ','.join(paths)).strip()
+        require(DIGEST.fullmatch(cid), 'Docker did not return an immutable fixture ID')
+        print(f'fixture_container={cid}', flush=True)
+        try:
+            command('docker', 'cp', '-L', f'{cid}:/usr/bin/python3', str(scratch/'exe'))
+            command('docker', 'cp', f'{cid}:{library}', str(scratch/'libc'))
+            command('docker', 'start', cid)
+            source, tree = command('git', 'show', '-s', '--format=%H %T').split()
+            manifest = scratch/'manifest.json'
+            data = dict(schema=1, source_commit=source, source_tree=tree, container_id=cid,
+                        image_id=image, exe_sha256=sha(scratch/'exe'),
+                        libraries={library: sha(scratch/'libc')},
+                        mounts=[dict(source=str(params), destination='/fixture')],
+                        parameter_files=[dict(path=path, sha256=sha(params/Path(path).name))
+                                         for path in paths])
+            cases = [('good', data, None),
+                     ('wrong-exe', dict(data, exe_sha256='0'*64), 'Executable SHA-256 mismatch'),
+                     ('wrong-order', dict(data, parameter_files=data['parameter_files'][::-1]),
+                      'Parameter file order or --defaults syntax mismatch')]
+            for name, expected, error in cases:
+                manifest.write_text(json.dumps(expected))
+                output = scratch/f'{name}.json'
+                result = subprocess.run([sys.executable, '-B',
+                    str(Path(__file__).with_name('inspect_identity.py')), '--manifest', str(manifest),
+                    '--manifest-sha256', sha(manifest), '--output', str(output)], timeout=25)
+                report = json.loads(output.read_text())
+                print(f'{name} exit={result.returncode}: {json.dumps(report)}', flush=True)
+                require(result.returncode == int(error is not None), f'Unexpected diagnostic exit: {name}')
+                if error:
+                    require(report['error'] == error, 'Wrong rejection cause')
+                else:
+                    require(report['libraries'][library]['sha256'] == data['libraries'][library]
+                            and report['parameter_files'] == data['parameter_files'], 'Incomplete report')
+        finally:
+            command('docker', 'rm', '-f', cid)
+            # A successful daemon listing must confirm disappearance, not just an inspect error.
+            require(cid not in command('docker', 'ps', '-aq', '--no-trunc',
+                                       '--filter', f'id={cid}').splitlines(),
+                    'Fixture container survived cleanup')
+            print('fixture_cleanup=PASS', flush=True)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('image_id')
+    args = parser.parse_args()
+    require(args.image_id.startswith('sha256:') and DIGEST.fullmatch(args.image_id[7:]),
+            'Use a locally available immutable image ID')
+    run(args.image_id)
