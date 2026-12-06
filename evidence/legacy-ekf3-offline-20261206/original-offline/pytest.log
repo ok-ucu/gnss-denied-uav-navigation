@@ -1,0 +1,13 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- /usr/bin/python3
+rootdir: /home/solomiia/visual/mavros-jazzy-bootstrap-review-20261206.JFWtYdwL/checkout/integration
+collecting ... collected 5 items
+
+tests/test_dataflash_time_adapter.py::test_reject_unverified_model PASSED [ 20%]
+tests/test_dataflash_time_adapter.py::test_reject_wrong_clock_domain PASSED [ 40%]
+tests/test_dataflash_time_adapter.py::test_convert_timestamp PASSED      [ 60%]
+tests/test_dataflash_time_adapter.py::test_convert_csv PASSED            [ 80%]
+tests/test_dataflash_time_adapter.py::test_missing_timestamp_column PASSED [100%]
+
+============================== 5 passed in 0.06s ===============================
+exit=0

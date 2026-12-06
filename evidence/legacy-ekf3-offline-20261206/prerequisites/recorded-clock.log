@@ -1,0 +1,8 @@
+matched simulation labels 1569 of 31388 ROS clock records
+applied rows 5119 parser flags {(1, 0): 5119}
+source/target/host max intervals ms [20.0, 20.0, 1512.484487]
+source/target/host nonincreasing intervals [0, 0, 0]
+source intervals >25ms 0
+publication age evidence {'n': 310, 'p50': 0.027999999999998693, 'p95': 0.03399999999999963, 'p99': 0.03699999999999193, 'max': 0.03800000000000381}
+historical mapper pin 047e4fbe21de2f88eba6c453e8aa3091ffd4b89b2b5568544f16cbf4c38d5970
+amd64 direct mapper admission: Unreviewed clock implementation

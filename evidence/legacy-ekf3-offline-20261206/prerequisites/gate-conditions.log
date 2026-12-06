@@ -1,0 +1,4 @@
+source_age_contract {'transport_freshness_s': 0.2, 'mapping_uncertainty_max_s': 0.02, 'delivery_reserve_s': 0.015, 'pair_processing_reserve_s': 0.008, 'source_publication_max_age_s': 0.157}
+review branch: Unexpected branch; no switching performed
+max host gap ns and adjacent simulation times (1512484487, '0.002000000', '0.022000000')
+post-first max host gap ns (889269358, '0.082000000', '0.102000000')

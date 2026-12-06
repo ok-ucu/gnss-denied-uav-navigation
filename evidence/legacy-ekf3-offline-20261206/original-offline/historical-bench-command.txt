@@ -1,0 +1,1 @@
+python3 -B <candidate>/integration/analyze_live_ekf.py <evidence>/historical-bench <candidate>/integration/sitl_runs/20261104T001121Z-7/logs/00000001.BIN
