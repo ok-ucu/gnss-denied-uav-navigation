@@ -45,6 +45,9 @@ class Evidence:
         except subprocess.TimeoutExpired:
             entry['timeout'] = True
             raise
+        except KeyboardInterrupt:
+            entry['interrupted'] = True
+            raise
         finally:
             self.save()
 
@@ -78,26 +81,76 @@ def cleanup(evidence, name, label, cid, report):
     if ownership[3] == 'true':
         try:
             evidence.run('docker', 'stop', '--timeout', '2', owned_id)
-        except (ValueError, OSError, subprocess.SubprocessError) as error:
-            errors.append(str(error))
+        except (ValueError, OSError, subprocess.SubprocessError, KeyboardInterrupt) as error:
+            errors.append(str(error) or type(error).__name__)
     for args in (('container', 'inspect', '--format', '{{json .State}}', owned_id),
                  ('logs', '--timestamps', owned_id)):
         try:
             result = evidence.run('docker', *args)
             if args[0] == 'container':
                 report['state_before_removal'] = json.loads(result)
-        except (ValueError, OSError, subprocess.SubprocessError) as error:
-            errors.append(str(error))
+        except (ValueError, OSError, subprocess.SubprocessError, KeyboardInterrupt) as error:
+            errors.append(str(error) or type(error).__name__)
     evidence.run('docker', 'rm', '-f', owned_id)
     require(not ids(), 'Owned container still visible after removal')
     report['owned_container_absent'] = True
     state = report.get('state_before_removal', {})
-    if 'diagnostic_exit' not in report:
-        # No start or a rejected inspection still permits safe cleanup.
-        report['cleanup'] = 'PASS' if not state.get('Running', True) and not errors else 'FAIL'
+    stopped = (isinstance(state, dict) and state.get('Running') is False
+               and state.get('Pid') == 0 and state.get('OOMKilled') is False
+               and state.get('Dead') is False and state.get('Error') == '')
+    if stopped and state.get('Status') == 'exited' and state.get('ExitCode') == 0:
+        report['termination'] = 'PASS'
+    elif stopped and state.get('Status') == 'created' and not report.get('start_attempted'):
+        report['termination'] = 'NOT STARTED'
     else:
-        report['cleanup'] = ('PASS' if not state.get('Running', True) and
-                             state.get('ExitCode') == 0 and not errors else 'FAIL')
+        report['termination'] = 'UNCONFIRMED'
+    report['cleanup'] = ('PASS' if report['termination'] in {'PASS', 'NOT STARTED'}
+                         and not errors else 'FAIL')
+
+
+def validate_created(evidence, cid, image, name, label):
+    # Inspect only the fields needed here. Do not emit the image's environment.
+    template = '\n'.join('{{json ' + field + '}}' for field in (
+        '.Id', '.Image', '.Name', '.Config.Labels', '.State.Status', '.Config.Healthcheck',
+        '.Config.Volumes', '.Mounts', '.Path', '.Args', '.HostConfig.NetworkMode',
+        '.HostConfig.ReadonlyRootfs', '.HostConfig.Privileged', '.HostConfig.CapDrop',
+        '.HostConfig.CapAdd', '.HostConfig.Devices', '.HostConfig.DeviceRequests',
+        '.HostConfig.Binds', '.HostConfig.PortBindings', '.HostConfig.PublishAllPorts',
+        '.HostConfig.SecurityOpt', '.Config.User',
+    ))
+    (actual_id, actual_image, actual_name, labels, status, healthcheck, volumes,
+     mounts, path, argv, network, readonly, privileged, cap_drop, cap_add,
+     devices, device_requests, binds, ports, publish_all, security, user) = [
+        json.loads(line) for line in evidence.run(
+            'docker', 'container', 'inspect', '--format', template, cid).splitlines()
+    ]
+    require((actual_id, actual_image, actual_name, (labels or {}).get('org.e1.runner')) ==
+            (cid, image, '/' + name, label.split('=', 1)[1]), 'Created container identity mismatch')
+    require(status == 'created' and healthcheck and healthcheck.get('Test') == ['NONE']
+            and not volumes and not mounts and not binds,
+            'Created container has a healthcheck, mount or unexpected state')
+    require(path == '/usr/bin/python3' and argv == ['-c', WORKER]
+            and network == 'none' and readonly is True and privileged is False
+            and cap_drop == ['ALL'] and not cap_add and not devices and not device_requests
+            and not ports and publish_all is False and security == ['no-new-privileges']
+            and user == f'{os.getuid()}:{os.getgid()}', 'Created container isolation mismatch')
+
+
+def validate_snapshot(snapshot, expected, manifest_digest):
+    require(isinstance(snapshot, dict) and snapshot.get('snapshot') == 'PASS'
+            and snapshot.get('e1') == 'NOT TESTED', 'Invalid snapshot verdict')
+    for field in ('source_commit', 'source_tree', 'image_id', 'container_id', 'exe_sha256'):
+        require(snapshot.get(field) == expected[field], f'Snapshot identity mismatch: {field}')
+    require(snapshot.get('manifest_sha256') == manifest_digest, 'Snapshot manifest digest mismatch')
+    require(type(snapshot.get('pid')) is int and snapshot['pid'] > 0
+            and isinstance(snapshot.get('started_at'), str) and snapshot['started_at']
+            and isinstance(snapshot.get('process_start_ticks'), str)
+            and snapshot['process_start_ticks'].isdigit()
+            and snapshot.get('argv') == ['/usr/bin/python3', '-c', WORKER]
+            and snapshot.get('network_interfaces') == ['lo']
+            and snapshot.get('mounts') == [] and snapshot.get('effective_mounts') == {}
+            and snapshot.get('libraries') == {} and snapshot.get('parameter_files') == [],
+            'Snapshot process or isolation evidence incomplete')
 
 
 def run(evidence, args, report):
@@ -117,13 +170,15 @@ def run(evidence, args, report):
     cid = None
     try:
         candidate = evidence.run('docker', 'create', '--pull=never', '--name', name,
-                                 '--label', label, '--network', 'none', '--read-only',
+                                 '--label', label, '--network', 'none', '--read-only', '--no-healthcheck',
                                  '--ipc', 'private', '--cap-drop', 'ALL', '--security-opt',
                                  'no-new-privileges', '--user', f'{os.getuid()}:{os.getgid()}',
                                  '--entrypoint', '/usr/bin/python3', args.image_id, '-c', WORKER).strip()
         require(DIGEST.fullmatch(candidate), 'Creation returned no immutable container ID')
         cid = candidate
         report['container_id'] = cid
+        validate_created(evidence, cid, args.image_id, name, label)
+        report['start_attempted'] = True
         evidence.run('docker', 'start', cid)
         until = time.monotonic() + args.ready_timeout
         while True:
@@ -134,24 +189,25 @@ def run(evidence, args, report):
             time.sleep(min(0.1, remaining))
 
         manifest = evidence.directory / 'snapshot-manifest.json'
-        manifest.write_text(json.dumps(dict(schema=1, source_commit=commit, source_tree=tree,
-                                           container_id=cid, image_id=args.image_id,
-                                           exe_sha256=args.exe_sha256, parameter_files=[],
-                                           libraries={}, mounts=[]), indent=2) + '\n')
+        expected = dict(schema=1, source_commit=commit, source_tree=tree, container_id=cid,
+                        image_id=args.image_id, exe_sha256=args.exe_sha256,
+                        parameter_files=[], libraries={}, mounts=[])
+        manifest.write_text(json.dumps(expected, indent=2) + '\n')
+        manifest_digest = sha(manifest)
         snapshot = evidence.directory / 'snapshot.json'
         try:
             evidence.run(sys.executable, '-B', str(Path(__file__).with_name('inspect_identity.py')),
-                         '--manifest', str(manifest), '--manifest-sha256', sha(manifest),
+                         '--manifest', str(manifest), '--manifest-sha256', manifest_digest,
                          '--output', str(snapshot), timeout=30)
         finally:
             last = evidence.calls[-1]
             report['diagnostic_exit'] = last.get('exit')
-        require(json.loads(snapshot.read_text())['snapshot'] == 'PASS', 'Invalid snapshot verdict')
+        validate_snapshot(json.loads(snapshot.read_text()), expected, manifest_digest)
         report['diagnostic'] = 'PASS'
     finally:
         try:
             cleanup(evidence, name, label, cid, report)
-        except (ValueError, OSError, KeyError, TypeError, subprocess.SubprocessError) as error:
+        except (ValueError, OSError, KeyError, TypeError, subprocess.SubprocessError, KeyboardInterrupt) as error:
             report['cleanup_errors'].append(str(error))
             report['cleanup'] = 'FAIL'
 

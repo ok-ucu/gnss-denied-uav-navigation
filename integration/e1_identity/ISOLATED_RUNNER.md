@@ -29,3 +29,13 @@ unconfirmed; recover via the recorded ownership label after verifying ownership.
 E1 stays NOT TESTED. This runner is intentionally limited to synthetic workers.
 A real E1 process plan requires independent review of scope and evidence plus
 separate runtime authorization.
+
+Before starting the created container, the runner disables image healthchecks
+and verifies the effective image, name, ID, ownership label, entrypoint,
+arguments, isolation settings and absence of mounts or volumes. A snapshot
+must include matching manifest and process identities. Resource removal and
+clean process termination are reported separately. An interruption during stop
+or evidence collection is recorded as cleanup failure; the runner attempts to
+finish removal of the verified owned resource. If ownership discovery or
+removal itself is interrupted, recovery remains unconfirmed. Reconciliation on
+a later invocation must independently verify the saved name, token and ID.
