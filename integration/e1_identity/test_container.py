@@ -23,16 +23,19 @@ def run(image):
             (params/name).write_text(f'# synthetic {name}\n')
         paths = [f'/fixture/{name}' for name in ('one.parm', 'two.parm')]
         library = '/usr/lib/x86_64-linux-gnu/libc.so.6'
-        cid = command('docker', 'create', '--pull=never', '--name', name,
-                      '--network', 'none', '--ipc', 'private', '--cap-drop', 'ALL',
-                      '--read-only', '--security-opt', 'no-new-privileges',
-                      '--user', f'{os.getuid()}:{os.getgid()}',
-                      '--mount', f'type=bind,src={params},dst=/fixture,readonly',
-                      '--entrypoint', '/usr/bin/python3', image, '-c',
-                      'import time; time.sleep(120)', '--defaults', ','.join(paths)).strip()
-        require(DIGEST.fullmatch(cid), 'Docker did not return an immutable fixture ID')
-        print(f'fixture_container={cid}', flush=True)
+        token = uuid.uuid4().hex
+        label = f'org.e1.fixture={token}'
+        cid = None
         try:
+            cid = command('docker', 'create', '--pull=never', '--name', name, '--label', label,
+                          '--network', 'none', '--ipc', 'private', '--cap-drop', 'ALL',
+                          '--read-only', '--security-opt', 'no-new-privileges',
+                          '--user', f'{os.getuid()}:{os.getgid()}',
+                          '--mount', f'type=bind,src={params},dst=/fixture,readonly',
+                          '--entrypoint', '/usr/bin/python3', image, '-c',
+                          'import time; time.sleep(120)', '--defaults', ','.join(paths)).strip()
+            require(DIGEST.fullmatch(cid), 'Docker did not return an immutable fixture ID')
+            print(f'fixture_container={cid}', flush=True)
             command('docker', 'cp', '-L', f'{cid}:/usr/bin/python3', str(scratch/'exe'))
             command('docker', 'cp', f'{cid}:{library}', str(scratch/'libc'))
             command('docker', 'start', cid)
@@ -48,27 +51,46 @@ def run(image):
                      ('wrong-exe', dict(data, exe_sha256='0'*64), 'Executable SHA-256 mismatch'),
                      ('wrong-order', dict(data, parameter_files=data['parameter_files'][::-1]),
                       'Parameter file order or --defaults syntax mismatch')]
-            for name, expected, error in cases:
+            for case, expected, error in cases:
                 manifest.write_text(json.dumps(expected))
-                output = scratch/f'{name}.json'
+                output = scratch/f'{case}.json'
                 result = subprocess.run([sys.executable, '-B',
                     str(Path(__file__).with_name('inspect_identity.py')), '--manifest', str(manifest),
                     '--manifest-sha256', sha(manifest), '--output', str(output)], timeout=25)
                 report = json.loads(output.read_text())
-                print(f'{name} exit={result.returncode}: {json.dumps(report)}', flush=True)
-                require(result.returncode == int(error is not None), f'Unexpected diagnostic exit: {name}')
+                print(f'{case} exit={result.returncode}: {json.dumps(report)}', flush=True)
+                require(result.returncode == int(error is not None), f'Unexpected diagnostic exit: {case}')
                 if error:
                     require(report['error'] == error, 'Wrong rejection cause')
                 else:
                     require(report['libraries'][library]['sha256'] == data['libraries'][library]
                             and report['parameter_files'] == data['parameter_files'], 'Incomplete report')
         finally:
-            command('docker', 'rm', '-f', cid)
-            # A successful daemon listing must confirm disappearance, not just an inspect error.
-            require(cid not in command('docker', 'ps', '-aq', '--no-trunc',
-                                       '--filter', f'id={cid}').splitlines(),
-                    'Fixture container survived cleanup')
-            print('fixture_cleanup=PASS', flush=True)
+            cleanup_fixture(name, label, cid)
+
+
+def cleanup_fixture(name, label, cid):
+    def owned_ids():
+        return command('docker', 'ps', '-aq', '--no-trunc',
+                       '--filter', f'label={label}').splitlines()
+
+    ids = owned_ids()
+    require(len(ids) <= 1, 'Fixture ownership is ambiguous')
+    if not ids:
+        require(cid is not None and DIGEST.fullmatch(cid),
+                'Fixture cleanup unconfirmed: create response and owned ID unavailable')
+        print('fixture_cleanup=PASS already absent', flush=True)
+        return
+    owned_id, = ids
+    require(DIGEST.fullmatch(owned_id) and (cid is None or owned_id == cid),
+            'Fixture ownership ID mismatch')
+    record, = json.loads(command('docker', 'container', 'inspect', owned_id))
+    key, token = label.split('=', 1)
+    require(record['Id'] == owned_id and record['Name'] == '/' + name and
+            record['Config']['Labels'].get(key) == token, 'Fixture ownership not confirmed')
+    command('docker', 'rm', '-f', owned_id)
+    require(not owned_ids(), 'Fixture container survived cleanup')
+    print('fixture_cleanup=PASS', flush=True)
 
 
 if __name__ == '__main__':

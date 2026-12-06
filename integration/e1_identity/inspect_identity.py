@@ -9,6 +9,7 @@ import re
 import stat
 import subprocess
 import sys
+import tempfile
 
 DIGEST = re.compile(r'[a-f0-9]{64}')
 MAX_BYTES = 256 * 1024 * 1024
@@ -20,7 +21,16 @@ def require(condition, reason):
 
 
 def command(*args):
-    return subprocess.run(args, check=True, capture_output=True, text=True, timeout=8).stdout
+    env = None
+    if args[0] == 'docker':
+        # Never use the caller's Docker context or remote endpoint.
+        endpoint = '/var/run/docker.sock'
+        require(stat.S_ISSOCK(os.stat(endpoint).st_mode), 'Local Docker socket unavailable')
+        args = ('docker', '--host', 'unix://' + endpoint, *args[1:])
+        env = {k: v for k, v in os.environ.items() if k not in
+               {'DOCKER_HOST', 'DOCKER_CONTEXT', 'DOCKER_TLS_VERIFY', 'DOCKER_CERT_PATH'}}
+    return subprocess.run(args, check=True, capture_output=True, text=True,
+                          timeout=8, env=env).stdout
 
 
 def sha(path, device_inode=None):
@@ -76,11 +86,76 @@ def docker_state(container_id, expected):
                     for m in record['Mounts'])
     intended = sorted((m['destination'], m['source'], 'bind', False) for m in expected['mounts'])
     require(mounts == intended, 'Mount identity mismatch (only declared read-only binds allowed)')
+    for _, source, _, _ in mounts:
+        check_bind_source(source)
     pid = expected.get('host_pid', state['Pid'])
     require(type(pid) is int and pid > 0, 'Invalid host PID')
     members = command('docker', 'top', container_id, '-eo', 'pid').splitlines()[1:]
     require(str(pid) in {line.strip() for line in members}, 'PID is not a container member')
     return state['Pid'], state['StartedAt'], pid, mounts
+
+
+def check_cgroup(proc, cid):
+    groups = [line.split(':', 2)[2] for line in (proc / 'cgroup').read_text().splitlines()]
+    require(any(cid in group.split('/') or f'docker-{cid}.scope' in group.split('/')
+                for group in groups), 'Local procfs cgroup does not match container ID')
+
+
+def interfaces(proc):
+    names = sorted(line.split(':', 1)[0].strip()
+                   for line in (proc / 'net/dev').read_text().splitlines()[2:])
+    require(names == ['lo'], 'Process namespace has non-loopback interfaces')
+    return names
+
+
+def decode_mount_field(field):
+    return re.sub(r'\\([0-7]{3})', lambda m: chr(int(m[1], 8)), field)
+
+
+def check_bind_source(source):
+    host = Path(container_path(source))
+    require(host != Path('/') and host.resolve(strict=True) == host,
+            f'Unsupported root or symlinked bind source: {source}')
+    host_stat = host.lstat()
+    # Conservative policy: the approved bind may only expose directories and regular files.
+    pending = [host]
+    visited = 0
+    while pending:
+        path = pending.pop()
+        visited += 1
+        require(visited <= 4096, f'Bind inventory exceeds inspection limit: {source}')
+        info = path.lstat()
+        require(info.st_dev == host_stat.st_dev and
+                (stat.S_ISREG(info.st_mode) or stat.S_ISDIR(info.st_mode)),
+                f'Unsupported bind entry (socket, device, symlink or sub-filesystem): {path}')
+        if stat.S_ISDIR(info.st_mode):
+            with os.scandir(path) as children:
+                for child in children:
+                    require(visited + len(pending) < 4096,
+                            f'Bind inventory exceeds inspection limit: {source}')
+                    pending.append(Path(child.path))
+
+
+def inspect_mounts(proc, mounts):
+    effective = {}
+    for line in (proc / 'mountinfo').read_text().splitlines():
+        fields = line.split(' - ', 1)[0].split()
+        effective.setdefault(decode_mount_field(fields[4]), []).append(fields[:6])
+    for destination, source, _, _ in mounts:
+        container_path(source)
+        require(source != '/' and destination != '/', 'Root bind mounts are unsupported')
+        entries = effective.get(destination, [])
+        require(len(entries) == 1 and 'ro' in entries[0][5].split(','),
+                f'Missing, ambiguous or writable effective mount: {destination}')
+        require(not any(path.startswith(destination + '/') for path in effective),
+                f'Nested effective mount under {destination}')
+        host = Path(source)
+        require(host.resolve(strict=True) == host, f'Bind source has symlink aliases: {source}')
+        target = proc / 'root' / destination.lstrip('/')
+        host_stat, target_stat = host.lstat(), target.stat()
+        require((host_stat.st_dev, host_stat.st_ino) == (target_stat.st_dev, target_stat.st_ino),
+                f'Effective mount does not match bind source: {destination}')
+    return {destination: effective[destination][0] for destination, *_ in mounts}
 
 
 def start_time(proc):
@@ -131,16 +206,17 @@ def inspect(expected, result):
         require(DIGEST.fullmatch(digest), 'Invalid SHA-256 in expectations')
 
     state = docker_state(cid, expected)
-    _, started, pid, mounts = state
+    init_pid, started, pid, mounts = state
     proc = Path('/proc') / str(pid)
     initial = start_time(proc)
-    interfaces = sorted(line.split(':', 1)[0].strip()
-                        for line in (proc / 'net/dev').read_text().splitlines()[2:])
-    require(interfaces == ['lo'], 'Process namespace has non-loopback interfaces')
+    check_cgroup(Path('/proc') / str(init_pid), cid)
+    check_cgroup(proc, cid)
+    initial_interfaces = interfaces(proc)
+    effective_mounts = inspect_mounts(proc, mounts)
     argv = (proc / 'cmdline').read_bytes().rstrip(b'\0').decode().split('\0')
     result.update(container_id=cid, image_id=expected['image_id'], pid=pid,
-                  started_at=started, process_start_ticks=initial, network_interfaces=interfaces,
-                  mounts=mounts, argv=argv, exe_sha256=sha(proc / 'exe'))
+                  started_at=started, process_start_ticks=initial, network_interfaces=initial_interfaces,
+                  mounts=mounts, effective_mounts=effective_mounts, argv=argv, exe_sha256=sha(proc / 'exe'))
     require(result['exe_sha256'] == expected['exe_sha256'], 'Executable SHA-256 mismatch')
     result['libraries'] = collect_libraries(proc, libraries)
     # The diagnostic verifies the exact '--defaults VALUE' form used by the launcher.
@@ -159,6 +235,13 @@ def inspect(expected, result):
             and (proc / 'cmdline').read_bytes().rstrip(b'\0').decode().split('\0') == argv
             and collect_libraries(proc, libraries) == result['libraries'],
             'Process, mappings or container changed during inspection')
+    check_cgroup(proc, cid)
+    require(interfaces(proc) == initial_interfaces, 'Network interfaces changed during inspection')
+    require(inspect_mounts(proc, mounts) == effective_mounts, 'Effective mounts changed during inspection')
+    for item in result['parameter_files']:
+        require(sha(proc / 'root' / item['path'].lstrip('/')) == item['sha256'],
+                f"Parameter file changed during inspection: {item['path']}")
+    require(start_time(proc) == initial, 'Process changed during final inspection')
 
 
 def main(argv=None):
@@ -171,9 +254,16 @@ def main(argv=None):
               'full_window_vision_egress': 'NOT TESTED',
               'applied_parameters': 'NOT TESTED', 'disarmed_heartbeat': 'NOT TESTED',
               'target_cleanup': 'NOT TESTED'}
-    with args.output.open('x') as output:
+    if os.path.lexists(args.output):
+        raise FileExistsError(args.output)
+    with tempfile.NamedTemporaryFile(mode='w', dir=args.output.parent, delete=False) as output:
+        temporary = Path(output.name)
+    try:
         try:
-            with args.manifest.open('rb') as manifest:
+            fd = os.open(args.manifest, os.O_RDONLY | os.O_NONBLOCK | os.O_CLOEXEC)
+            with os.fdopen(fd, 'rb') as manifest:
+                require(stat.S_ISREG(os.fstat(manifest.fileno()).st_mode),
+                        'Manifest must be a regular file')
                 raw = manifest.read(1024 * 1024 + 1)
             require(len(raw) <= 1024 * 1024, 'Manifest exceeds inspection limit')
             actual = hashlib.sha256(raw).hexdigest()
@@ -188,8 +278,10 @@ def main(argv=None):
             if isinstance(error, subprocess.CalledProcessError):
                 result['command_exit'] = error.returncode
                 result['command_stderr'] = error.stderr
-        json.dump(result, output, indent=2)
-        output.write('\n')
+        temporary.write_text(json.dumps(result, indent=2) + '\n')
+        os.link(temporary, args.output)  # Atomic publication without replacing another report.
+    finally:
+        temporary.unlink()
     return int(result['snapshot'] != 'PASS')
 
 
