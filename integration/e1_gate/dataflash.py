@@ -127,6 +127,9 @@ def analyze(data, expected, origin, required_files, *, min_span_s):
     vision_rows = 0
     first_us = last_us = None
     dropped = 0
+    drop_samples = 0
+    parse_error = None
+    stats = dict(bytes=len(data), skipped_bytes=None, truncated_tail=None)
     reader = read(data)
     while True:
         try:
@@ -134,13 +137,22 @@ def analyze(data, expected, origin, required_files, *, min_span_s):
         except StopIteration as stop:
             stats = stop.value
             break
+        except (ValueError, KeyError, struct.error) as exc:
+            parse_error = str(exc)
+            break
         counts[name] = counts.get(name, 0) + 1
         stamp = row.get('TimeUS')
         if isinstance(stamp, int):
             first_us = stamp if first_us is None else min(first_us, stamp)
             last_us = stamp if last_us is None else max(last_us, stamp)
         if name == 'PARM':
-            params[row['Name']] = row['Value']
+            key, value = row.get('Name'), row.get('Value')
+            if (not isinstance(key, str) or not key or
+                    not isinstance(value, (int, float)) or not math.isfinite(value) or
+                    abs(value) > 3.4028234663852886e38):
+                parse_error = 'PARM record lacks a valid Name or float32 Value'
+                break
+            params[key] = value
         elif name.startswith(VISION_PREFIX):
             vision_rows += 1
         elif name == 'EV' and row.get('Id') == EV_ARMED:
@@ -148,7 +160,12 @@ def analyze(data, expected, origin, required_files, *, min_span_s):
         elif name == 'ARM' and row.get('ArmState') == 1:
             armed_events.append(stamp)
         elif name == 'DSF':
-            dropped += int(row.get('Dp', 0) or 0)
+            count = row.get('Dp')
+            if not isinstance(count, int) or count < 0:
+                parse_error = 'DSF record lacks a valid Dp count'
+                break
+            drop_samples += 1
+            dropped += count
         elif name == 'MSG' and len(texts) < 64:
             texts.append(row.get('Message'))
     mismatched, missing_required, missing_optional = {}, [], []
@@ -169,9 +186,16 @@ def analyze(data, expected, origin, required_files, *, min_span_s):
         zero_vision_rows=vision_rows == 0,
         never_armed=not armed_events,
     )
+    checks = {key: 'PASS' if value else 'FAIL' for key, value in checks.items()}
+    if not drop_samples and not parse_error:
+        checks['log_no_drops'] = 'NOT TESTED'
+    if parse_error:
+        checks = dict.fromkeys(checks, 'NOT TESTED')
+        checks['log_parsed'] = 'FAIL'
+    status = 'FAIL' if 'FAIL' in checks.values() else (
+        'NOT TESTED' if 'NOT TESTED' in checks.values() else 'PASS')
     return dict(
-        status='PASS' if all(checks.values()) else 'FAIL',
-        checks={k: 'PASS' if v else 'FAIL' for k, v in checks.items()},
+        status=status, checks=checks, parse_error=parse_error, drop_samples=drop_samples,
         stats=stats, counts=counts, span_s=span_s, first_time_us=first_us, last_time_us=last_us,
         dropped_blocks=dropped, vision_rows=vision_rows, armed_events=armed_events,
         viso_type=viso_type, parameter_count=len(params), mismatched=mismatched,

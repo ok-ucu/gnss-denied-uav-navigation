@@ -251,6 +251,8 @@ def parse_live_identity(text):
     for line in text.splitlines():
         if line.startswith('### '):
             current = line[4:].strip()
+            if current in sections:
+                raise ValueError('Duplicate identity section: ' + current)
             sections[current] = []
         elif current:
             sections[current].append(line)
@@ -258,8 +260,12 @@ def parse_live_identity(text):
     files = {}
     for line in sections.get('param_sha', []):
         parts = line.split()
-        if len(parts) == 2:
-            files[parts[1]] = parts[0]
+        if len(parts) != 2 or not re.fullmatch('[0-9a-f]{64}', parts[0]):
+            raise ValueError('Malformed parameter digest row')
+        digest, path = parts
+        if path in files:
+            raise ValueError('Duplicate parameter digest: ' + path)
+        files[path] = digest
     stat = ' '.join(sections.get('stat', []))
     return dict(exe_sha256=exe[0] if exe else None,
                 exe_link=(sections.get('exe_link') or [None])[0],
@@ -313,11 +319,49 @@ def established_on_fcu_ports(proc_net_tcp):
     return counts
 
 
+def heartbeat_status(code, output, expected_system, expected_component):
+    if code != 0:
+        return 'NOT TESTED' if code == 'timeout' else 'FAIL'
+    try:
+        witness = json.loads(output)
+    except ValueError:
+        return 'NOT TESTED'
+    if not isinstance(witness, dict):
+        return 'NOT TESTED'
+    if witness.get('status') == 'FAIL' or witness.get('error'):
+        return 'FAIL'
+    if (witness.get('status') != 'PASS' or
+            witness.get('expected_system') != expected_system or
+            witness.get('expected_component') != expected_component or
+            type(witness.get('heartbeats')) is not int or witness['heartbeats'] <= 0):
+        return 'NOT TESTED'
+    return 'PASS'
+
+
+def tcp_snapshot(code, output):
+    if code != 0:
+        return None
+    headers = 0
+    for line in output.splitlines():
+        fields = line.split()
+        if not fields:
+            continue
+        if fields[0] == 'sl' and {'local_address', 'st'} <= set(fields):
+            headers += 1
+        elif (not headers or len(fields) < 4 or
+              not re.fullmatch(r'[0-9]+:', fields[0]) or
+              any(not re.fullmatch(r'(?:[0-9A-Fa-f]{8}|[0-9A-Fa-f]{32}):[0-9A-Fa-f]{4}', address)
+                  for address in fields[1:3]) or
+              not re.fullmatch(r'[0-9A-Fa-f]{2}', fields[3])):
+            return None
+    return established_on_fcu_ports(output) if headers == 2 else None
+
+
 def verdict(criteria):
     values = list(criteria.values())
     if any(v == 'FAIL' for v in values):
         return 'FAIL', 1
-    if all(v == 'PASS' for v in values):
+    if values and all(v == 'PASS' for v in values):
         return 'PASS', 0
     return 'NOT TESTED', 2
 
@@ -360,7 +404,8 @@ def execute(run, plan, manifest, approval, git):
         audit.flush()
         if check and code != 0:
             raise Blocked('%s failed (exit %s); evidence retained' % (label, code))
-        return (evidence / (label + '.txt')).read_text()
+        output = (evidence / (label + '.txt')).read_text()
+        return output if check else (code, output)
 
     for kind, name in list(names.items()) + [('network', plan['network'])]:
         obj = 'network' if kind == 'network' else 'container'
@@ -394,7 +439,8 @@ def execute(run, plan, manifest, approval, git):
         for item in manifest['parameters']['load_order'][:2]:
             call(['docker', 'exec', names['fcu'], 'cat', item['path']], 'param-' + Path(item['path']).stem)
         errors = check_live_identity(first, manifest)
-        criteria['E1.3_live_identity'] = 'FAIL' if errors else 'PASS'
+        if errors:
+            criteria['E1.3_live_identity'] = 'FAIL'
         result['errors'] += errors
         heartbeat, sockets = [], []
         deadline = time.monotonic() + hold_s
@@ -402,28 +448,36 @@ def execute(run, plan, manifest, approval, git):
         while time.monotonic() < deadline:
             index += 1
             label = 'heartbeat-%02d' % index
-            out = call(['docker', 'exec', names['physics'], 'bash', '-lc',
+            code, out = call(['docker', 'exec', names['physics'], 'bash', '-lc',
                         'python3 -B /opt/integration/linux_gpu/verified_disarmed.py '
                         '--expected-system %d --expected-component %d --duration %d '
                         '--directory /run/integration/evidence/%s' % (
                             manifest['e1']['expected_system'], manifest['e1']['expected_component'],
                             window_s, label)], label, window_s + 20, check=False)
-            ok = '"status": "PASS"' in out
-            heartbeat.append(ok)
-            tcp = call(['docker', 'exec', names['fcu'], 'cat', '/proc/net/tcp', '/proc/net/tcp6'],
+            heartbeat.append(heartbeat_status(
+                code, out, manifest['e1']['expected_system'], manifest['e1']['expected_component']))
+            code, tcp = call(['docker', 'exec', names['fcu'], 'cat', '/proc/net/tcp', '/proc/net/tcp6'],
                        'sockets-%02d' % index, 10, check=False)
-            sockets.append(established_on_fcu_ports(tcp))
+            sockets.append(tcp_snapshot(code, tcp))
         result['heartbeat_windows'] = heartbeat
         result['fcu_port_connections'] = sockets
-        criteria['E1.6_disarmed_heartbeat'] = 'PASS' if heartbeat and all(heartbeat) else 'FAIL'
-        last = parse_live_identity(call(probe, 'fcu-live-identity-end'))
-        if last['pid1_starttime'] != first['pid1_starttime'] or last['exe_sha256'] != first['exe_sha256']:
-            criteria['E1.3_live_identity'] = 'FAIL'
-            result['errors'].append('FCU process restarted or changed during the window')
-        foreign = [s for s in sockets if s[5762] or s[5763] or s[5760] > 1]
+        criteria['E1.6_disarmed_heartbeat'] = verdict(dict(enumerate(heartbeat)))[0]
+        if not sockets or any(snapshot is None for snapshot in sockets):
+            result['errors'].append('TCP snapshot evidence is incomplete')
+        else:
+            result['tcp_evidence_complete'] = True
+        foreign = [row for row in sockets if row is not None and
+                   (row[5762] or row[5763] or row[5760] > 1)]
         if foreign:
             result['errors'].append('unexpected connections to FCU serial ports: %s' % foreign)
             result['foreign_fcu_connections'] = foreign
+        criteria['E1.3_live_identity'] = 'NOT TESTED' if not errors else 'FAIL'
+        last = parse_live_identity(call(probe, 'fcu-live-identity-end'))
+        final_errors = check_live_identity(last, manifest)
+        if last['pid1_starttime'] != first['pid1_starttime']:
+            final_errors.append('FCU PID 1 start time changed during the window')
+        criteria['E1.3_live_identity'] = 'FAIL' if errors or final_errors else 'PASS'
+        result['errors'].extend(final_errors)
     except Blocked as exc:
         result['errors'].append(str(exc))
     except Exception as exc:  # observed violation or tool failure; evidence retained
@@ -432,6 +486,8 @@ def execute(run, plan, manifest, approval, git):
         cleanup_errors = []
         if attempted:
             try:
+                if not initial:
+                    raise Blocked('original container IDs unavailable; no stop attempted')
                 from linux_gpu.run_source_runtime import stop_owned
                 cleanup_errors = stop_owned(list(names.values()), plan['project'], evidence,
                                             lambda cmd, label, timeout=30: call(cmd, label, timeout),
@@ -447,7 +503,8 @@ def execute(run, plan, manifest, approval, git):
                                       'label=com.docker.compose.project=' + plan['project'],
                                       '--format', '{{.ID}} {{.Names}} {{.Status}}'],
                                      capture_output=True, text=True, timeout=10)
-            result['owned_after_stop'] = residue.stdout.splitlines()
+            result['owned_after_stop'] = dict(exit=residue.returncode, rows=residue.stdout.splitlines(),
+                                              stderr=residue.stderr)
             volumes = subprocess.run(['docker', 'volume', 'ls', '--filter',
                                       'label=com.docker.compose.project=' + plan['project'],
                                       '--format', '{{.Name}}'], capture_output=True, text=True, timeout=10)
@@ -455,7 +512,14 @@ def execute(run, plan, manifest, approval, git):
         except Exception as exc:
             result['owned_after_stop_error'] = str(exc)
         audit.close()
-    analyse_fcu_state(run, manifest, result, criteria)
+    try:
+        analyse_fcu_state(run, manifest, result, criteria)
+    except (OSError, ValueError, OverflowError) as exc:
+        result['errors'].append('DataFlash or FCU state evidence unavailable: ' + str(exc))
+    if result.get('foreign_fcu_connections'):
+        criteria['E1.7_zero_vision_ingress'] = 'FAIL'
+    elif criteria['E1.7_zero_vision_ingress'] == 'PASS' and not result.get('tcp_evidence_complete'):
+        criteria['E1.7_zero_vision_ingress'] = 'NOT TESTED'
     status, code = verdict(criteria)
     result['e1'] = status
     (run / 'E1_RESULT.json').write_text(json.dumps(result, indent=2, default=str) + '\n')
@@ -517,7 +581,8 @@ def analyse_fcu_state(run, manifest, result, criteria):
     integrity = (all(c[k] == 'PASS' for k in ('log_parsed', 'log_span', 'log_no_drops', 'parameters_logged'))
                  and c['log_covers_witness_window'] != 'FAIL')
     if not integrity:
-        return  # E1.4 and E1.7 stay NOT TESTED: the witness itself is incomplete.
+        result['errors'].append('DataFlash integrity incomplete: ' + str(report.get('parse_error') or c))
+        return
     criteria['E1.4_parameters_applied'] = c['applied_parameters_match']
     if c['zero_vision_rows'] == 'FAIL' or c['never_armed'] == 'FAIL':
         criteria['E1.7_zero_vision_ingress'] = 'FAIL'
