@@ -1,0 +1,12 @@
+test_bad_clock_evidence_returns_structured_hold (test_matched_physics.ClockMetadataTests.test_bad_clock_evidence_returns_structured_hold) ... ok
+test_default_metadata_is_unknown_and_old_evidence_not_overwritten (test_matched_physics.ClockMetadataTests.test_default_metadata_is_unknown_and_old_evidence_not_overwritten) ... ok
+test_explicit_json_topology_is_static_scope_and_remains_hold (test_matched_physics.ClockMetadataTests.test_explicit_json_topology_is_static_scope_and_remains_hold) ... ok
+test_invalid_fcu_rtt_and_topology_do_not_produce_fit (test_matched_physics.ClockMetadataTests.test_invalid_fcu_rtt_and_topology_do_not_produce_fit) ... ok
+test_missing_clock_samples_return_hold (test_matched_physics.ClockMetadataTests.test_missing_clock_samples_return_hold) ... ok
+test_pause_review_reports_invalid_and_missing_inputs (test_matched_physics.ClockMetadataTests.test_pause_review_reports_invalid_and_missing_inputs) ... ok
+test_pause_window_without_samples_cannot_prove_zero_progress (test_matched_physics.ClockMetadataTests.test_pause_window_without_samples_cannot_prove_zero_progress) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.010s
+
+OK
