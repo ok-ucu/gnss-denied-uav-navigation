@@ -58,7 +58,7 @@ class ResultTests(unittest.TestCase):
         return path
 
     def test_source_checks(self):
-        passing = [dict(name='c%d' % i, status='PASS') for i in range(62)]
+        passing = [dict(name=name, status='PASS') for name in sorted(e2.EXPECTED_CHECK_IDS)]
         with tempfile.TemporaryDirectory() as tmp:
             self.assertEqual(e2.source_checks(self.write(tmp, dict(checks=passing)))[0], 'PASS')
             failing = copy.deepcopy(passing)
@@ -66,6 +66,38 @@ class ResultTests(unittest.TestCase):
             self.assertEqual(e2.source_checks(self.write(tmp, dict(checks=failing)))[0], 'FAIL')
             self.assertEqual(e2.source_checks(self.write(tmp, dict(checks=passing[:61])))[0], 'NOT TESTED')
         self.assertEqual(e2.source_checks('/nonexistent/SOURCE_RESULT.json')[0], 'NOT TESTED')
+
+    def test_duplicate_and_conflicting_criteria(self):
+        passing = [dict(name=name, status='PASS') for name in sorted(e2.EXPECTED_CHECK_IDS)]
+        for status in ('PASS', 'FAIL'):
+            with self.subTest(status=status), tempfile.TemporaryDirectory() as tmp:
+                checks = passing[:-1] + [dict(passing[0], status=status)]
+                verdict, detail = e2.source_checks(self.write(tmp, dict(checks=checks)))
+                self.assertEqual(verdict, 'NOT TESTED')
+                self.assertIn('Duplicate criterion', detail)
+
+    def test_unexpected_criterion_cannot_replace_missing_check(self):
+        passing = [dict(name=name, status='PASS') for name in sorted(e2.EXPECTED_CHECK_IDS)]
+        passing[-1] = dict(name='unexpected_fixture_id', status='PASS')
+        with tempfile.TemporaryDirectory() as tmp:
+            verdict, detail = e2.source_checks(self.write(tmp, dict(checks=passing)))
+            self.assertEqual(verdict, 'NOT TESTED')
+            self.assertIn('missing=', detail)
+            self.assertIn('unexpected_fixture_id', detail)
+
+    def test_invalid_checks_schema(self):
+        cases = (None, [], {}, {'checks': None}, {'checks': {}}, {'checks': 'PASS'},
+                 {'checks': [None]}, {'checks': [{}]},
+                 {'checks': [{'name': [], 'status': 'PASS'}]},
+                 {'checks': [{'name': 'capture_bounds'}]},
+                 {'checks': [{'name': 'capture_bounds', 'status': 'OK'}]})
+        with tempfile.TemporaryDirectory() as tmp:
+            for data in cases:
+                with self.subTest(data=data):
+                    self.assertEqual(e2.source_checks(self.write(tmp, data))[0], 'NOT TESTED')
+            broken = Path(tmp) / 'r.json'
+            broken.write_text('{')
+            self.assertEqual(e2.source_checks(broken)[0], 'NOT TESTED')
 
     def test_runtime_status(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -162,6 +194,31 @@ class MainTests(unittest.TestCase):
                 gate.check_approval(path, commit='a' * 40, manifest_sha=DIGEST, scope='E2')
             path.write_text(json.dumps(dict(record, scope='E2')))
             self.assertEqual(gate.check_approval(path, commit='a' * 40, manifest_sha=DIGEST, scope='E2')['scope'], 'E2')
+
+    def test_malformed_source_checks_preserve_final_report(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            (run / 'artifacts').mkdir()
+            evidence = run / 'evidence'
+            (evidence / 'source-probe').mkdir(parents=True)
+            (evidence / 'source-probe/SOURCE_RESULT.json').write_text('{"checks": null}')
+
+            def fake_compose(cmd, *, stdout, check):
+                stdout.write(e2.R1_PARAM)
+
+            with patch.object(gate, 'git_identity', return_value={'commit': 'synthetic'}), \
+                 patch.object(gate, 'check_approval', return_value={
+                     'sha256': 'synthetic', 'reference': 'fixture', 'max_runs': 1}), \
+                 patch.object(gate, 'RUNS', run), \
+                 patch.object(e2, 'prepare', return_value=(run, {}, ['synthetic-compose'])), \
+                 patch.object(e2.subprocess, 'run', side_effect=fake_compose), \
+                 patch.object(e2.signal, 'signal'), \
+                 patch('linux_gpu.run_source_runtime.execute'):
+                self.assertEqual(e2.main(self.ARGS + ['--execute']), 2)
+            report = json.loads((run / 'E2_RESULT.json').read_text())
+            self.assertEqual(report['criteria']['E2.3_source_checks_62'], 'NOT TESTED')
+            self.assertEqual(report['e2_run'], 'NOT TESTED')
+            self.assertIn('checks must be a list', report['source'])
 
     def test_prepare_only_writes_r1_override(self):
         with tempfile.TemporaryDirectory() as tmp:

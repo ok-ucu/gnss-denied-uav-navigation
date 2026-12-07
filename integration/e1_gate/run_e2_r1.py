@@ -32,7 +32,71 @@ import run_e1_gate as gate  # noqa: E402
 CAMERA_COMPOSE = INTEGRATION / 'linux_gpu/camera.compose.yaml'
 V9_PARAM = '/run/integration/artifacts/camera.parm'
 R1_PARAM = '/run/integration/artifacts/externalnav.parm'
-EXPECTED_CHECKS = 62
+# Successful SOURCE_RESULT.json contract of vio_source_probe.analyze (62 checks).
+EXPECTED_CHECK_IDS = frozenset((
+    'collection_exits_and_cleanup',
+    'phases_complete',
+    'phase_order',
+    'camera_shape_preserved',
+    'witness_health',
+    'expected_disarmed_heartbeat_evidence',
+    'witness_covers_phases',
+    'capture_bounds',
+    'isolated_profile_enabled',
+    'publication_limit_unchanged',
+    'worker_health',
+    'profile_complete',
+    'no_record_overflow',
+    'no_recovery_or_imu_gap',
+    'one_clock_publisher',
+    'source_and_independent_messages',
+    'stamp_order_unique',
+    'independent_delivery',
+    'independent_data_valid',
+    'source_rows_match_publications',
+    'publication_checks',
+    'no_post_ready_clock_errors',
+    'publication_host_order',
+    'publication_availability',
+    'subscriber_host_order',
+    'subscriber_availability',
+    'bounded_readiness_and_observation',
+    'ipc_trace_present',
+    'no_publication_while_gate_blocked',
+    'before_camera_present',
+    'before_camera_order',
+    'before_clock_present',
+    'before_clock_order',
+    'before_imu_present',
+    'before_imu_order',
+    'before_resources_present',
+    'before_cpu_stat_available',
+    'on_camera_present',
+    'on_camera_order',
+    'on_clock_present',
+    'on_clock_order',
+    'on_imu_present',
+    'on_imu_order',
+    'on_resources_present',
+    'on_cpu_stat_available',
+    'after_camera_present',
+    'after_camera_order',
+    'after_clock_present',
+    'after_clock_order',
+    'after_imu_present',
+    'after_imu_order',
+    'after_resources_present',
+    'after_cpu_stat_available',
+    'imu_order_and_max_gap',
+    'ros_clock_order',
+    'imu_ipc_receipt_order',
+    'clock_ipc_receipt_order',
+    'evidence_clocks.jsonl',
+    'evidence_native_imu.jsonl',
+    'evidence_ros_camera.jsonl',
+    'evidence_native_camera.jsonl',
+    'evidence_process_load.json',
+))
 SERIES = dict(short_runs=3, short_duration_s=60, long_runs=1, long_duration_s=300)
 
 
@@ -94,13 +158,31 @@ def prepare(args, manifest, approval_sha):
 def source_checks(path):
     """(status, detail) for the probe's own SOURCE_RESULT.json."""
     try:
-        checks = json.loads(Path(path).read_text())['checks']
-    except (OSError, ValueError, KeyError) as exc:
+        result = json.loads(Path(path).read_text())
+    except (OSError, ValueError) as exc:
         return 'NOT TESTED', 'SOURCE_RESULT unavailable: %s' % exc
-    failed = [c.get('name') for c in checks if c.get('status') != 'PASS']
-    if len(checks) != EXPECTED_CHECKS:
-        return ('FAIL' if failed else 'NOT TESTED'), '%d checks, expected %d' % (len(checks), EXPECTED_CHECKS)
-    return ('FAIL', 'failed: %s' % failed) if failed else ('PASS', '62/62')
+    if not isinstance(result, dict) or not isinstance(result.get('checks'), list):
+        return 'NOT TESTED', 'SOURCE_RESULT checks must be a list'
+    statuses = {}
+    for index, row in enumerate(result['checks']):
+        if not isinstance(row, dict):
+            return 'NOT TESTED', 'Invalid check record at index %d' % index
+        name, status = row.get('name'), row.get('status')
+        if not isinstance(name, str) or not name:
+            return 'NOT TESTED', 'Invalid check name at index %d' % index
+        if name in statuses:
+            return 'NOT TESTED', 'Duplicate criterion: ' + name
+        if status not in ('PASS', 'FAIL'):
+            return 'NOT TESTED', 'Invalid status for criterion: ' + name
+        statuses[name] = status
+    failed = sorted(name for name, status in statuses.items() if status == 'FAIL')
+    if failed:
+        return 'FAIL', 'failed: %s' % failed
+    missing = sorted(EXPECTED_CHECK_IDS - statuses.keys())
+    unexpected = sorted(statuses.keys() - EXPECTED_CHECK_IDS)
+    if missing or unexpected:
+        return 'NOT TESTED', 'Criterion IDs differ: missing=%s; unexpected=%s' % (missing, unexpected)
+    return 'PASS', '62/62'
 
 
 def runtime_status(path):
