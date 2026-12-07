@@ -20,3 +20,9 @@ E1–E5 criteria and admission rules: [AMD64_R1_DECISIONS_UK.md](AMD64_R1_DECISI
 
 No transport/MAVROS/VIO, MAVLink writes, ARM/mode/PARAM_SET, image build/pull or
 resource removal. Admission flags in code stay false; approval is per stage.
+
+Review policy: independent human review is optional and happens only when the team
+asks for it (see [§7](AMD64_R1_DECISIONS_UK.md)). Execution authorization (the approval
+file) and all technical protections are unchanged. Known remaining dependency:
+`check_approval` still requires a non-empty `reviewed_by` different from `approved_by`
+until the maintainer decides how to change that contract.
