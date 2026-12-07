@@ -178,8 +178,17 @@ class AdmissionTests(unittest.TestCase):
     def test_approval_binding(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertEqual(self.check(self.approval(tmp))['reference'], 'DEC-1')
+            # Independent review is optional: missing, null or empty reviewed_by is accepted.
+            for optional in (dict(reviewed_by=None), dict(reviewed_by=''), dict(reviewed_by='  ')):
+                with self.subTest(optional=optional):
+                    self.assertEqual(self.check(self.approval(tmp, **optional))['reference'], 'DEC-1')
+            record = json.loads(self.approval(tmp).read_text())
+            del record['reviewed_by']
+            (Path(tmp) / 'no_reviewer.json').write_text(json.dumps(record))
+            self.assertEqual(self.check(Path(tmp) / 'no_reviewer.json')['reference'], 'DEC-1')
             for bad in (dict(commit='b' * 40), dict(manifest_sha256='0' * 64), dict(scope='E2'),
-                        dict(valid_until='2026-12-01'), dict(reviewed_by='Owner'), dict(reference=''),
+                        dict(valid_until='2026-12-01'), dict(reviewed_by='Owner'), dict(reviewed_by=' Owner '),
+                        dict(approved_by=''), dict(reference=''),
                         dict(max_runs=0), dict(valid_until='soon')):
                 with self.subTest(bad=bad), self.assertRaises(gate.Blocked):
                     self.check(self.approval(tmp, **bad))

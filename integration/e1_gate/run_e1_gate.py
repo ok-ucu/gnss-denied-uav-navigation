@@ -100,11 +100,14 @@ def check_approval(path, *, commit, manifest_sha, today=None, scope='E1'):
         problems.append('approved commit differs from HEAD')
     if record.get('manifest_sha256') != manifest_sha:
         problems.append('approved manifest digest differs')
-    for key in ('approved_by', 'reviewed_by', 'reference'):
+    for key in ('approved_by', 'reference'):
         if not str(record.get(key) or '').strip():
             problems.append('missing ' + key)
-    if record.get('approved_by') and record.get('approved_by') == record.get('reviewed_by'):
-        problems.append('reviewer must be independent of approver')
+    # Independent review is optional (AMD64_R1_DECISIONS_UK.md §7). When a
+    # reviewer is recorded, it must not be the approver.
+    reviewer = str(record.get('reviewed_by') or '').strip()
+    if reviewer and reviewer == str(record.get('approved_by') or '').strip():
+        problems.append('optional reviewed_by must differ from approved_by')
     try:
         if date.fromisoformat(record.get('valid_until', '')) < today:
             problems.append('approval expired')
