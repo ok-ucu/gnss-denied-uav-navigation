@@ -1,0 +1,14 @@
+{
+  "scope": "E3",
+  "profile": "AMD64-R1",
+  "commit": "<40-hex HEAD commit that contains integration/clock_only_route.py>",
+  "manifest_sha256": "<sha256sum integration/e1_gate/AMD64_R1_MANIFEST.json>",
+  "approved_by": "<runtime admission owner>",
+  "reviewed_by": "<independent engineering reviewer, not the approver>",
+  "reference": "<link or ID of the written decision>",
+  "e1_reference": "<E1_RESULT.json PASS: run ID + SHA-256>",
+  "e2_reference": "<E2 series PASS: 4 run IDs + E2_RESULT.json SHA-256>",
+  "valid_until": "YYYY-MM-DD",
+  "max_runs": 6,
+  "limits": "physics+FCU+transport(MAVROS) clock-only; no VIO, no vision route; DISARMED; one physics reset sub-test; owned stop only"
+}

@@ -12,6 +12,9 @@ E1–E5 criteria and admission rules: [AMD64_R1_DECISIONS_UK.md](AMD64_R1_DECISI
 - `run_e2_r1.py` – E2 for R1: the accepted V9 source-only harness with only the FCU's third
   parameter file changed to `externalnav.parm`; adds FCU-side PARM/zero-vision/firmware checks.
   See [AMD64_R1_E2_DECISION_UK.md](AMD64_R1_E2_DECISION_UK.md). `--execute` needs `E2_APPROVAL.template.json`.
+- `run_e3_r1.py` – E3 clock-only session (physics+FCU+transport, no VIO/vision) using
+  `integration/clock_only_route.py`; overlay maps attestation, clock probe, reset re-anchoring.
+  See [AMD64_R1_E3_DECISION_UK.md](AMD64_R1_E3_DECISION_UK.md). `--execute` needs `E3_APPROVAL.template.json`.
 - `dataflash.py` – dependency-free DataFlash reader and E1 witness analysis.
 - Offline tests (no Docker): `python3 -B -m unittest discover -s integration/e1_gate -p 'test_*.py'`.
 

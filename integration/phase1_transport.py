@@ -84,7 +84,14 @@ def main():
     p.add_argument('--mavros-pid-file',type=Path,help='Owned local MAVROS PID, monitored fail-closed on process death')
     p.add_argument('--simulation-vision-permit',type=Path,help='Explicit run-bound DISARMED Gazebo/SITL permit; default has NO vision FCU route')
     p.add_argument('--simulation-flight-plan',type=Path,help='SEPARATE approval: bounded simulation TAKEOFF/HOVER/LAND; requires fusion proof and simulation permit')
+    p.add_argument('--clock-only-permit',type=Path,help='AMD64-R1 E3: clock admission for the live-attested firmware; NO vision route')
+    p.add_argument('--anchor-start-offset',type=int,help='Clock-only: start reading applied.csv at this line boundary (fresh anchors after reset)')
     a=p.parse_args()
+    if a.clock_only_permit is not None and (a.simulation_vision_permit is not None or a.simulation_flight_plan is not None
+            or a.initialize_capture_reference is not None or a.fault_file is not None):
+        p.error('Clock-only route excludes vision, flight, capture authorization and fault injection')
+    if a.anchor_start_offset is not None and (a.clock_only_permit is None or a.anchor_start_offset<0):
+        p.error('--anchor-start-offset requires --clock-only-permit and a non-negative offset')
     if a.simulation_flight_plan is not None and a.simulation_vision_permit is None:
         p.error('Simulation flight cannot bypass the inspected vision boundary')
     if Path(a.output_name).name!=a.output_name:raise ValueError('Output name must be a basename')
@@ -100,12 +107,18 @@ def main():
             raise ValueError('Simulation fusion cannot reuse capture authorization or fault injection')
         from simulation_vision import SimulationVisionRoute
         simulation=SimulationVisionRoute(a.run,a.simulation_vision_permit)
+    clock_route=None;probe=None
+    if a.clock_only_permit is not None:
+        from clock_only_route import ClockOnlyRoute
+        clock_route=ClockOnlyRoute(a.run,a.clock_only_permit)
+    route=simulation if simulation is not None else clock_route
     # New preparation binds the exact copied firmware. Historical runs keep
     # their legacy path; neither path admits an unknown hash to the mapper.
-    digest=prepared_firmware_digest(a.run,identity,simulation)
-    mapping=AppliedClockMapping(identity['clock_epoch'],digest,simulation_route=simulation)
+    digest=prepared_firmware_digest(a.run,identity,route)
+    mapping=AppliedClockMapping(identity['clock_epoch'],digest,simulation_route=route)
     state_directory=Path(os.environ.get('PHASE1_GUARD_STATE_DIR',str(a.run/'state')))
-    state_path=state_directory/('capture_reference.json' if simulation is None else 'simulation_reference.json')
+    state_path=state_directory/('capture_reference.json' if route is None else
+                                'simulation_reference.json' if simulation is not None else 'clock_only_reference.json')
     gate=NavigationLifecycle(state_path,mapping)
     egress=VisionEgress(state_path)
     # A used reference means restart: never generate another automatically.
@@ -143,7 +156,11 @@ def main():
     contract_log=SkipLog(lambda row:log('events',**row),event='latency_contract_exceeded')
     running=[True];clock=[None,None];pending=OrderedDict();tokens={};expected={};last_odom=[None];last_odom_acquisition=[None]
     stats=dict(odom_received=0,mapped_pairs=0,vision_received=0,validated_capture_packets=0,vision_sent_to_fcu=0,
-               control_sent_to_fcu=0,heartbeat=0,armed_samples=0,clock_proof_checks=0,system_time_requests=0)
+               control_sent_to_fcu=0,heartbeat=0,armed_samples=0,clock_proof_checks=0,system_time_requests=0,
+               anchors_validated=0,fcu_egress={})
+    def send_fcu(packet,kind):
+        # Every byte this interlock writes to the FCU is counted by purpose.
+        tcp.sendall(packet);stats['fcu_egress'][kind]=stats['fcu_egress'].get(kind,0)+1
     def block(reason):
         changed=gate.reason!=reason or not gate.durable.state['blocked']
         if changed:gate.block(reason)
@@ -162,6 +179,7 @@ def main():
         if clock[0] is None or ns>clock[0]:
             clock[:]=[ns,received]
             gate.observe_clock(ns,received)
+            if probe is not None:probe.label(ns,received)
     def on_odom(msg):
         ns=msg.header.stamp.sec*10**9+msg.header.stamp.nanosec
         callback_entry=time.monotonic_ns()
@@ -197,8 +215,12 @@ def main():
     # Only the latest clock matters. A reliable 4096-deep queue can make a
     # healthy sensor appear future-dated when this executor shares a CPU cap.
     node.create_subscription(Clock,'/clock',on_clock,QoSProfile(depth=1,reliability=ReliabilityPolicy.BEST_EFFORT))
-    node.create_subscription(Odometry,'/vio/odom',on_odom,100)
-    node.create_subscription(String,'/integration/vio/sample_epoch',on_token,100)
+    if clock_route is None:
+        node.create_subscription(Odometry,'/vio/odom',on_odom,100)
+        node.create_subscription(String,'/integration/vio/sample_epoch',on_token,100)
+    else:
+        from clock_only_route import ClockProbe
+        probe=ClockProbe(mapping,lambda **row:log('mapping',**row))
     node.create_subscription(TimesyncStatus,'/mavros/timesync_status',lambda m:log('timesync',remote=m.remote_timestamp_ns,
         observed=m.observed_offset_ns,estimated=m.estimated_offset_ns,rtt=m.round_trip_time_ms),qos_profile_sensor_data)
     udp=socket.socket(socket.AF_INET,socket.SOCK_DGRAM);udp.bind(('127.0.0.1',14890));udp.setblocking(False)
@@ -240,6 +262,11 @@ def main():
         if flight is not None:parameter_names.append('ARMING_CHECK')
     system_pending=None;last_system=0
     trace=a.run/'evidence/applied.csv'
+    if a.anchor_start_offset:
+        with trace.open('rb') as f:
+            f.seek(a.anchor_start_offset-1)
+            if f.read(1)!=b'\n':raise ValueError('Anchor start offset is not a line boundary')
+        offset=a.anchor_start_offset
     def refresh():
         nonlocal offset,watermark
         with stage('applied_trace_read'):
@@ -257,6 +284,7 @@ def main():
                             if produced>received:raise ValueError('future applied production event')
                             with stage('clock_anchor_validate'):
                                 mapping.feed(source_ns,int(v[4])*1000,produced,parsed_no_time_sync=int(v[1]),use_time_sync=int(v[2]))
+                            stats['anchors_validated']+=1
                             mark('clock_anchor_validated',source_ns=source_ns,produced_host_ns=produced)
                         except ValueError as exc:
                             block(str(exc));continue
@@ -368,26 +396,27 @@ def main():
             # authorization/wire decision, rather than after the wire drain.
             rclpy.spin_once(node,timeout_sec=.002)
             refresh()
+            if probe is not None:probe.drain(time.monotonic_ns())
             now=time.monotonic_ns()
             if now-last_ping>100_000_000:
                 request=wire.MAVLink_timesync_message(0,now)
-                tcp.sendall(request.pack(enc));enc.seq=(enc.seq+1)%256;sent[now]=now;last_ping=now
+                send_fcu(request.pack(enc),'TIMESYNC_PROBE');enc.seq=(enc.seq+1)%256;sent[now]=now;last_ping=now
             if stats['heartbeat'] and parameter_names and now-last_param>200_000_000:
                 name=parameter_names.pop(0)
                 request=wire.MAVLink_param_request_read_message(1,1,name.encode(),-1)
-                tcp.sendall(request.pack(enc));enc.seq=(enc.seq+1)%256;last_param=now
+                send_fcu(request.pack(enc),'PARAM_REQUEST_READ');enc.seq=(enc.seq+1)%256;last_param=now
             if stats['heartbeat'] and (system_pending is None or now-system_pending>1_000_000_000) and now-last_system>200_000_000:
                 # Fixed read-only REQUEST_MESSAGE(SYSTEM_TIME); never arm/mode.
                 request=wire.MAVLink_command_long_message(1,1,512,0,2,0,0,0,0,0,0)
-                tcp.sendall(request.pack(enc));enc.seq=(enc.seq+1)%256
+                send_fcu(request.pack(enc),'REQUEST_MESSAGE_SYSTEM_TIME');enc.seq=(enc.seq+1)%256
                 system_pending=now;last_system=now;stats['system_time_requests']+=1
             if flight is not None and stats['heartbeat']:
                 if flight_requests and now-last_flight_request>200_000_000:
                     request=wire.MAVLink_command_long_message(1,1,511,0,flight_requests.pop(0),200000,0,0,0,0,0)
-                    tcp.sendall(request.pack(enc));enc.seq=(enc.seq+1)%256;last_flight_request=now
+                    send_fcu(request.pack(enc),'FLIGHT_SET_MESSAGE_INTERVAL');enc.seq=(enc.seq+1)%256;last_flight_request=now
                 if now-last_home_request>1_000_000_000:
                     request=wire.MAVLink_command_long_message(1,1,512,0,242,0,0,0,0,0,0)
-                    tcp.sendall(request.pack(enc));enc.seq=(enc.seq+1)%256;last_home_request=now
+                    send_fcu(request.pack(enc),'FLIGHT_REQUEST_HOME');enc.seq=(enc.seq+1)%256;last_home_request=now
             try:
                 data=tcp.recv(65535)
                 if not data:raise RuntimeError('FCU stream closed')
@@ -434,9 +463,9 @@ def main():
                     if any(parameter_values[k]!=v for k,v in EXPECTED.items()) or parameter_values.get('SERIAL0_PROTOCOL')!=2:
                         raise ValueError('FCU ExternalNav/GPS/MAVLink parameter readback mismatch')
                     origin=wire.MAVLink_set_gps_global_origin_message(1,*simulation.permit['origin'])
-                    tcp.sendall(origin.pack(enc));enc.seq=(enc.seq+1)%256
+                    send_fcu(origin.pack(enc),'SIM_SET_GPS_GLOBAL_ORIGIN');enc.seq=(enc.seq+1)%256
                     request=wire.MAVLink_command_long_message(1,1,512,0,49,0,0,0,0,0,0)
-                    tcp.sendall(request.pack(enc));enc.seq=(enc.seq+1)%256
+                    send_fcu(request.pack(enc),'SIM_REQUEST_GPS_GLOBAL_ORIGIN');enc.seq=(enc.seq+1)%256
                     origin_sent=True
                     stats['simulation_origin_initializations']=1
                     log('events',event='explicit_simulation_origin_requested',origin=simulation.permit['origin'])
@@ -444,7 +473,7 @@ def main():
                 for msg in dec_udp.parse_buffer(data) or []:
                     kind=msg.get_type()
                     if kind=='BAD_DATA':continue
-                    if fcu_allowed(kind):tcp.sendall(bytes(msg.get_msgbuf()))
+                    if fcu_allowed(kind):send_fcu(bytes(msg.get_msgbuf()),'MAVROS_'+kind)
                     elif kind in ('VISION_POSITION_ESTIMATE','VISION_SPEED_ESTIMATE'):
                         stats['vision_received']+=1;audit_writer.put('raw',bytes(msg.get_msgbuf()))
                         valid=False;reason=None;usec=getattr(msg,'usec',None);wire_checked=None
@@ -561,6 +590,15 @@ def main():
         audit_writer.close();raw.close();tcpraw.close()
         for f in logs.values():f.close()
         recorder.close()
+        if clock_route is not None:
+            with (out/'clock_only_result.json').open('x') as f:
+                json.dump(dict(scope='AMD64-R1 E3 clock-only; no vision route',firmware_sha256=clock_route.firmware_sha256,
+                    clock_mapping_verified=mapping.verified,clock_latched=mapping.broken,mapping_reason=mapping.reason,
+                    anchors_validated=stats['anchors_validated'],fcu_brackets=mapping.remote_checks,
+                    probe=probe.stats,fcu_egress=stats['fcu_egress'],vision_received=stats['vision_received'],
+                    vision_sent_to_fcu=stats['vision_sent_to_fcu'],heartbeat=stats['heartbeat'],
+                    armed_samples=stats['armed_samples'],anchor_start_offset=a.anchor_start_offset,
+                    applied_trace_offset_end=offset,execution_allowed=False,forwarding_enabled=False),f,indent=2)
         with (out/'summary.json').open('x') as f:json.dump(dict(stats,clock_mapping_verified=mapping.verified,
             clock_latched=mapping.broken,gate_reason=gate.reason,decision='HOLD',execution_allowed=False,
             forwarding_enabled=False,scope='Live candidate-wire capture; no FCU vision reception/fusion' if simulation is None else

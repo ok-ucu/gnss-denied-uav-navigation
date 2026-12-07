@@ -100,16 +100,9 @@ python3 -B integration/e1_gate/run_e1_gate.py --run-id 20261207-e1a \
 
 Пряме успадкування V9 відхилено. Чинна процедура і критерії: [AMD64_R1_E2_DECISION_UK.md](AMD64_R1_E2_DECISION_UK.md). Це V9-харнес з `externalnav.parm`, серія 3×60 с + 1×300 с, критерії E2.1–E2.6.
 
-### Е3 · clock-only (після окремого PR, див. розділ 5)
+### Е3 · clock-only
 
-Сесія: physics + FCU + transport у режимі clock-only, vision egress вимкнено в коді.
-
-- Overlay: `/proc/<pid mavros>/maps` містить `libgnss_mavros_time_patch.so`, SHA-256 файла, відображеного з namespace процесу, = `0439624d…`.
-- ≥3 applied anchors, ≥10 незалежних FCU brackets, flags `(parsed_no_time_sync, use_time_sync) = (1,0)`.
-- freshness ≤200 мс, uncertainty ≤20 мс, без екстраполяції, reset блокує mapping до нових anchors.
-- Нуль vision: журнал interlock містить лише TIMESYNC, власні read-only `PARAM_REQUEST_*` і `SYSTEM_TIME`, окремо пораховані. Окремо DataFlash `VIS*`=0 при `VISO_TYPE=1`, як у E1.7.
-- Повтор E1.2, E1.3, E1.6 і E1.8 у тій самій сесії.
-- 3 прогони + 1 довгий ≥200 с.
+Чинна процедура і критерії: [AMD64_R1_E3_DECISION_UK.md](AMD64_R1_E3_DECISION_UK.md). Маршрут `ClockOnlyRoute`, точка входу `run_e3_r1.py`, критерії E3.1–E3.11, серія 3×60 с + 1×240 с.
 
 ### Е4 · capture-only (та сама сесія, що Е3, якщо достатньо доказів)
 
@@ -132,15 +125,9 @@ python3 -B integration/e1_gate/run_e1_gate.py --run-id 20261207-e1a \
 
 Числові пороги Е5 — моя пропозиція для старту. Рецензент може їх змінити до підпису Е5.
 
-## 5. Що ще треба змінити в коді (наступний PR після Е1 PASS)
+## 5. Код для Е3/Е4
 
-Е3/Е4 на amd64 закриті в коді (причина 6). Потрібен окремий маршрут `ClockOnlyRoute`, аналогічний `SimulationRoute` з `simulation_vision.py`:
-
-- `accepts_firmware(sha)` лише для `firmware.sha256` з маніфесту **і** лише за наявності `E1_RESULT.json` з `e1=PASS` на тому самому коміті й маніфесті;
-- у transport vision egress жорстко вимкнено (`VisionEgress` не створюється), `forwarding_enabled=false`;
-- у `launch_phase1.py` окремий прапор `--clock-capture-only` разом з `--runtime-candidate`, взаємовиключний із `--simulation-disarmed-vision`. Перевірку рядків 137–138 для решти випадків зберегти.
-
-Це прив'язує допуск годинника до живої атестації Е1, а не до статичного хешу. Тому зміна не ослаблює чинний admission.
+`ClockOnlyRoute` реалізовано в `integration/clock_only_route.py` разом із clock-only режимом `phase1_transport.py`. Деталі: [AMD64_R1_E3_DECISION_UK.md](AMD64_R1_E3_DECISION_UK.md). Для Е4 (capture-only) потрібен окремий маршрут з VIO і тим самим interlock.
 
 ## 6. Умови допуску та ролі
 
