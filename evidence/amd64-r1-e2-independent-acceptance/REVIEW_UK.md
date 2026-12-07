@@ -1,0 +1,24 @@
+# AMD64-R1 Е2 · консолідоване технічне ревю
+
+**CHANGES REQUIRED.** Обидва вихідні дефекти E2.3 закриті. Залишкові дефекти в обробці runtime summary та параметричних доказів відтворено офлайн. Цільові Е1 і Е2 — NOT TESTED. Phase 1 — HOLD.
+
+Перевірено `cef958107989eca31c93e1aedc595afff27e017e`, tree `72bfdda42fa498545b8f452a893a3ef7c2e35845`, parent `90b437a31eb253bb74c19f6d7a87533355f2c2e2`. Переглянуто [авторський документ](https://github.com/ok-ucu/gnss-denied-uav-navigation/blob/90b437a31eb253bb74c19f6d7a87533355f2c2e2/integration/e1_gate/AMD64_R1_E2_DECISION_UK.md), diff і журнали виправлення. [Git-ідентичності](identities.log)
+
+| Критерій | Офлайн-оцінювання доказу | Регресія або відтворення | Залишкова межа | Verdict |
+|---|---|---|---|---|
+| E2.1 | Gate звіряє digest, clean HEAD і scope, вимагає IDs з маніфесту. Відсутній допуск блокує до Docker. Compose-рядки перевірено на mock. | `test_execute_without_approval_blocks_before_docker`, `test_e1_approval_is_not_an_e2_approval`, `test_images_must_match_manifest`, `test_prepare_only_writes_r1_override`. | Реальне погодження та локальний запуск контейнерів не перевірялися. | PASS у перевіреному офлайн-обсязі |
+| E2.2 | `runtime_status()` читає три статуси. Відсутній файл дає NOT TESTED, відомий FAIL дає FAIL. JSON null спричиняє AttributeError. Три PASS та поле error дають PASS. | `test_runtime_status` і [репродуктор](reproduce-remaining.py). | Цільового startup/cleanup немає. | FAIL |
+| E2.3 | Повний унікальний набір 62 ID обов'язковий для PASS. Дубль, пошкоджена або неповна форма дає NOT TESTED. Коректний FAIL-рядок відхиляється. | [Два початкові fixtures](e2-3.log), [точний набір ID](contract.log), тест збереження E2_RESULT.json. | Перевірено структуру доказу. Цільова доставка не перевірялась. | PASS |
+| E2.4 | Файли звіряються з хешами, потрібні PARM і повнота BIN. Відсутність або короткий BIN лишає NOT TESTED. Після успішної копії metadata відсутній externalnav.parm кидає FileNotFoundError. | `test_clean_run`, `test_v9_parameters_are_rejected`, `test_missing_or_short_log_is_not_tested`, [репродуктор](reproduce-remaining.py). | Фактичні R1 PARM відсутні. | FAIL |
+| E2.5 | Синтетичні VISP і ARM дають FAIL. За відсутнього/короткого BIN або недостатньої повноти результат лишається NOT TESTED. | `test_vision_or_arming_fails`, `test_missing_or_short_log_is_not_tested`. | Нуль vision і відсутність ARM за весь цільовий інтервал, а також належність BIN до цільового FCU залишаються непідтвердженими. Спільний збій звітування E2.4 може не дати записати результат E2.5. | PASS у перевіреному офлайн-обсязі |
+| E2.6 | Перевіряється порядок defaults і firmware.sha256. `fcu_record()` приймає запис з іншого run за спільним префіксом і не звіряє його з точним очікуваним контейнером. | `test_wrong_order_or_firmware`, [репродуктор іншого run](reproduce-remaining.py). | Фактичний stopped container і firmware не перевірялися. | FAIL |
+
+**Пріоритет для виправлення.** У E2.2 обробити тип кореня і суперечність між error та трьома PASS. Це досяжна форма звіту у штатній логіці: після встановлення vio_source=PASS помилка фінального witness записується в error, cleanup може пройти. [Генератор runtime summary](https://github.com/ok-ucu/gnss-denied-uav-navigation/blob/cef958107989eca31c93e1aedc595afff27e017e/integration/linux_gpu/run_source_runtime.py#L329-L353) · [Агрегатор E2](https://github.com/ok-ucu/gnss-denied-uav-navigation/blob/cef958107989eca31c93e1aedc595afff27e017e/integration/e1_gate/run_e2_r1.py#L188-L208)
+
+В E2.4 утримати формування звіту за відсутнього обов'язкового файла. В E2.6 прив'язати FCU record до точного власного контейнера поточного запуску перед використанням доказу. Синтетика не виконувала Docker cp та не підтверджує доступ до чужого контейнера. [Ділянка E2.4–E2.6](https://github.com/ok-ucu/gnss-denied-uav-navigation/blob/cef958107989eca31c93e1aedc595afff27e017e/integration/e1_gate/run_e2_r1.py#L221-L263) · [Фактичний вивід](reproduce-remaining.log)
+
+E2.3 duplicate criteria — **CLOSED**. E2.3 malformed checks — **CLOSED**. Власний прогін `PYTHONPATH=integration python3 -B -m unittest discover -v -s integration/e1_gate -p 'test_*.py'` — 68 PASS, 0 FAIL, ERROR, SKIP, exit 0. Репродуктори — exit 0, що означає збіг зі спостережуваними результатами їхніх сценаріїв. [Сирий журнал](unit.log)
+
+Е1: default scope E1 і попередня поведінка збережені. Єдина зміна run_e1_gate.py — аргумент scope і формат повідомлень. Маніфест, E1_APPROVAL.template.json, dataflash.py, test_e1_gate.py і test_review_corrections.py побайтово незмінні. 50 тестів Е1 у цьому спільному прогоні пройшли. Окремий валідатор `22ac0b198531a491c7eab1be7b8d0d3d50f5651c` не є предком перевіреної реалізації й збережений у власній гілці.
+
+Технічне ревю не засвідчує runtime-допуску або цільового PASS. Код і конфігурація не змінювались.

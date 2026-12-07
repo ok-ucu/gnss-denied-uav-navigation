@@ -1,0 +1,2 @@
+repeated criterion ('NOT TESTED', 'Duplicate criterion: capture_bounds')
+null checks ('NOT TESTED', 'SOURCE_RESULT checks must be a list')
