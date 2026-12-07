@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "decision": "HOLD",
+  "execution_allowed": false,
+  "forwarding_enabled": false,
+  "expected_system": 1,
+  "expected_component": 1,
+  "authentication": "CRC/framing + expected source/role; no cryptographic authentication",
+  "heartbeats": 5,
+  "bad_data": 0,
+  "first_host": 1668.324970829,
+  "last_host": 1673.15123335,
+  "bytes": 105
+}

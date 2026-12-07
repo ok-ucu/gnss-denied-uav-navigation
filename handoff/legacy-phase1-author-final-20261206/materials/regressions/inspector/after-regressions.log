@@ -1,0 +1,17 @@
+test_docker_guards (test_inspect_identity.SnapshotTests.test_docker_guards) ... ok
+test_docker_timeout_report (test_inspect_identity.SnapshotTests.test_docker_timeout_report) ... ok
+test_executable_library_and_replacement (test_inspect_identity.SnapshotTests.test_executable_library_and_replacement) ... ok
+test_reports_manifest_failure_and_refuses_overwrite (test_inspect_identity.SnapshotTests.test_reports_manifest_failure_and_refuses_overwrite) ... ok
+test_wrong_inode_and_fifo (test_inspect_identity.SnapshotTests.test_wrong_inode_and_fifo) ... ok
+test_create_response_timeout_reconciles_only_owned_fixture (test_review_regressions.ReviewRegressions.test_create_response_timeout_reconciles_only_owned_fixture) ... fixture_cleanup=PASS
+ok
+test_fifo_returns_complete_failure_json (test_review_regressions.ReviewRegressions.test_fifo_returns_complete_failure_json) ... ok
+test_final_network_and_parameter_changes_rejected_independently (test_review_regressions.ReviewRegressions.test_final_network_and_parameter_changes_rejected_independently) ... ok
+test_local_endpoint_overrides_context_and_checks_proc_identity (test_review_regressions.ReviewRegressions.test_local_endpoint_overrides_context_and_checks_proc_identity) ... ok
+test_socket_in_read_only_bind_rejected (test_review_regressions.ReviewRegressions.test_socket_in_read_only_bind_rejected) ... ok
+test_unknown_create_outcome_is_not_cleanup_pass (test_review_regressions.ReviewRegressions.test_unknown_create_outcome_is_not_cleanup_pass) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.252s
+
+OK

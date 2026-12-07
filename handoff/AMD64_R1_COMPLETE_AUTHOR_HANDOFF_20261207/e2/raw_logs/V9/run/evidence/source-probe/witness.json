@@ -1,0 +1,13 @@
+{
+  "start": 1577.989576501,
+  "end": 1667.151197142,
+  "failure": [],
+  "expected_system": 1,
+  "expected_component": 1,
+  "verified_heartbeats": 52,
+  "heartbeat_policy": "v2-crc-source-role-disarmed-sustained",
+  "bad_data": 0,
+  "cap": 300000,
+  "count": 103677,
+  "time_domain": "Linux CLOCK_MONOTONIC seconds"
+}

@@ -1,0 +1,9 @@
+{
+  "decision": "HOLD",
+  "execution_allowed": false,
+  "forwarding_enabled": false,
+  "startup": "PASS",
+  "vio_source": "PASS",
+  "cleanup": "PASS",
+  "cleanup_errors": []
+}

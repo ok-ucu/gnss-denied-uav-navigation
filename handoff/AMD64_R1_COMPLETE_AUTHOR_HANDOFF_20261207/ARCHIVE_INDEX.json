@@ -1,0 +1,37 @@
+[
+  {
+    "path": "/home/solomiia/Downloads/changed-files-20261206.zip",
+    "bytes": 867591885,
+    "sha256": "f36436ab3a9db035d4e3aacd941e6bfa1e257138f8b0c9942077216220c486c4"
+  },
+  {
+    "path": "/home/solomiia/Downloads/AMD64_R1_E2_BLOCKER_HANDOFF_20261207.zip",
+    "bytes": 16222,
+    "sha256": "891c7bf8e69322e621b00a5ad5724f545432fa860d9f6163c166ccc404edc1cb"
+  },
+  {
+    "path": "/home/solomiia/visual/V9_DISARMED_RUNTIME_20261206.zip",
+    "bytes": 10043630,
+    "sha256": "22e4296c5600c6a9dc6a584628619b916eb467c2a6bcc6cee81e922737b3f5e7"
+  },
+  {
+    "path": "/home/solomiia/visual/PHASE1_FINAL_AUTHOR_HANDOFF_20261206.zip",
+    "bytes": 175543,
+    "sha256": "7cb323e59f5858f29afa57f232540925078bdf8765075ec4a647611e439bfb75"
+  },
+  {
+    "path": "/home/solomiia/visual/AMD64_R1_AUTHOR_INTAKE_20261207.zip",
+    "bytes": 65183,
+    "sha256": "072168719fa1e3937f9e6fa18cbcf36fcd2dcaabada3306367bb7a6dfe15bc56"
+  },
+  {
+    "path": "/home/solomiia/visual/EKF3_OFFLINE_VALIDATION_20261206.zip",
+    "bytes": 1495646,
+    "sha256": "9bc844e61d7a8b3136d6ce6a9727ed2508d417e48999711d66188d3c8bfcf2f7"
+  },
+  {
+    "path": "/home/solomiia/visual/MAVROS_TIMESYNC_FINAL_RUNTIME_20261206.zip",
+    "bytes": 98777,
+    "sha256": "09017fc29cd110bdf6bb75a3425d377b70dfb301a9c0f1bd1bf18a977bf425d8"
+  }
+]

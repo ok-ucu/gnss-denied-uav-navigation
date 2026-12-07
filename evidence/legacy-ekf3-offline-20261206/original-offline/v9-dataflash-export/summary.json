@@ -1,0 +1,18 @@
+{
+  "source": "/home/solomiia/visual/v9-disarmed-runtime-20261206.jf6bF5uI/checkout/integration/linux_gpu_runs/20261206-v9disarmed1/state/fcu/logs/00000001.BIN",
+  "time_domain": "ArduPilot DataFlash TimeUS",
+  "camera_synchronized": false,
+  "gps_samples": 473,
+  "imu_samples": 5024,
+  "attitude_samples": 1005,
+  "gps_fix_statuses": {
+    "1": 1,
+    "6": 472
+  },
+  "notes": [
+    "SITL GPS is not physical ground truth.",
+    "DataFlash timestamps are not synchronized to camera timestamps.",
+    "GPS fix >= 3 is a basic status filter, not an accuracy guarantee.",
+    "IMU and attitude use native DataFlash units."
+  ]
+}

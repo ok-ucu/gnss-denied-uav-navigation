@@ -1,0 +1,80 @@
+diff --git a/integration/e1_gate/run_e1_gate.py b/integration/e1_gate/run_e1_gate.py
+index 4212847..c0c8ac4 100644
+--- a/integration/e1_gate/run_e1_gate.py
++++ b/integration/e1_gate/run_e1_gate.py
+@@ -308,7 +308,13 @@ def parse_live_identity(text):
+             sections[current] = []
+         elif current:
+             sections[current].append(line)
+-    exe = sections.get('exe_sha', [''])[0].split()
++    exe_rows = sections.get('exe_sha', [])
++    if len(exe_rows) != 1:
++        raise ValueError('Expected exactly one executable digest row in exe_sha; found %d' % len(exe_rows))
++    exe = exe_rows[0].split()
++    if (len(exe) != 2 or not re.fullmatch('[0-9a-f]{64}', exe[0]) or
++            exe[1] != '/proc/1/exe'):
++        raise ValueError('Malformed executable digest row in exe_sha')
+     files = {}
+     for line in sections.get('param_sha', []):
+         parts = line.split()
+@@ -319,7 +325,7 @@ def parse_live_identity(text):
+             raise ValueError('Duplicate parameter digest: ' + path)
+         files[path] = digest
+     stat = ' '.join(sections.get('stat', []))
+-    return dict(exe_sha256=exe[0] if exe else None,
++    return dict(exe_sha256=exe[0],
+                 exe_link=(sections.get('exe_link') or [None])[0],
+                 cmdline=[c for c in sections.get('cmdline', []) if c],
+                 param_files=files,
+diff --git a/integration/e1_gate/test_review_corrections.py b/integration/e1_gate/test_review_corrections.py
+index ea846e9..11655b3 100644
+--- a/integration/e1_gate/test_review_corrections.py
++++ b/integration/e1_gate/test_review_corrections.py
+@@ -217,3 +217,47 @@ class ReviewCorrections(unittest.TestCase):
+             with self.subTest(branch=branch):
+                 self.assertNotEqual(branch, expected)
+         validate_branch('gazebo-sitl-integration')  # General guard is wider than R1.
++
++
++class ExecutableDigestTests(unittest.TestCase):
++    digest = 'a' * 64
++    row = digest + '  /proc/1/exe'
++
++    def test_single_executable_digest(self):
++        self.assertEqual(gate.parse_live_identity('### exe_sha\n' + self.row)['exe_sha256'],
++                         self.digest)
++
++    def test_missing_executable_digest(self):
++        for snapshot in ('### exe_sha\n', '### exe_link\n/run/integration/artifacts/arducopter'):
++            with self.subTest(snapshot=snapshot), self.assertRaisesRegex(ValueError, 'found 0'):
++                gate.parse_live_identity(snapshot)
++
++    def test_invalid_executable_digest(self):
++        for row in ('invalid  /proc/1/exe', self.digest, self.digest + '  /other'):
++            with self.subTest(row=row), self.assertRaisesRegex(ValueError, 'Malformed executable digest'):
++                gate.parse_live_identity('### exe_sha\n' + row)
++
++    def test_repeated_identical_executable_digest(self):
++        with self.assertRaisesRegex(ValueError, 'found 2'):
++            gate.parse_live_identity('### exe_sha\n' + self.row + '\n' + self.row)
++
++    def test_conflicting_final_executable_digests(self):
++        parse_original = gate.parse_live_identity
++        is_final = iter((False, True))
++
++        def parse(snapshot):
++            if next(is_final):
++                snapshot = snapshot.replace(
++                    '### exe_link\n', '0' * 64 + '  /proc/1/exe\n### exe_link\n', 1)
++            return parse_original(snapshot)
++
++        with patch.object(gate, 'parse_live_identity', side_effect=parse):
++            result, report, _ = synthetic_execute('clean')
++        self.assertEqual(result, ('NOT TESTED', 2))
++        self.assertEqual(report['criteria']['E1.3_live_identity'], 'NOT TESTED')
++        self.assertTrue(any('exactly one executable digest row' in error for error in report['errors']))
++
++    def test_duplicate_executable_digest_section(self):
++        section = '### exe_sha\n' + self.row + '\n'
++        with self.assertRaisesRegex(ValueError, 'Duplicate identity section: exe_sha'):
++            gate.parse_live_identity(section + section)

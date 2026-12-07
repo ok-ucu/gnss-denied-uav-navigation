@@ -1,0 +1,100 @@
+{
+  "document_type": "engineering_review_draft_not_launcher_input",
+  "phase_1": "HOLD",
+  "architecture": "linux/amd64",
+  "runtime_admitted": false,
+  "execution_allowed": false,
+  "forwarding_enabled": false,
+  "source": {
+    "review_branch": "fix/legacy-mavros-jazzy-bootstrap",
+    "commit": "53af62d2ab18964b43306c181766287ddccef1ec",
+    "tree": "a85f34b895d3fd2968d2bae0a87ffa97f2bfc53c",
+    "proposed_integration_branch": "phase1-integration-merge",
+    "approved_integration_commit": null
+  },
+  "vio": {
+    "pin": "d33f66008fd7b6de332c96dd324b8ddbd320c194",
+    "file_sha256": {
+      "vio_core.py": "1bddfbbcf12fad27bf5c769a1718f11d9592f2bee54bdb238781b11f5dc40efa",
+      "vio_frontend.py": "db69d2c5a11ce2ad20cc3f94d78f35aa2b07b6755931372b7e5f3fc0a3d11682",
+      "vio_ros_out.py": "2356fdb2e75652e08fcefdeaf97cc6cb9b79ade710117cc9aeaaea94cb35d3b3",
+      "vio_ros_source.py": "a7957f2c8973227cd0754a549d1c9ad403e1c3f7a49e24aa1a092d2d4d984bbe"
+    }
+  },
+  "images": {
+    "physics": "sha256:1653eb3241db282628fab9a528328aede57d556c0f16bdaa3e0d7ef3c49faed9",
+    "fcu": "sha256:8195bb92e1c8b997f046799ed862d154adb56e5733b2a2cdf859fe968dd987d0",
+    "transport": "sha256:eeba41819880d63018915092d383c5fc6d0a327ec7d230ebe349669975685aaf"
+  },
+  "firmware": {
+    "path_in_image": "/opt/phase1/arducopter",
+    "ardupilot_commit": "9279df6191a772c098b2e4797c95ac954f258d88",
+    "sha256": "d8c8aa1126156c7c124fddb0dc0908704e0b9779a5b9fc5e40d24fa39b5f0d36",
+    "source_only_fcu_image": "sha256:9fd0c162fa51496d6456fb52001307e56030bf5ed325755a2797e5661435784a",
+    "integration_process_exe_sha256": null
+  },
+  "overlay": {
+    "binary_sha256": "0439624d0179d51e9f1996e9defafffd8790881d31057caf4ce2787450b77f83",
+    "source_sha256": "bd3c3d9bcc8328d0db4bb120034a38b54d6a3e3dd584d6894898ac83d26fa402",
+    "diagnostic_library": "/tmp/patch_install/gnss_mavros_time_patch/lib/libgnss_mavros_time_patch.so",
+    "integration_mount_runtime_attestation": null
+  },
+  "parameters": {
+    "load_order": [
+      {
+        "path": "/home/docker/ardupilot/Tools/autotest/default_params/copter.parm",
+        "sha256": "92b32a48eaebe96ad73e87e21dc4e50b34e901088fbce9131898d1da775bea37"
+      },
+      {
+        "path": "/home/docker/ardupilot/Tools/autotest/default_params/gazebo-iris.parm",
+        "sha256": "56faf306b4e6af69f15082b1a7f9238c30b4ef9fba58612ce34e43b8a63fc584"
+      },
+      {
+        "path": "/run/integration/artifacts/externalnav.parm",
+        "sha256": "750208a4362dcf9776e7c91a4b4888abbe3187586311b24d8f9c42e3ba305bac",
+        "status": "offline preview of launcher generation"
+      }
+    ],
+    "externalnav_source_sha256": "851555c655e3b4a84ad2c26309667fccaa01e993e487b40e648e33e5ea4ac58a",
+    "v9_source_only_camera_parm_sha256": "ea7b8412b15669e3aecc8a8609165d6a8d0e7b5d6d82aef11d12dce769efd5a5",
+    "defaults_inventory_count_each": 62,
+    "defaults_inventories_identical": true,
+    "integration_loaded_parameter_attestation": null
+  },
+  "timesync": {
+    "evidence_commit": "b410cdb8d62a9b330577ff3a407eb1cb9e316693",
+    "image_id": "sha256:eeba41819880d63018915092d383c5fc6d0a327ec7d230ebe349669975685aaf",
+    "network": "none",
+    "positive_cases": [
+      "minus",
+      "zero",
+      "plus",
+      "jitter",
+      "drift",
+      "domain",
+      "reset"
+    ],
+    "negative_case": "EXPECTED FAIL",
+    "scope": "Recorded protocol replay; artificial TIMESYNC peer; no FCU route"
+  },
+  "pending_runtime": [
+    "actual firmware /proc exe and overlay maps",
+    "new source-only run on selected configuration",
+    "native FCU witness route with no vision forwarding",
+    "capture-only end-to-end"
+  ],
+  "review_state": {
+    "e0_static_scope_accepted": true,
+    "configuration_approved": false,
+    "independent_reviewer": null,
+    "approval_reference": null,
+    "criteria_e2_e4_approved": false
+  },
+  "runtime_results": {
+    "e1_identity": "NOT TESTED",
+    "e2_source_on_proposed_manifest": "NOT TESTED",
+    "e3_clock_only": "NOT TESTED",
+    "e4_capture_only": "NOT TESTED",
+    "e5_disarmed_fusion": "NOT TESTED"
+  }
+}

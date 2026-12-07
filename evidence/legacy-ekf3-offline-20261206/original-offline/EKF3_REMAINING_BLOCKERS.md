@@ -1,0 +1,12 @@
+# Умови наступного інтеграційного етапу
+
+| Блокер | Що має бути підтверджено незалежно |
+|---|---|
+| Історичний transport pin відсутній | `sha256:acd5f652ca1e72744c6427ed63d7d0805412ead3b1b1da95f2a2f08dcbfa7698`. Потрібен автентичний точний артефакт або окремо переглянутий і допущений amd64 контракт із зафіксованими image, overlay, transport IDs. Ізольований replay AMD64 не виконує цей допуск. |
+| Native FCU clock і runtime identity | Точний source SHA/tree та manifest, runtime namespace і matched physics, image digests, точний firmware commit/patched binary SHA/ELF та parser evidence, схема і pacing applied-clock, незалежна FCU cross-check, same-session domain mapping, freshness, uncertainty й deadline. Історичний ArduCopter 4.4.4/9279df61 у BIN — лише історична ідентичність, а не нове admission. |
+| End-to-end capture-only | Окремий допустимий normal прогін з обома wire-каналами, перевірками кадрів/коваріації, унікальними й узгодженими мітками, нульовим FCU egress, повними вимірами queue/transport/deadline; відсутність stale, invalid, duplicate і fault leaks. Доказ незміненої permission на останній межі, native-clock freshness, bounded availability, persistent epoch/reset guards. |
+| Узгодження контрактів | Документація AMD64_TRANSPORT_READINESS описує 180/200/500 мс. У V9 source validation перевірявся source age 157 мс. Незалежно звірити рівні вимірювання і бюджет точного integration candidate із чинними контрактами та визначити узгоджену приймальну матрицю. Пороги в цій перевірці не змінювали. |
+| Forwarding і fusion admission | `runtime_admitted=false`, `forwarding_enabled=false`, `execution_allowed=false` у наявних цільових доказах. Після попередніх gate PASS потрібен окремий інженерний review і авторизація точного ізольованого DISARMED matched-physics прогону. |
+| Fusion, loss/recovery, accuracy | Пара source→wire→FCU→EKF, source selection IMU0/1, calibrated covariance та явні acceptance/rejection докази, innovations/ratios/status/timeout, незалежний GT для accuracy, контрольовані dropout/reset/recovery й перевірка відсутності небезпечного egress. Legacy snapshots і synthetic bench залишаються історичними даними. |
+
+Референси: integration/AMD64_TRANSPORT_READINESS.md:130–158, 183–216; integration/README.md (порядок gates); integration/launch_phase1.py (pinned images, prepare-only і firmware identity); integration/analyze_ekf3_fusion.py та integration/analyze_live_ekf.py (інтерпретація BIN/innovations).

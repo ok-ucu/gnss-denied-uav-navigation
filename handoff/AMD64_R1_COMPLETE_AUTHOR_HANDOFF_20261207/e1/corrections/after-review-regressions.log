@@ -1,0 +1,18 @@
+test_changed_final_parameter (test_review_corrections.ReviewCorrections.test_changed_final_parameter) ... ok
+test_complete_mock_control (test_review_corrections.ReviewCorrections.test_complete_mock_control) ... ok
+test_conflicting_final_parameter (test_review_corrections.ReviewCorrections.test_conflicting_final_parameter) ... ok
+test_existing_launcher_guard_rejects_unlisted_branch (test_review_corrections.ReviewCorrections.test_existing_launcher_guard_rejects_unlisted_branch) ... ok
+test_failed_heartbeat_with_pass_text (test_review_corrections.ReviewCorrections.test_failed_heartbeat_with_pass_text) ... ok
+test_incomplete_heartbeat (test_review_corrections.ReviewCorrections.test_incomplete_heartbeat) ... ok
+test_lost_inspect_response_reports_unconfirmed_cleanup (test_review_corrections.ReviewCorrections.test_lost_inspect_response_reports_unconfirmed_cleanup) ... ok
+test_lost_startup_response_reports_unconfirmed_cleanup (test_review_corrections.ReviewCorrections.test_lost_startup_response_reports_unconfirmed_cleanup) ... ok
+test_malformed_parm_still_writes_report (test_review_corrections.ReviewCorrections.test_malformed_parm_still_writes_report) ... ok
+test_missing_drop_counter (test_review_corrections.ReviewCorrections.test_missing_drop_counter) ... ok
+test_missing_final_parameter (test_review_corrections.ReviewCorrections.test_missing_final_parameter) ... ok
+test_missing_tcp (test_review_corrections.ReviewCorrections.test_missing_tcp) ... ok
+test_partial_tcp_snapshot (test_review_corrections.ReviewCorrections.test_partial_tcp_snapshot) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.070s
+
+OK

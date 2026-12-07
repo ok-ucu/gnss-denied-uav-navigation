@@ -1,0 +1,18 @@
+{
+  "decision": "HOLD",
+  "execution_allowed": false,
+  "forwarding_enabled": false,
+  "overlay_sha256": "0439624d0179d51e9f1996e9defafffd8790881d31057caf4ce2787450b77f83",
+  "scope": "Recorded protocol replay; artificial TIMESYNC peer; no FCU route",
+  "passed": [
+    "minus",
+    "zero",
+    "plus",
+    "jitter",
+    "drift",
+    "domain",
+    "reset"
+  ],
+  "negative_domain": "EXPECTED FAIL",
+  "runtime_admitted": false
+}

@@ -1,0 +1,5 @@
+Missing DSF: PASS overall: PASS
+Malformed PARM escapes analysis: KeyError('Value')
+missing TCP: ('PASS', 0) {'E1.1_admission': 'PASS', 'E1.2_isolation': 'PASS', 'E1.3_live_identity': 'PASS', 'E1.4_parameters_applied': 'PASS', 'E1.5_persistence_fresh': 'PASS', 'E1.6_disarmed_heartbeat': 'PASS', 'E1.7_zero_vision_ingress': 'PASS', 'E1.8_cleanup': 'PASS'} []
+failed heartbeat with PASS text: ('PASS', 0) {'E1.1_admission': 'PASS', 'E1.2_isolation': 'PASS', 'E1.3_live_identity': 'PASS', 'E1.4_parameters_applied': 'PASS', 'E1.5_persistence_fresh': 'PASS', 'E1.6_disarmed_heartbeat': 'PASS', 'E1.7_zero_vision_ingress': 'PASS', 'E1.8_cleanup': 'PASS'} []
+final parameter drift: ('PASS', 0) {'E1.1_admission': 'PASS', 'E1.2_isolation': 'PASS', 'E1.3_live_identity': 'PASS', 'E1.4_parameters_applied': 'PASS', 'E1.5_persistence_fresh': 'PASS', 'E1.6_disarmed_heartbeat': 'PASS', 'E1.7_zero_vision_ingress': 'PASS', 'E1.8_cleanup': 'PASS'} []

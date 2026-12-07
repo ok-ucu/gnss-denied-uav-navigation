@@ -1,0 +1,25 @@
+test_actual_renderer_file_formats_and_cpu_fallbacks (test_vio_source_probe.SourceProbeTests.test_actual_renderer_file_formats_and_cpu_fallbacks) ... ok
+test_blocked_gate_never_qualifies_as_normal_publication (test_vio_source_probe.SourceProbeTests.test_blocked_gate_never_qualifies_as_normal_publication) ... ok
+test_capture_must_cover_the_configured_duration (test_vio_source_probe.SourceProbeTests.test_capture_must_cover_the_configured_duration) ... ok
+test_clock_receipt_between_frame_entry_and_snapshot_is_not_future (test_vio_source_probe.SourceProbeTests.test_clock_receipt_between_frame_entry_and_snapshot_is_not_future) ... ok
+test_complete_capture_passes_only_source_gate (test_vio_source_probe.SourceProbeTests.test_complete_capture_passes_only_source_gate) ... ok
+test_downstream_diagnostic_distinguishes_startup_from_loss (test_vio_source_probe.SourceProbeTests.test_downstream_diagnostic_distinguishes_startup_from_loss) ... ok
+test_duplicate_publication_host_times_still_report_failure (test_vio_source_probe.SourceProbeTests.test_duplicate_publication_host_times_still_report_failure) ... ok
+test_final_silence_cannot_hide_behind_good_pair_gaps (test_vio_source_probe.SourceProbeTests.test_final_silence_cannot_hide_behind_good_pair_gaps) ... ok
+test_incomplete_phases_cannot_pass (test_vio_source_probe.SourceProbeTests.test_incomplete_phases_cannot_pass) ... ok
+test_independent_subscriber_required_loss_duplicate_and_invalid_fail (test_vio_source_probe.SourceProbeTests.test_independent_subscriber_required_loss_duplicate_and_invalid_fail) ... ok
+test_legacy_witness_without_expected_disarmed_validation_cannot_pass (test_vio_source_probe.SourceProbeTests.test_legacy_witness_without_expected_disarmed_validation_cannot_pass) ... ok
+test_probe_duration_bounds_scale_and_default_is_unchanged (test_vio_source_probe.SourceProbeTests.test_probe_duration_bounds_scale_and_default_is_unchanged) ... ok
+test_probe_script_passes_one_validated_duration (test_vio_source_probe.SourceProbeTests.test_probe_script_passes_one_validated_duration) ... ok
+test_publication_limit_is_the_source_latency_contract (test_vio_source_probe.SourceProbeTests.test_publication_limit_is_the_source_latency_contract) ... ok
+test_publication_older_than_contract_fails (test_vio_source_probe.SourceProbeTests.test_publication_older_than_contract_fails) ... ok
+test_quadro_requires_actual_vendor_and_cannot_override_software (test_vio_source_probe.SourceProbeTests.test_quadro_requires_actual_vendor_and_cannot_override_software) ... ok
+test_stale_publication_imu_gap_and_competing_clocks_fail (test_vio_source_probe.SourceProbeTests.test_stale_publication_imu_gap_and_competing_clocks_fail) ... ok
+test_stats_empty_and_nonfinite (test_vio_source_probe.SourceProbeTests.test_stats_empty_and_nonfinite) ... ok
+test_worker_failure_and_missing_stage_evidence_fail (test_vio_source_probe.SourceProbeTests.test_worker_failure_and_missing_stage_evidence_fail) ... ok
+test_zero_native_host_span_still_reports_failure (test_vio_source_probe.SourceProbeTests.test_zero_native_host_span_still_reports_failure) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.630s
+
+OK

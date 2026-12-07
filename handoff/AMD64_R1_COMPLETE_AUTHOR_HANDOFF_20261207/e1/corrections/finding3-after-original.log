@@ -1,0 +1,4 @@
+('NOT TESTED', 2) NOT TESTED ['ValueError: Expected exactly one executable digest row in exe_sha; found 2']
+Traceback (most recent call last):
+  File "<stdin>", line 16, in <module>
+AssertionError
