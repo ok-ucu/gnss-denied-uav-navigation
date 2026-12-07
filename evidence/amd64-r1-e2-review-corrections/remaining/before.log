@@ -1,0 +1,4 @@
+E2.2 JSON null ('AttributeError', "'NoneType' object has no attribute 'get'")
+E2.2 contradictory runtime ('PASS', {'startup': 'PASS', 'vio_source': 'PASS', 'cleanup': 'PASS'})
+E2.6 unbound FCU record ({'E2.4_r1_parameters_applied': 'PASS', 'E2.5_zero_vision_never_armed': 'PASS', 'E2.6_fcu_command_and_firmware': 'PASS'}, [])
+E2.4 missing parameter artifact ('FileNotFoundError', "[Errno 2] No such file or directory: '/tmp/tmpxuc3u8i5/artifacts/externalnav.parm'")

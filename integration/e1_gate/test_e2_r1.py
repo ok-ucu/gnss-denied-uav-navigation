@@ -106,14 +106,24 @@ class ResultTests(unittest.TestCase):
             self.assertEqual(e2.runtime_status(self.write(tmp, dict(ok, vio_source='FAIL')))[0], 'FAIL')
             self.assertEqual(e2.runtime_status(self.write(tmp, dict(ok, cleanup='INCOMPLETE')))[0], 'NOT TESTED')
 
+    def test_runtime_non_object_and_error_with_pass(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for data in (None, [], 'PASS'):
+                with self.subTest(data=data):
+                    self.assertEqual(e2.runtime_status(self.write(tmp, data))[0], 'NOT TESTED')
+            contradictory = dict(startup='PASS', vio_source='PASS', cleanup='PASS', error='witness failed')
+            status, details = e2.runtime_status(self.write(tmp, contradictory))
+            self.assertEqual(status, 'FAIL')
+            self.assertEqual(details['error'], 'witness failed')
+
 
 class ParameterTests(unittest.TestCase):
     def setup_run(self, tmp, log, *, order=None, firmware=None):
         m = copy.deepcopy(manifest())
         for item, text in zip(m['parameters']['load_order'], EXPECTED_TEXTS):
             item['sha256'] = hashlib.sha256(text.encode()).hexdigest()
-        run = Path(tmp)
-        (run / 'evidence').mkdir()
+        run = Path(tmp) / '20261207-e2a'
+        (run / 'evidence').mkdir(parents=True)
         (run / 'artifacts').mkdir()
         (run / 'state/fcu/logs').mkdir(parents=True)
         (run / 'artifacts/externalnav.parm').write_text(EXPECTED_TEXTS[2])
@@ -122,7 +132,12 @@ class ParameterTests(unittest.TestCase):
         order = order or [p['path'] for p in m['parameters']['load_order']]
         record = dict(Id='f' * 64, Name='/gnss-gpu-fcu-20261207-e2a', Path='bash',
                       Args=['-lc', 'cd x; exec /opt/phase1/arducopter --defaults ' + ','.join(order) + ' --serial0 tcp:5760'])
-        (run / 'evidence/source-owned-final.json').write_text(json.dumps([dict(Name='/gnss-gpu-physics-x'), record]))
+        record.update(Created='2026-12-07T00:00:00Z', Image=m['images']['fcu'],
+                      Config={'Labels': {'com.docker.compose.project': 'gnss-gpu-' + run.name,
+                                         'com.docker.compose.service': 'fcu'}})
+        (run / 'evidence/source-owned-before.json').write_text(json.dumps([record]))
+        record['State'] = dict(Pid=0, Running=False, Paused=False, Restarting=False)
+        (run / 'evidence/source-owned-final.json').write_text(json.dumps([record]))
         files = {p['path']: t for p, t in zip(m['parameters']['load_order'], EXPECTED_TEXTS)}
         files['/opt/phase1/firmware.sha256'] = (firmware or m['firmware']['sha256']) + '  arducopter\n'
 
@@ -168,6 +183,73 @@ class ParameterTests(unittest.TestCase):
             self.assertEqual(out['E2.4_r1_parameters_applied'], 'NOT TESTED')
             self.assertEqual(out['E2.5_zero_vision_never_armed'], 'NOT TESTED')
             self.assertTrue(notes)
+
+    def test_invalid_parameter_inputs_preserve_firmware_verdict(self):
+        for data in (None, b'\xff', b'changed\n'):
+            with self.subTest(data=data), tempfile.TemporaryDirectory() as tmp:
+                run, m, fake = self.setup_run(tmp, build_log(expected()[0]))
+                path = run / 'artifacts/externalnav.parm'
+                if data is None:
+                    path.unlink()
+                else:
+                    path.write_bytes(data)
+                out, notes = e2.analyse_parameters(run, m, 60, copy=fake)
+                self.assertEqual(out['E2.6_fcu_command_and_firmware'], 'PASS')
+                self.assertEqual(out['E2.4_r1_parameters_applied'],
+                                 'FAIL' if data == b'changed\n' else 'NOT TESTED')
+                self.assertTrue(notes)
+
+    def test_copy_timeout_preserves_other_parameter_checks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run, m, fake = self.setup_run(tmp, build_log(expected()[0]))
+
+            def timed_copy(container, path):
+                if path.endswith('firmware.sha256'):
+                    raise e2.subprocess.TimeoutExpired('synthetic copy', 30)
+                return fake(container, path)
+
+            out, notes = e2.analyse_parameters(run, m, 60, copy=timed_copy)
+            self.assertEqual(out['E2.6_fcu_command_and_firmware'], 'NOT TESTED')
+            self.assertEqual(out['E2.4_r1_parameters_applied'], 'PASS')
+            self.assertEqual(out['E2.5_zero_vision_never_armed'], 'PASS')
+            self.assertTrue(notes)
+
+    def test_unverified_fcu_records_never_trigger_copy(self):
+        cases = {
+            'foreign run': {'Name': '/gnss-gpu-fcu-other'},
+            'identity conflict': {'Id': 'a' * 64},
+            'malformed ID': {'Id': 'short'},
+            'wrong project': {'Config': {'Labels': {}}},
+            'wrong image': {'Image': 'sha256:' + 'a' * 64},
+            'unconfirmed stop': {'State': {'Pid': 0}},
+        }
+        for label, updates in cases.items():
+            with self.subTest(label=label), tempfile.TemporaryDirectory() as tmp:
+                run, m, _ = self.setup_run(tmp, build_log(expected()[0]))
+                path = run / 'evidence/source-owned-final.json'
+                rows = json.loads(path.read_text())
+                rows[0].update(updates)
+                path.write_text(json.dumps(rows))
+                with patch.object(e2, 'copy_from_stopped') as copy:
+                    out, notes = e2.analyse_parameters(run, m, 60, copy=copy)
+                    copy.assert_not_called()
+                self.assertEqual(set(out.values()), {'NOT TESTED'})
+                self.assertIn('FCU provenance unavailable', notes[0])
+
+    def test_missing_or_malformed_fcu_inventory_never_falls_back(self):
+        for data in (None, 'null', '[null]', 'not JSON'):
+            with self.subTest(data=data), tempfile.TemporaryDirectory() as tmp:
+                run, m, _ = self.setup_run(tmp, build_log(expected()[0]))
+                path = run / 'evidence/source-owned-final.json'
+                if data is None:
+                    path.unlink()
+                else:
+                    path.write_text(data)
+                with patch.object(e2, 'copy_from_stopped') as copy:
+                    out, _ = e2.analyse_parameters(run, m, 60, copy=copy)
+                    copy.assert_not_called()
+                self.assertEqual(set(out.values()), {'NOT TESTED'})
+
 
 
 class MainTests(unittest.TestCase):
@@ -219,6 +301,38 @@ class MainTests(unittest.TestCase):
             self.assertEqual(report['criteria']['E2.3_source_checks_62'], 'NOT TESTED')
             self.assertEqual(report['e2_run'], 'NOT TESTED')
             self.assertIn('checks must be a list', report['source'])
+
+    def test_incomplete_parameters_and_runtime_error_preserve_final_report(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run, manifest, copy = ParameterTests().setup_run(tmp, build_log(expected()[0]))
+            evidence = run / 'evidence'
+            (run / 'artifacts/externalnav.parm').unlink()
+            (evidence / 'SOURCE_RUNTIME_RESULT.json').write_text(
+                '{"startup":"PASS","vio_source":"PASS","cleanup":"PASS"}')
+            (evidence / 'source-probe').mkdir()
+            (evidence / 'source-probe/SOURCE_RESULT.json').write_text(json.dumps(
+                {'checks': [dict(name=name, status='PASS') for name in e2.EXPECTED_CHECK_IDS]}))
+
+            def fake_compose(cmd, *, stdout, check):
+                stdout.write(e2.R1_PARAM)
+
+            analyse = e2.analyse_parameters
+            with patch.object(gate, 'load_manifest', return_value=manifest), \
+                 patch.object(gate, 'git_identity', return_value={'commit': 'synthetic'}), \
+                 patch.object(gate, 'check_approval', return_value={
+                     'sha256': 'synthetic', 'reference': 'fixture', 'max_runs': 1}), \
+                 patch.object(gate, 'RUNS', run), \
+                 patch.object(e2, 'prepare', return_value=(run, {}, ['synthetic-compose'])), \
+                 patch.object(e2.subprocess, 'run', side_effect=fake_compose), \
+                 patch.object(e2.signal, 'signal'), \
+                 patch.object(e2, 'analyse_parameters', side_effect=lambda *args: analyse(*args, copy=copy)), \
+                 patch('linux_gpu.run_source_runtime.execute', side_effect=RuntimeError('witness failed')):
+                self.assertEqual(e2.main(self.ARGS + ['--execute']), 1)
+            report = json.loads((run / 'E2_RESULT.json').read_text())
+            self.assertEqual(report['criteria']['E2.2_runtime_startup_cleanup'], 'FAIL')
+            self.assertEqual(report['criteria']['E2.3_source_checks_62'], 'PASS')
+            self.assertEqual(report['criteria']['E2.4_r1_parameters_applied'], 'NOT TESTED')
+            self.assertEqual(report['criteria']['E2.6_fcu_command_and_firmware'], 'PASS')
 
     def test_prepare_only_writes_r1_override(self):
         with tempfile.TemporaryDirectory() as tmp:

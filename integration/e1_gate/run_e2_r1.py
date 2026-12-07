@@ -190,22 +190,50 @@ def runtime_status(path):
         data = json.loads(Path(path).read_text())
     except (OSError, ValueError) as exc:
         return 'NOT TESTED', str(exc)
+    if not isinstance(data, dict):
+        return 'NOT TESTED', 'SOURCE_RUNTIME_RESULT must be an object'
     parts = {k: data.get(k) for k in ('startup', 'vio_source', 'cleanup')}
+    if data.get('error'):
+        return 'FAIL', dict(parts, error=data['error'])
     if all(v == 'PASS' for v in parts.values()):
         return 'PASS', parts
     return ('FAIL' if 'FAIL' in parts.values() else 'NOT TESTED'), parts
 
 
-def fcu_record(evidence):
-    for name in ('source-owned-final.json', 'source-owned-before.json'):
-        try:
-            rows = json.loads((evidence / name).read_text())
-        except (OSError, ValueError):
-            continue
-        rows = [r for r in rows if r.get('Name', '').lstrip('/').startswith('gnss-gpu-fcu-')]
-        if len(rows) == 1:
-            return rows[0]
-    return None
+def fcu_record(run, manifest):
+    evidence = run / 'evidence'
+    expected_name = '/gnss-gpu-fcu-' + run.name
+    project = 'gnss-gpu-' + run.name
+    records = []
+    for filename in ('source-owned-before.json', 'source-owned-final.json'):
+        rows = json.loads((evidence / filename).read_text())
+        if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
+            raise ValueError('Invalid container records in ' + filename)
+        matches = [row for row in rows if row.get('Name') == expected_name]
+        if len(matches) != 1:
+            raise ValueError('Expected one FCU for this run in ' + filename)
+        row = matches[0]
+        config = row.get('Config')
+        labels = config.get('Labels') if isinstance(config, dict) else None
+        if (not isinstance(row.get('Id'), str) or not re.fullmatch(r'[a-f0-9]{64}', row['Id']) or
+                sum(other.get('Id') == row['Id'] for other in rows) != 1 or
+                not isinstance(row.get('Created'), str) or not row['Created'] or
+                row.get('Image') != manifest['images']['fcu'] or not isinstance(labels, dict) or
+                labels.get('com.docker.compose.project') != project or
+                labels.get('com.docker.compose.service') != 'fcu' or
+                not isinstance(row.get('Path'), str) or not row['Path'] or
+                not isinstance(row.get('Args'), list) or
+                not all(isinstance(arg, str) for arg in row['Args'])):
+            raise ValueError('Incomplete or inconsistent FCU identity in ' + filename)
+        records.append(row)
+    before, final = records
+    if any(before[key] != final[key] for key in ('Id', 'Created', 'Path', 'Args')):
+        raise ValueError('FCU identity changed between startup and final records')
+    state = final.get('State')
+    if (not isinstance(state, dict) or type(state.get('Pid')) is not int or state['Pid'] != 0 or
+            any(state.get(key) is not False for key in ('Running', 'Paused', 'Restarting'))):
+        raise ValueError('Stopped FCU state is not confirmed')
+    return final
 
 
 def copy_from_stopped(container_id, path, call=subprocess.run):
@@ -224,22 +252,32 @@ def analyse_parameters(run, manifest, probe_duration_s, copy=copy_from_stopped):
     out = {'E2.4_r1_parameters_applied': 'NOT TESTED', 'E2.5_zero_vision_never_armed': 'NOT TESTED',
            'E2.6_fcu_command_and_firmware': 'NOT TESTED'}
     notes = []
-    record = fcu_record(evidence)
-    if record is None:
-        return out, ['owned FCU record unavailable']
-    argv = ' '.join([record.get('Path', '')] + list(record.get('Args') or []))
-    order_ok = defaults_order(argv) == [p['path'] for p in manifest['parameters']['load_order']]
     try:
-        firmware = copy(record['Id'], '/opt/phase1/firmware.sha256').split()[0]
-        texts = [copy(record['Id'], p['path']) for p in manifest['parameters']['load_order'][:2]]
-    except (gate.Blocked, OSError, IndexError) as exc:
-        return out, [str(exc)]
-    out['E2.6_fcu_command_and_firmware'] = 'PASS' if order_ok and firmware == manifest['firmware']['sha256'] else 'FAIL'
+        record = fcu_record(run, manifest)
+    except (OSError, ValueError) as exc:
+        return out, ['FCU provenance unavailable: ' + str(exc)]
+    argv = ' '.join([record['Path'], *record['Args']])
+    order_ok = defaults_order(argv) == [p['path'] for p in manifest['parameters']['load_order']]
+    if not order_ok:
+        out['E2.6_fcu_command_and_firmware'] = 'FAIL'
+    try:
+        firmware_fields = copy(record['Id'], '/opt/phase1/firmware.sha256').split()
+        if not firmware_fields or not re.fullmatch('[0-9a-f]{64}', firmware_fields[0]):
+            raise ValueError('Malformed firmware.sha256')
+        firmware = firmware_fields[0]
+        out['E2.6_fcu_command_and_firmware'] = (
+            'PASS' if order_ok and firmware == manifest['firmware']['sha256'] else 'FAIL')
+        if firmware != manifest['firmware']['sha256']:
+            notes.append('image firmware digest differs: ' + firmware)
+    except (gate.Blocked, OSError, ValueError, subprocess.TimeoutExpired) as exc:
+        notes.append('Firmware evidence unavailable: ' + str(exc))
     if not order_ok:
         notes.append('FCU --defaults order differs: ' + argv)
-    if firmware != manifest['firmware']['sha256']:
-        notes.append('image firmware digest differs: ' + firmware)
-    texts.append((run / 'artifacts/externalnav.parm').read_text())
+    try:
+        texts = [copy(record['Id'], p['path']) for p in manifest['parameters']['load_order'][:2]]
+        texts.append((run / 'artifacts/externalnav.parm').read_text())
+    except (gate.Blocked, OSError, ValueError, subprocess.TimeoutExpired) as exc:
+        return out, notes + ['Parameter evidence unavailable: ' + str(exc)]
     for text, item in zip(texts, manifest['parameters']['load_order']):
         if gate.sha(text.encode()) != item['sha256']:
             out['E2.4_r1_parameters_applied'] = 'FAIL'
@@ -247,11 +285,14 @@ def analyse_parameters(run, manifest, probe_duration_s, copy=copy_from_stopped):
     logs = sorted((run / 'state/fcu').glob('logs/*.BIN'))
     if len(logs) != 1:
         return out, notes + ['expected exactly one DataFlash log, found %d' % len(logs)]
-    expected, origin = dataflash.merge_parm_files(texts)
-    report = dataflash.analyze_file(logs[0], expected, origin,
-                                    {manifest['parameters']['required_applied_file_index']},
-                                    min_span_s=0.4 * probe_duration_s)
-    (evidence / 'dataflash-e2.json').write_text(json.dumps(report, indent=2) + '\n')
+    try:
+        expected, origin = dataflash.merge_parm_files(texts)
+        report = dataflash.analyze_file(logs[0], expected, origin,
+                                        {manifest['parameters']['required_applied_file_index']},
+                                        min_span_s=0.4 * probe_duration_s)
+        (evidence / 'dataflash-e2.json').write_text(json.dumps(report, indent=2) + '\n')
+    except (OSError, ValueError, OverflowError) as exc:
+        return out, notes + ['DataFlash evidence unavailable: ' + str(exc)]
     c = report['checks']
     if not all(c[k] == 'PASS' for k in ('log_parsed', 'log_span', 'log_no_drops', 'parameters_logged')):
         return out, notes + ['DataFlash integrity incomplete: %s' % c]
@@ -312,6 +353,9 @@ def main(argv=None):
     evidence = run / 'evidence'
     criteria = {'E2.1_admission': 'PASS'}
     criteria['E2.2_runtime_startup_cleanup'], runtime_detail = runtime_status(evidence / 'SOURCE_RUNTIME_RESULT.json')
+    if error and criteria['E2.2_runtime_startup_cleanup'] == 'PASS':
+        criteria['E2.2_runtime_startup_cleanup'] = 'FAIL'
+        runtime_detail = dict(runtime_detail, execution_error=error)
     criteria['E2.3_source_checks_62'], source_detail = source_checks(evidence / 'source-probe/SOURCE_RESULT.json')
     params, notes = analyse_parameters(run, manifest, args.probe_duration_s)
     criteria.update(params)

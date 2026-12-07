@@ -1,0 +1,6 @@
+E2.2 JSON null ('NOT TESTED', 'SOURCE_RUNTIME_RESULT must be an object')
+Traceback (most recent call last):
+  File "/home/solomiia/visual/amd64-r1-e2-corrections.L1wbM9hS/checkout/evidence/amd64-r1-e2-review-corrections/remaining/reproduce-original.py", line 22, in <module>
+    assert observe('E2.2 JSON null', lambda: e2.runtime_status(path))[0] == 'AttributeError'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
