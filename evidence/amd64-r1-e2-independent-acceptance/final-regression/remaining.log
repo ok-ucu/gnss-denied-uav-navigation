@@ -1,0 +1,4 @@
+E2.2 JSON null ('NOT TESTED', 'SOURCE_RUNTIME_RESULT must be an object')
+E2.2 contradictory runtime ('FAIL', {'startup': 'PASS', 'vio_source': 'PASS', 'cleanup': 'PASS', 'error': 'synthetic post-probe witness failed'})
+E2.6 unbound FCU record ({'E2.4_r1_parameters_applied': 'NOT TESTED', 'E2.5_zero_vision_never_armed': 'NOT TESTED', 'E2.6_fcu_command_and_firmware': 'NOT TESTED'}, ['FCU provenance unavailable: Expected one FCU for this run in source-owned-final.json'])
+E2.4 missing parameter artifact ({'E2.4_r1_parameters_applied': 'NOT TESTED', 'E2.5_zero_vision_never_armed': 'NOT TESTED', 'E2.6_fcu_command_and_firmware': 'PASS'}, ["Parameter evidence unavailable: [Errno 2] No such file or directory: '/tmp/tmp34etjb5l/20261207-e2a/artifacts/externalnav.parm'"])
