@@ -1,0 +1,1568 @@
+From caaa305e03d5f8a7ff6e4a23061b83fde40aca89 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 7 Dec 2026 18:32:20 +0000
+Subject: [PATCH] Add AMD64-R1 E3 clock-only route and gate
+
+ClockOnlyRoute (previously only specified) admits the clock mapping for the
+firmware attested live in the same session, with no vision path. Transport
+gains --clock-only-permit and --anchor-start-offset (clock-only only), counts
+every FCU write by purpose and maps ROS /clock labels like VIO samples to
+measure freshness/uncertainty without publishing. Behaviour without the new
+options is unchanged. run_e3_r1.py runs physics+FCU+transport with MAVROS,
+attests the mapped overlay, a clock window, a reset/re-anchor sub-test and the
+DataFlash witness. Offline tests only, incl. end-to-end transport vs fake FCU.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01JbGq9LtodmRB95BUukQ34j
+---
+ integration/clock_only_route.py               | 124 +++++
+ integration/e1_gate/AMD64_R1_DECISIONS_UK.md  |  21 +-
+ .../e1_gate/AMD64_R1_E3_DECISION_UK.md        |  76 +++
+ integration/e1_gate/E3_APPROVAL.template.json |  14 +
+ integration/e1_gate/README.md                 |   3 +
+ integration/e1_gate/run_e3_r1.py              | 489 ++++++++++++++++++
+ integration/e1_gate/test_e3_r1.py             | 207 ++++++++
+ integration/phase1_transport.py               |  66 ++-
+ integration/tests/test_clock_only_route.py    | 363 +++++++++++++
+ 9 files changed, 1332 insertions(+), 31 deletions(-)
+ create mode 100644 integration/clock_only_route.py
+ create mode 100644 integration/e1_gate/AMD64_R1_E3_DECISION_UK.md
+ create mode 100644 integration/e1_gate/E3_APPROVAL.template.json
+ create mode 100644 integration/e1_gate/run_e3_r1.py
+ create mode 100644 integration/e1_gate/test_e3_r1.py
+ create mode 100644 integration/tests/test_clock_only_route.py
+
+diff --git a/integration/clock_only_route.py b/integration/clock_only_route.py
+new file mode 100644
+index 0000000..e95600c
+--- /dev/null
++++ b/integration/clock_only_route.py
+@@ -0,0 +1,124 @@
++"""AMD64-R1 E3 clock-only route: clock admission for the native amd64 firmware
++WITHOUT any vision path.
++
++AppliedClockMapping and prepared_firmware_digest accept only the arm64
++PATCHED_SHA or an inspected simulation-vision route. This route is the third
++option: it admits exactly the firmware digest that the host E3 gate attested
++LIVE in this run (/proc/1/exe of the owned FCU) and nothing else. It never
++opens a vision route; phase1_transport refuses to combine it with vision,
++capture authorization, fault injection or flight.
++
++The permit is written by the host gate after the live identity check. Like the
++simulation permit it is operator/run binding, not cryptographic attestation.
++"""
++import hashlib
++import json
++from pathlib import Path
++import re
++
++SCOPE = 'amd64-r1-e3-clock-only'
++PERMIT_NAME = 'clock_only_permit.json'
++
++
++def _sha(path):
++    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
++
++
++def validate_permit(permit, identity, firmware_digest):
++    """Pure check of the permit against the run identity and copied firmware."""
++    problems = []
++    if permit.get('scope') != SCOPE:
++        problems.append('scope')
++    if permit.get('run_id') != identity.get('run_id'):
++        problems.append('run_id')
++    if permit.get('vision_egress') is not False or permit.get('forwarding_enabled') is not False:
++        problems.append('vision/forwarding must be false')
++    if permit.get('live_identity') != 'PASS':
++        problems.append('live identity not PASS')
++    digest = permit.get('firmware_sha256')
++    if not isinstance(digest, str) or not re.fullmatch('[0-9a-f]{64}', digest):
++        problems.append('firmware digest format')
++    elif not (digest == identity.get('firmware_sha256') == firmware_digest == permit.get('fcu_exe_sha256')):
++        problems.append('firmware digest binding')
++    if not re.fullmatch('[0-9a-f]{64}', str(permit.get('fcu_container_id', ''))):
++        problems.append('fcu container id')
++    if not str(permit.get('fcu_pid1_starttime', '')).isdigit():
++        problems.append('fcu pid1 starttime')
++    if problems:
++        raise ValueError('Clock-only permit rejected: ' + ', '.join(problems))
++    return digest
++
++
++class ClockOnlyRoute:
++    vision = False
++
++    def __init__(self, run, permit_path):
++        run = Path(run).resolve()
++        permit_path = Path(permit_path).resolve()
++        if permit_path != run / 'artifacts' / PERMIT_NAME:
++            raise ValueError('Require this run\'s exact clock-only permit')
++        self.permit = json.loads(permit_path.read_text())
++        identity = json.loads((run / 'artifacts/run_identity.json').read_text())
++        self.firmware_sha256 = validate_permit(self.permit, identity, _sha(run / 'artifacts/arducopter'))
++
++    def accepts_firmware(self, digest):
++        return digest == self.firmware_sha256
++
++
++class ClockProbe:
++    """Map ROS /clock labels exactly like VIO acquisitions, but never publish.
++
++    A label waits until an applied anchor at or after it exists (never
++    extrapolate), and is dropped as stale after 200 ms of host waiting, the same
++    bound as queued VIO. Accepted maps prove freshness (<=200 ms) and the
++    uncertainty budget (<=20 ms) because AppliedClockMapping.map enforces both.
++    """
++
++    def __init__(self, mapping, log, max_wait_ns=200_000_000, limit=64, period_ns=100_000_000):
++        self.mapping, self.log = mapping, log
++        self.max_wait_ns, self.limit, self.period_ns = max_wait_ns, limit, period_ns
++        self.pending = []
++        self.last_label_host = None
++        self.stats = dict(labels=0, unverified=0, accepted=0, stale=0, refused=0, overflow=0,
++                          max_uncertainty_ns=None, max_anchor_age_ns=None)
++
++    def label(self, source_ns, host_ns):
++        if not self.mapping.verified or self.mapping.broken:
++            self.stats['unverified'] += 1  # labels before proof are never queued
++            return
++        if self.last_label_host is not None and host_ns - self.last_label_host < self.period_ns:
++            return
++        self.last_label_host = host_ns
++        self.pending.append((source_ns, host_ns))
++        self.stats['labels'] += 1
++        if len(self.pending) > self.limit:
++            self.pending.pop(0)
++            self.stats['overflow'] += 1
++
++    def drain(self, now_ns):
++        if not self.mapping.verified or self.mapping.broken or not self.mapping.anchors:
++            return
++        newest = self.mapping.anchors[-1]
++        keep = []
++        for source_ns, queued in self.pending:
++            if now_ns - queued > self.max_wait_ns:
++                self.stats['stale'] += 1
++                self.log(event='clock_probe', result='stale', source_ns=source_ns, waited_ns=now_ns - queued)
++                continue
++            if source_ns > newest['source_ns']:
++                keep.append((source_ns, queued))  # wait for a later anchor; never extrapolate
++                continue
++            try:
++                mapped = self.mapping.map(source_ns, now_ns, self.mapping.source_epoch)
++            except ValueError as exc:
++                self.stats['refused'] += 1
++                self.log(event='clock_probe', result='refused', source_ns=source_ns, reason=str(exc))
++                continue
++            age = now_ns - newest['host_ns']
++            self.stats['accepted'] += 1
++            for key, value in (('max_uncertainty_ns', mapped['uncertainty_ns']), ('max_anchor_age_ns', age)):
++                if self.stats[key] is None or value > self.stats[key]:
++                    self.stats[key] = value
++            self.log(event='clock_probe', result='accepted', source_ns=source_ns, fcu_ns=mapped['fcu_ns'],
++                     uncertainty_ns=mapped['uncertainty_ns'], anchor_age_ns=age)
++        self.pending = keep
+diff --git a/integration/e1_gate/AMD64_R1_DECISIONS_UK.md b/integration/e1_gate/AMD64_R1_DECISIONS_UK.md
+index c726ce6..4b12b4a 100644
+--- a/integration/e1_gate/AMD64_R1_DECISIONS_UK.md
++++ b/integration/e1_gate/AMD64_R1_DECISIONS_UK.md
+@@ -100,16 +100,9 @@ python3 -B integration/e1_gate/run_e1_gate.py --run-id 20261207-e1a \
+ 
+ Пряме успадкування V9 відхилено. Чинна процедура і критерії: [AMD64_R1_E2_DECISION_UK.md](AMD64_R1_E2_DECISION_UK.md). Це V9-харнес з `externalnav.parm`, серія 3×60 с + 1×300 с, критерії E2.1–E2.6.
+ 
+-### Е3 · clock-only (після окремого PR, див. розділ 5)
++### Е3 · clock-only
+ 
+-Сесія: physics + FCU + transport у режимі clock-only, vision egress вимкнено в коді.
+-
+-- Overlay: `/proc/<pid mavros>/maps` містить `libgnss_mavros_time_patch.so`, SHA-256 файла, відображеного з namespace процесу, = `0439624d…`.
+-- ≥3 applied anchors, ≥10 незалежних FCU brackets, flags `(parsed_no_time_sync, use_time_sync) = (1,0)`.
+-- freshness ≤200 мс, uncertainty ≤20 мс, без екстраполяції, reset блокує mapping до нових anchors.
+-- Нуль vision: журнал interlock містить лише TIMESYNC, власні read-only `PARAM_REQUEST_*` і `SYSTEM_TIME`, окремо пораховані. Окремо DataFlash `VIS*`=0 при `VISO_TYPE=1`, як у E1.7.
+-- Повтор E1.2, E1.3, E1.6 і E1.8 у тій самій сесії.
+-- 3 прогони + 1 довгий ≥200 с.
++Чинна процедура і критерії: [AMD64_R1_E3_DECISION_UK.md](AMD64_R1_E3_DECISION_UK.md). Маршрут `ClockOnlyRoute`, точка входу `run_e3_r1.py`, критерії E3.1–E3.11, серія 3×60 с + 1×240 с.
+ 
+ ### Е4 · capture-only (та сама сесія, що Е3, якщо достатньо доказів)
+ 
+@@ -132,15 +125,9 @@ python3 -B integration/e1_gate/run_e1_gate.py --run-id 20261207-e1a \
+ 
+ Числові пороги Е5 — моя пропозиція для старту. Рецензент може їх змінити до підпису Е5.
+ 
+-## 5. Що ще треба змінити в коді (наступний PR після Е1 PASS)
+-
+-Е3/Е4 на amd64 закриті в коді (причина 6). Потрібен окремий маршрут `ClockOnlyRoute`, аналогічний `SimulationRoute` з `simulation_vision.py`:
+-
+-- `accepts_firmware(sha)` лише для `firmware.sha256` з маніфесту **і** лише за наявності `E1_RESULT.json` з `e1=PASS` на тому самому коміті й маніфесті;
+-- у transport vision egress жорстко вимкнено (`VisionEgress` не створюється), `forwarding_enabled=false`;
+-- у `launch_phase1.py` окремий прапор `--clock-capture-only` разом з `--runtime-candidate`, взаємовиключний із `--simulation-disarmed-vision`. Перевірку рядків 137–138 для решти випадків зберегти.
++## 5. Код для Е3/Е4
+ 
+-Це прив'язує допуск годинника до живої атестації Е1, а не до статичного хешу. Тому зміна не ослаблює чинний admission.
++`ClockOnlyRoute` реалізовано в `integration/clock_only_route.py` разом із clock-only режимом `phase1_transport.py`. Деталі: [AMD64_R1_E3_DECISION_UK.md](AMD64_R1_E3_DECISION_UK.md). Для Е4 (capture-only) потрібен окремий маршрут з VIO і тим самим interlock.
+ 
+ ## 6. Умови допуску та ролі
+ 
+diff --git a/integration/e1_gate/AMD64_R1_E3_DECISION_UK.md b/integration/e1_gate/AMD64_R1_E3_DECISION_UK.md
+new file mode 100644
+index 0000000..35deca8
+--- /dev/null
++++ b/integration/e1_gate/AMD64_R1_E3_DECISION_UK.md
+@@ -0,0 +1,76 @@
++# AMD64-R1 · рішення щодо Е3 (clock-only)
++
++Статус: інженерне рішення для підпису. Замінює розділ 5 і критерії Е3 в `AMD64_R1_DECISIONS_UK.md`.
++
++## Статус ClockOnlyRoute
++
++`ClockOnlyRoute` до цього коміту **не був реалізований** ні в одній ревізії. У першому рішенні (`AMD64_R1_DECISIONS_UK.md` §5) його лише описано як «наступний PR після Е1 PASS». Тому Codex правильно не знайшов його в коді. Без нього Е3 на amd64 закритий у коді: `AppliedClockMapping` (`physics_clock_mapping.py:23`) і `prepared_firmware_digest` (`phase1_transport.py`) приймають лише arm64 `PATCHED_SHA` або vision permit.
++
++Цей коміт реалізує маршрут і штатну точку входу Е3.
++
++## Що змінено в коді
++
++| Файл | Зміна |
++|---|---|
++| `integration/clock_only_route.py` (новий) | `ClockOnlyRoute` допускає годинник лише для firmware, який gate атестував наживо в цій самій сесії (`/proc/1/exe` FCU). Перевіряє permit, run_id, firmware, `vision_egress=false` і `forwarding_enabled=false`. `ClockProbe` відображає мітки ROS `/clock` так само, як VIO-кадри: чекає на brackets, без екстраполяції, stale після 200 мс. Тим самим вимірює freshness і uncertainty і нічого не публікує |
++| `integration/phase1_transport.py` | Нові опції `--clock-only-permit` і `--anchor-start-offset` (лише разом із clock-only). Clock-only несумісний з vision permit, flight, capture reference і fault file. У цьому режимі немає підписки на `/vio/odom` і epoch, тому немає шляху до vision. Кожен байт до FCU рахується за призначенням (`fcu_egress`). Новий файл `clock_only_result.json`. **Без нових опцій поведінка не змінюється**: ті самі пакети, той самий порядок |
++| `integration/e1_gate/run_e3_r1.py` (новий) | Штатна точка входу Е3 |
++| `integration/tests/test_clock_only_route.py` (новий) | 15 тестів, з них 4 end-to-end: справжній `phase1_transport.main()` у clock-only проти фейкового FCU на TCP 5760 |
++| `integration/e1_gate/test_e3_r1.py` (новий) | 23 тести критеріїв і допуску |
++
++Офлайн: 87/87 у `e1_gate` (з них 64 попередні, усі без змін) і 15/15 clock-only. Наявні тести transport (`test_phase1_pipeline`, `test_simulation_vision`, `test_simulation_flight`, `test_stage_latency`, `test_runtime_candidate`, `test_vio_latency_contract`) проходять так само, як до зміни. Наживо на Gazebo/SITL/MAVROS не запускалось.
++
++## Штатна процедура Е3
++
++Одна сесія, `phase1.compose.yaml` + NVIDIA overlay, сервіси `physics`, `fcu`, `transport`. VIO не запускається.
++
++1. Допуск: маніфест за SHA-256, чисте дерево, погодження `scope=E3` на HEAD з `e1_reference` та `e2_reference`, кандидат = маніфест.
++2. `compose up physics fcu transport`. Ізоляція: physics і FCU як в E1.2, transport окремо (образ `eeba418…`, netns physics, `/tmp/patch_install` RO з кандидата, лише власні volumes run'у, без портів і GPU).
++3. Перевірка, що образ transport імпортує interlock. Жива ідентичність FCU (E1.3). Лише після PASS пишеться `clock_only_permit.json`.
++4. Міст `/clock` і MAVROS (`phase1_capture_mavros.yaml`, overlay). Через 10 с `/proc/<pid MAVROS>/maps`: відображений `libgnss_mavros_time_patch.so`, його inode і SHA-256 з namespace transport.
++5. Основне вікно `--hold-s` (60 або 240 с): transport clock-only. Кожні 10 с знімок `/proc/net/tcp` FCU.
++6. Reset: новий transport з поточної межі рядка `applied.csv`. Через 25 с `phase1_control.py reset`, mapping має latch'нутися. Потім ще один transport з межі після reset має знову пройти верифікацію на свіжих anchors.
++7. Повторна жива ідентичність FCU, зупинка власних контейнерів за ID, DataFlash.
++
++```bash
++MANIFEST_SHA=$(sha256sum integration/e1_gate/AMD64_R1_MANIFEST.json | cut -d' ' -f1)
++python3 -B integration/e1_gate/run_e3_r1.py --run-id 2026MMDD-e3a --manifest-sha256 "$MANIFEST_SHA" \
++  --runtime-candidate integration/linux_gpu_runs/<candidate>.json \
++  --approval ~/approvals/E3-AMD64-R1.json --execute            # 60 с; e3b, e3c так само
++python3 -B integration/e1_gate/run_e3_r1.py --run-id 2026MMDD-e3long --hold-s 240 ...   # ті самі аргументи
++# exit 0 PASS, 1 FAIL, 2 BLOCKED/NOT TESTED; результат у E3_RESULT.json
++```
++
++## Критерії одного прогону
++
++| ID | PASS, якщо | Відповідає на |
++|---|---|---|
++| E3.1 admission | як у п. 1 процедури | — |
++| E3.2 isolation | physics/FCU як E1.2, transport за п. 2 | ізоляція в тій самій сесії |
++| E3.3 FCU live identity | E1.3 на початку і в кінці, PID 1 не перезапускався | ідентичність у тій самій сесії |
++| E3.4 overlay | MAVROS відображає `libgnss_mavros_time_patch.so`, inode збігається, SHA-256 = `0439624d…` | фактично завантажений overlay |
++| E3.5 clock mapping | основне вікно: verified, не latched, ≥3 applied anchors, ≥10 FCU brackets (SYSTEM_TIME). Probe: ≥max(100, 2×hold) прийнятих, stale+refused ≤2 %, max uncertainty ≤20 мс, max вік anchor ≤200 мс. Flags (1,0) і монотонність гарантує `AppliedClockMapping.feed` (latch при порушенні) | коректність синхронізації, freshness, uncertainty, без екстраполяції |
++| E3.6 interlock | до FCU лише `TIMESYNC_PROBE`, `PARAM_REQUEST_READ`, `REQUEST_MESSAGE_SYSTEM_TIME`, `MAVROS_TIMESYNC` (окремі лічильники). `MAVROS_TIMESYNC > 0`, ≥10 рядків `/mavros/timesync_status`, vision 0, на 5760 рівно одне з'єднання, на 5762/5763 нуль | interlock і нуль vision |
++| E3.7 reset | transport під час reset latch'ить mapping з причиною reset. Transport після reset верифікується на свіжих anchors | поведінка після reset |
++| E3.8 DISARMED | у всіх трьох transport heartbeat > 0 і armed = 0, у DataFlash немає ARM | DISARMED |
++| E3.9 DataFlash zero vision | як E1.7: `VISO_TYPE=1`, 0 `VIS*` | нуль vision на FCU |
++| E3.10 parameters | як E1.4 | застосований R1 |
++| E3.11 cleanup | як E1.8 | cleanup |
++
++## Приймання Е3
++
++**Е3 PASS = 3 прогони по 60 с і 1 прогін 240 с, кожен з E3.1–E3.11 = PASS.** Усі прогони на одному коміті й маніфесті. FAIL зупиняє серію. NOT TESTED можна повторити в межах `max_runs` (6).
++
++Передумови: цільовий E1 PASS і серія E2 PASS. Їх фіксує людина в погодженні (`e1_reference`, `e2_reference`), gate без них не стартує. Технічно E3 повторює в тій самій сесії всі перевірки E1, які стосуються стеку.
++
++Що лишається історичним: TIMESYNC 7/7 із synthetic peer і перерахунок 12/12 — еталон поведінки MAVROS-overlay. Для приймання R1 вони не використовуються.
++
++## Що потребує окремого ревю
++
++Зміна `phase1_transport.py` торкається прийнятого interlock. Рецензент має підтвердити в diff дві речі. Перше: без `--clock-only-permit` поведінка не змінилася, змінено лише виклики `tcp.sendall` на `send_fcu` з лічильником. Друге: clock-only не має жодного шляху до vision. Після нового коміту погодження E1/E2 треба переоформити на новий HEAD. Повторне технічне ревю E1/E2 не потрібне, бо їхній код не змінювався.
++
++## Відомі ризики першого запуску
++
++- Образ transport `eeba418…` досі запускав лише TIMESYNC replay. Тому gate перевіряє імпорт interlock до старту і без нього дає BLOCKED.
++- Reset світу Gazebo під час роботи SITL вже використовувався в `run_phase1_validation.py`. Якщо FCU після reset не відновиться, E3.7 дасть FAIL з доказами, без хибного PASS.
++- RTF ≈0,5 (V9). Freshness міряється в host-часі, як і для VIO.
+diff --git a/integration/e1_gate/E3_APPROVAL.template.json b/integration/e1_gate/E3_APPROVAL.template.json
+new file mode 100644
+index 0000000..d51838a
+--- /dev/null
++++ b/integration/e1_gate/E3_APPROVAL.template.json
+@@ -0,0 +1,14 @@
++{
++  "scope": "E3",
++  "profile": "AMD64-R1",
++  "commit": "<40-hex HEAD commit that contains integration/clock_only_route.py>",
++  "manifest_sha256": "<sha256sum integration/e1_gate/AMD64_R1_MANIFEST.json>",
++  "approved_by": "<runtime admission owner>",
++  "reviewed_by": "<independent engineering reviewer, not the approver>",
++  "reference": "<link or ID of the written decision>",
++  "e1_reference": "<E1_RESULT.json PASS: run ID + SHA-256>",
++  "e2_reference": "<E2 series PASS: 4 run IDs + E2_RESULT.json SHA-256>",
++  "valid_until": "YYYY-MM-DD",
++  "max_runs": 6,
++  "limits": "physics+FCU+transport(MAVROS) clock-only; no VIO, no vision route; DISARMED; one physics reset sub-test; owned stop only"
++}
+diff --git a/integration/e1_gate/README.md b/integration/e1_gate/README.md
+index a551f69..ae3abda 100644
+--- a/integration/e1_gate/README.md
++++ b/integration/e1_gate/README.md
+@@ -12,6 +12,9 @@ E1–E5 criteria and admission rules: [AMD64_R1_DECISIONS_UK.md](AMD64_R1_DECISI
+ - `run_e2_r1.py` – E2 for R1: the accepted V9 source-only harness with only the FCU's third
+   parameter file changed to `externalnav.parm`; adds FCU-side PARM/zero-vision/firmware checks.
+   See [AMD64_R1_E2_DECISION_UK.md](AMD64_R1_E2_DECISION_UK.md). `--execute` needs `E2_APPROVAL.template.json`.
++- `run_e3_r1.py` – E3 clock-only session (physics+FCU+transport, no VIO/vision) using
++  `integration/clock_only_route.py`; overlay maps attestation, clock probe, reset re-anchoring.
++  See [AMD64_R1_E3_DECISION_UK.md](AMD64_R1_E3_DECISION_UK.md). `--execute` needs `E3_APPROVAL.template.json`.
+ - `dataflash.py` – dependency-free DataFlash reader and E1 witness analysis.
+ - Offline tests (no Docker): `python3 -B -m unittest discover -s integration/e1_gate -p 'test_*.py'`.
+ 
+diff --git a/integration/e1_gate/run_e3_r1.py b/integration/e1_gate/run_e3_r1.py
+new file mode 100644
+index 0000000..ab603ea
+--- /dev/null
++++ b/integration/e1_gate/run_e3_r1.py
+@@ -0,0 +1,489 @@
++"""E3 for AMD64-R1: clock-only session on the integrated stack, NO vision route.
++
++physics + fcu + transport of phase1.compose.yaml (NVIDIA overlay). No VIO
++process, no vision publisher, no capture authorization. phase1_transport runs
++with --clock-only-permit (clock_only_route.ClockOnlyRoute), which admits
++exactly the firmware this gate attested live in the same session.
++
++Session: attest isolation and FCU identity -> permit -> /clock bridge + MAVROS
++-> overlay mapped-file attestation -> main clock window -> reset sub-test
++(latched, then fresh anchors re-verify) -> owned stop -> DataFlash witness.
++
++Exit codes: 0 run PASS, 1 FAIL, 2 BLOCKED/NOT TESTED.
++"""
++import argparse
++import json
++from pathlib import Path
++import re
++import secrets
++import signal
++import subprocess
++import sys
++import time
++import uuid
++
++HERE = Path(__file__).resolve().parent
++INTEGRATION = HERE.parent
++sys.path.insert(0, str(INTEGRATION))
++sys.path.insert(0, str(HERE))
++
++import run_e1_gate as gate  # noqa: E402
++from clock_only_route import SCOPE as PERMIT_SCOPE, PERMIT_NAME  # noqa: E402
++
++SERVICES = ('physics', 'fcu', 'transport')
++ALLOWED_EGRESS = {'TIMESYNC_PROBE', 'PARAM_REQUEST_READ', 'REQUEST_MESSAGE_SYSTEM_TIME', 'MAVROS_TIMESYNC'}
++OVERLAY_LIB = 'libgnss_mavros_time_patch.so'
++ROS = 'source /opt/ros/jazzy/setup.bash; '
++PATCHED = ROS + 'source /tmp/patch_install/setup.bash; '
++RESET_WINDOW_S, RESET_AT_S, POST_RESET_S = 45, 25, 30
++SERIES = dict(short_runs=3, short_hold_s=60, long_runs=1, long_hold_s=240)
++CRITERIA = ('E3.1_admission', 'E3.2_isolation', 'E3.3_fcu_live_identity', 'E3.4_overlay_runtime_identity',
++            'E3.5_clock_mapping', 'E3.6_interlock_zero_vision', 'E3.7_reset_reanchor',
++            'E3.8_disarmed', 'E3.9_dataflash_zero_vision', 'E3.10_parameters_applied', 'E3.11_cleanup')
++
++
++def validate_run_id(value):
++    if not re.fullmatch(r'[0-9]{8}-e3[a-z0-9]+', value):
++        raise ValueError('Use a new E3 run ID such as 20261208-e3a')
++    return value
++
++
++def check_prerequisites(approval):
++    """E1/E2 PASS references are a human admission fact carried by the approval."""
++    missing = [k for k in ('e1_reference', 'e2_reference') if not str(approval.get(k) or '').strip()]
++    if missing:
++        raise gate.Blocked('E3 approval must reference E1 and E2 PASS evidence: ' + ', '.join(missing))
++
++
++# --------------------------------------------------------------------------- preparation
++
++def prepare(run_id, manifest, candidate, candidate_path, approval_sha=None):
++    run, plan = gate.prepare(run_id, manifest, candidate, candidate_path, approval_sha)
++    (run / 'E1_PLAN.json').unlink()  # this is an E3 session, not an E1 attempt
++    identity = json.loads((run / 'artifacts/run_identity.json').read_text())
++    identity.update(clock_epoch=str(uuid.uuid4()), reference_nonce=str(uuid.uuid4()),
++                    scope='E3 clock-only: physics+FCU+transport, no vision route')
++    (run / 'artifacts/run_identity.json').write_text(json.dumps(identity, indent=2) + '\n')
++    plan.update(stage='E3', services=list(SERVICES), overlay=str(candidate['overlay']),
++                names={k: 'gnss-p1-%s-%s' % (k, run_id) for k in SERVICES},
++                volumes={'/var/lib/phase1-guard': 'gnss-p1-guard-' + run_id,
++                         '/var/lib/phase1-control': 'gnss-p1-control-' + run_id})
++    (run / 'E3_PLAN.json').write_text(json.dumps(plan, indent=2) + '\n')
++    return run, plan
++
++
++def ownership_override(run, token):
++    path = run / 'e3-owner.compose.json'
++    with path.open('x') as output:
++        json.dump({'services': {k: {'labels': {gate.OWNER_LABEL: token}} for k in SERVICES}}, output)
++    return path
++
++
++# --------------------------------------------------------------------------- pure checks
++
++def check_transport(row, physics_id, plan, manifest, run):
++    errors, host = [], row['HostConfig']
++    if row['Image'] != manifest['images']['transport']:
++        errors.append('transport: image ID differs from manifest')
++    if host.get('NetworkMode') != 'container:' + physics_id:
++        errors.append('transport: not in the physics network namespace')
++    if host.get('Privileged') or host.get('CapAdd') or host.get('Devices') or host.get('PidMode'):
++        errors.append('transport: privileged/capability/device/pid sharing present')
++    if host.get('PortBindings') or host.get('PublishAllPorts'):
++        errors.append('transport: host ports published')
++    if [d for d in host.get('DeviceRequests') or [] if d.get('Count') or d.get('DeviceIDs')]:
++        errors.append('transport: GPU request')
++    if not row['State'].get('Running'):
++        errors.append('transport: not running')
++    mounts = {m['Destination']: m for m in row.get('Mounts', [])}
++    binds = {'/opt/integration': (str(INTEGRATION), False), '/run/integration': (str(run), True),
++             '/tmp/patch_install': (plan['overlay'], False)}
++    if set(mounts) != set(binds) | set(plan['volumes']):
++        errors.append('transport: mount set differs: %s' % sorted(mounts))
++    for dest, (source, rw) in binds.items():
++        m = mounts.get(dest)
++        if m and (m.get('Type') != 'bind' or m.get('Source') != source or bool(m.get('RW')) != rw):
++            errors.append('transport: mount %s differs' % dest)
++    for dest, name in plan['volumes'].items():
++        m = mounts.get(dest)
++        if m and (m.get('Type') != 'volume' or m.get('Name') != name):
++            errors.append('transport: volume %s differs' % dest)
++    return errors
++
++
++def parse_overlay(text):
++    """Output of OVERLAY_PROBE: maps rows (inode path) and file rows (sha inode path)."""
++    maps, files = set(), {}
++    for line in text.splitlines():
++        parts = line.split()
++        if len(parts) == 3 and parts[0] == 'MAP':
++            maps.add((parts[1], parts[2]))
++        elif len(parts) == 4 and parts[0] == 'FILE':
++            files[parts[3]] = dict(sha256=parts[1], inode=parts[2])
++    return maps, files
++
++
++def check_overlay(text, expected_sha):
++    maps, files = parse_overlay(text)
++    errors = []
++    if not maps:
++        errors.append('overlay library not mapped by the MAVROS process')
++    for inode, path in maps:
++        if not path.endswith('/' + OVERLAY_LIB):
++            errors.append('unexpected mapping ' + path)
++        elif path not in files:
++            errors.append('mapped overlay not hashed: ' + path)
++        elif files[path]['inode'] != inode:
++            errors.append('mapped inode differs from file on disk: ' + path)
++        elif files[path]['sha256'] != expected_sha:
++            errors.append('overlay digest differs from manifest: ' + path)
++    return errors
++
++
++def clock_window_status(result, hold_s):
++    """E3.5 on the main window's clock_only_result.json."""
++    if not isinstance(result, dict):
++        return 'NOT TESTED', ['clock_only_result missing']
++    probe = result.get('probe') or {}
++    problems = []
++    if not result.get('clock_mapping_verified'):
++        problems.append('mapping never verified')
++    if result.get('clock_latched'):
++        problems.append('mapping latched: %s' % result.get('mapping_reason'))
++    if (result.get('anchors_validated') or 0) < 3:
++        problems.append('fewer than 3 applied anchors')
++    if (result.get('fcu_brackets') or 0) < 10:
++        problems.append('fewer than 10 FCU brackets')
++    labels = probe.get('labels') or 0
++    if (probe.get('accepted') or 0) < max(100, 2 * hold_s):
++        problems.append('too few mapped clock probes: %s' % probe.get('accepted'))
++    if (probe.get('stale') or 0) + (probe.get('refused') or 0) > 0.02 * max(labels, 1):
++        problems.append('stale/refused probes above 2%%: %s' % probe)
++    if probe.get('max_uncertainty_ns') is None or probe['max_uncertainty_ns'] > 20_000_000:
++        problems.append('uncertainty above 20 ms or unmeasured')
++    if probe.get('max_anchor_age_ns') is None or probe['max_anchor_age_ns'] > 200_000_000:
++        problems.append('anchor freshness above 200 ms or unmeasured')
++    return ('FAIL' if problems else 'PASS'), problems
++
++
++def interlock_status(results, sockets, timesync_rows):
++    problems = []
++    for name, result in results.items():
++        if not isinstance(result, dict):
++            return 'NOT TESTED', ['%s result missing' % name]
++        extra = set(result.get('fcu_egress') or {}) - ALLOWED_EGRESS
++        if extra:
++            problems.append('%s: disallowed FCU egress %s' % (name, sorted(extra)))
++        if result.get('vision_received') or result.get('vision_sent_to_fcu'):
++            problems.append('%s: vision observed at the interlock' % name)
++    main = results.get('main') or {}
++    if not (main.get('fcu_egress') or {}).get('MAVROS_TIMESYNC'):
++        problems.append('MAVROS TIMESYNC never reached the FCU')
++    if timesync_rows < 10:
++        problems.append('fewer than 10 /mavros/timesync_status rows')
++    if not sockets or any(s is None for s in sockets):
++        return ('FAIL' if problems else 'NOT TESTED'), problems + ['socket evidence incomplete']
++    if any(s[5762] or s[5763] or s[5760] != 1 for s in sockets):
++        problems.append('FCU serial ports: expected exactly the transport on 5760: %s' % sockets)
++    return ('FAIL' if problems else 'PASS'), problems
++
++
++def reset_status(reset, post):
++    if not isinstance(reset, dict) or not isinstance(post, dict):
++        return 'NOT TESTED', ['reset/post results missing']
++    problems = []
++    if not reset.get('clock_latched') or 'reset' not in str(reset.get('mapping_reason')):
++        problems.append('reset did not latch the mapping: %s' % reset.get('mapping_reason'))
++    if not post.get('clock_mapping_verified') or post.get('clock_latched'):
++        problems.append('fresh anchors after reset did not re-verify: %s' % post.get('mapping_reason'))
++    return ('FAIL' if problems else 'PASS'), problems
++
++
++def disarmed_status(results):
++    if any(not isinstance(r, dict) for r in results.values()):
++        return 'NOT TESTED'
++    if any(r.get('armed_samples') for r in results.values()):
++        return 'FAIL'
++    return 'PASS' if all((r.get('heartbeat') or 0) > 0 for r in results.values()) else 'NOT TESTED'
++
++
++def line_boundary(path):
++    data = Path(path).read_bytes()
++    return data.rfind(b'\n') + 1
++
++
++# --------------------------------------------------------------------------- execution
++
++OVERLAY_PROBE = ('set -e; pid=$(cat /run/integration/state/mavros.pid); test -r /proc/$pid/maps; '
++                 'awk \'$6 ~ /' + OVERLAY_LIB.replace('.', '\\.') + '$/ {print "MAP", $5, $6}\' /proc/$pid/maps | sort -u; '
++                 'for f in $(awk \'$6 ~ /' + OVERLAY_LIB.replace('.', '\\.') + '$/ {print $6}\' /proc/$pid/maps | sort -u); do '
++                 'echo "FILE $(sha256sum "$f" | cut -d" " -f1) $(stat -L -c %i "$f") $f"; done')
++
++
++def execute(run, plan, manifest, approval, git, hold_s):
++    names, evidence = plan['names'], run / 'evidence'
++    criteria = {k: 'NOT TESTED' for k in CRITERIA}
++    criteria['E3.1_admission'] = 'PASS'
++    result = dict(profile=manifest['profile'], stage='E3', run_id=plan['run_id'], git=git, hold_s=hold_s,
++                  approval_sha256=approval['sha256'], approval_reference=approval['reference'],
++                  decision='HOLD', execution_allowed=False, forwarding_enabled=False,
++                  criteria=criteria, errors=[], series_required=SERIES)
++    audit = (evidence / 'e3-commands.jsonl').open('x')
++    children = []
++
++    def call(cmd, label, timeout=30, check=True):
++        started = time.time()
++        with (evidence / (label + '.txt')).open('x') as out, (evidence / (label + '.stderr.txt')).open('x') as err:
++            try:
++                code = subprocess.run(cmd, stdout=out, stderr=err, timeout=timeout).returncode
++            except subprocess.TimeoutExpired:
++                code = 'timeout'
++        audit.write(json.dumps(dict(label=label, command=cmd, exit=code, wall_start=started,
++                                    wall_end=time.time())) + '\n')
++        audit.flush()
++        if check and code != 0:
++            raise gate.Blocked('%s failed (exit %s); evidence retained' % (label, code))
++        output = (evidence / (label + '.txt')).read_text()
++        return output if check else (code, output)
++
++    def start(label, kind, shell):
++        out = (evidence / (label + '.console.txt')).open('x')
++        cmd = ['docker', 'exec', names[kind], 'bash', '-lc', shell]
++        child = subprocess.Popen(cmd, stdout=out, stderr=subprocess.STDOUT)
++        children.append((label, child, out))
++        audit.write(json.dumps(dict(event='start', label=label, command=cmd, wall=time.time())) + '\n')
++        audit.flush()
++        return child
++
++    def transport(label, duration, offset=None):
++        extra = '' if offset is None else ' --anchor-start-offset %d' % offset
++        return start(label, 'transport', PATCHED + 'exec python3 -B /opt/integration/phase1_transport.py '
++                     '--run /run/integration --duration %d --output-name %s --clock-only-permit '
++                     '/run/integration/artifacts/%s%s' % (duration, label, PERMIT_NAME, extra))
++
++    def sockets_snapshot(index):
++        code, tcp = call(['docker', 'exec', names['fcu'], 'cat', '/proc/net/tcp', '/proc/net/tcp6'],
++                         'sockets-%02d' % index, 10, check=False)
++        return gate.tcp_snapshot(code, tcp)
++
++    def wait_child(child, label, timeout):
++        try:
++            code = child.wait(timeout=timeout)
++        except subprocess.TimeoutExpired:
++            child.kill()
++            code = 'timeout'
++        result.setdefault('process_exits', {})[label] = code
++        return code
++
++    def load(label):
++        try:
++            return json.loads((evidence / label / 'clock_only_result.json').read_text())
++        except (OSError, ValueError):
++            return None
++
++    for kind, name in list(names.items()) + [('network', plan['network'])]:
++        obj = 'network' if kind == 'network' else 'container'
++        if subprocess.run(['docker', obj, 'inspect', name], capture_output=True, timeout=10).returncode == 0:
++            raise gate.Blocked('Pre-existing resource: ' + name)
++    images = json.loads(call(['docker', 'image', 'inspect', *[manifest['images'][k] for k in
++                                                              ('physics', 'fcu', 'transport')]], 'images'))
++    if any((i['Os'], i['Architecture']) != ('linux', 'amd64') for i in images):
++        raise gate.Blocked('Images must be linux/amd64')
++    if any((run / 'state/fcu').iterdir()):
++        raise gate.Blocked('FCU state directory is not empty before start')
++
++    owner = secrets.token_hex(32)
++    compose = gate.compose_command(run) + ['-f', str(ownership_override(run, owner))]
++    call(compose + ['config'], 'resolved-compose')
++    initial, attempted = None, False
++    sockets = []
++    try:
++        attempted = True
++        call(compose + ['up', '-d', '--no-build', '--pull', 'never', *SERVICES], 'compose-up', 120)
++        observed = json.loads(call(['docker', 'inspect', '--type', 'container', *names.values()], 'owned-initial'))
++        if (not isinstance(observed, list) or len(observed) != len(names) or
++                any(sum(gate.owned_record(r, k, plan, manifest, run, owner) for r in observed) != 1 for k in names)):
++            raise gate.Blocked('Initial container ownership evidence missing or contradictory')
++        initial = observed
++        by_kind = {k: next(r for r in observed if r['Name'] == '/' + n) for k, n in names.items()}
++        network = json.loads(call(['docker', 'network', 'inspect', plan['network']], 'network'))[0]
++        sub = dict(plan, names={k: names[k] for k in ('physics', 'fcu')})
++        violations = gate.check_isolation([by_kind['physics'], by_kind['fcu']], network, sub, manifest, run)
++        violations += check_transport(by_kind['transport'], by_kind['physics']['Id'], plan, manifest, run)
++        criteria['E3.2_isolation'] = 'FAIL' if violations else 'PASS'
++        result['errors'] += violations
++        if violations:
++            raise RuntimeError('Isolation violation; stopping')
++
++        # The amd64 transport image was proven for TIMESYNC replay; prove it can
++        # also import the interlock before anything is started inside it.
++        call(['docker', 'exec', names['transport'], 'bash', '-lc', PATCHED + 'python3 -B -c '
++              '"import rclpy, mavros_msgs.msg, phase1_transport, clock_only_route"'], 'transport-imports', 60)
++        paths = ' '.join(p['path'] for p in manifest['parameters']['load_order'])
++        probe = ['docker', 'exec', names['fcu'], 'sh', '-c', gate.LIVE_PROBE % paths]
++        first = gate.parse_live_identity(call(probe, 'fcu-live-identity-start'))
++        for item in manifest['parameters']['load_order'][:2]:
++            call(['docker', 'exec', names['fcu'], 'cat', item['path']], 'param-' + Path(item['path']).stem)
++        identity_errors = gate.check_live_identity(first, manifest)
++        if identity_errors:
++            criteria['E3.3_fcu_live_identity'] = 'FAIL'
++            result['errors'] += identity_errors
++            raise RuntimeError('FCU live identity failed; no clock-only permit')
++        permit = dict(scope=PERMIT_SCOPE, run_id=plan['run_id'], firmware_sha256=manifest['firmware']['sha256'],
++                      fcu_exe_sha256=first['exe_sha256'], fcu_container_id=by_kind['fcu']['Id'],
++                      fcu_pid1_starttime=first['pid1_starttime'], live_identity='PASS',
++                      vision_egress=False, forwarding_enabled=False, approval_sha256=approval['sha256'])
++        with (run / 'artifacts' / PERMIT_NAME).open('x') as f:
++            json.dump(permit, f, indent=2)
++
++        start('clock_bridge', 'physics', ROS + 'exec ros2 run ros_gz_bridge parameter_bridge '
++              '/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock --ros-args -r __node:=e3_clock_bridge')
++        start('mavros', 'transport', PATCHED + 'echo $$ > /run/integration/state/mavros.pid; exec '
++              '/opt/ros/jazzy/lib/mavros/mavros_node --ros-args --params-file /opt/integration/phase1_capture_mavros.yaml')
++        time.sleep(10)
++        overlay_errors = check_overlay(call(['docker', 'exec', names['transport'], 'bash', '-c', OVERLAY_PROBE],
++                                            'overlay-maps', 15, check=False)[1], manifest['overlay']['binary_sha256'])
++        criteria['E3.4_overlay_runtime_identity'] = 'FAIL' if overlay_errors else 'PASS'
++        result['errors'] += overlay_errors
++
++        main = transport('main', hold_s)
++        deadline, index = time.monotonic() + hold_s, 0
++        while time.monotonic() < deadline and main.poll() is None:
++            time.sleep(10)
++            index += 1
++            sockets.append(sockets_snapshot(index))
++        wait_child(main, 'main', 40)
++
++        offset = line_boundary(run / 'evidence/applied.csv')
++        reset_child = transport('reset', RESET_WINDOW_S, offset)
++        time.sleep(RESET_AT_S)
++        index += 1
++        sockets.append(sockets_snapshot(index))
++        call(['docker', 'exec', names['physics'], 'bash', '-lc', ROS + 'python3 -B /opt/integration/phase1_control.py '
++              'reset --expected-partition ' + plan['network'] + ' --output /run/integration/evidence/reset.json'],
++             'physics-reset', 30, check=False)
++        wait_child(reset_child, 'reset', RESET_WINDOW_S + 30)
++        time.sleep(2)
++        post = transport('post', POST_RESET_S, line_boundary(run / 'evidence/applied.csv'))
++        wait_child(post, 'post', POST_RESET_S + 30)
++
++        last = gate.parse_live_identity(call(probe, 'fcu-live-identity-end'))
++        final_errors = gate.check_live_identity(last, manifest)
++        if last['pid1_starttime'] != first['pid1_starttime']:
++            final_errors.append('FCU PID 1 start time changed during the session')
++        criteria['E3.3_fcu_live_identity'] = 'FAIL' if final_errors else 'PASS'
++        result['errors'] += final_errors
++    except gate.Blocked as exc:
++        result['errors'].append(str(exc))
++    except Exception as exc:  # observed violation or tool failure; evidence retained
++        result['errors'].append(type(exc).__name__ + ': ' + str(exc))
++    finally:
++        for label, child, out in children:
++            if child.poll() is None:
++                child.terminate()
++        cleanup_errors = []
++        if attempted:
++            try:
++                records = initial
++                if records is None:
++                    records, cleanup_errors = gate.recover_owned(call, plan, manifest, run, owner)
++                if records:
++                    from linux_gpu.run_source_runtime import stop_owned
++                    cleanup_errors.extend(stop_owned([r['Name'].lstrip('/') for r in records], plan['project'],
++                                                     evidence, lambda cmd, label, timeout=30: call(cmd, label, timeout),
++                                                     records))
++            except Exception as exc:
++                cleanup_errors.append('INCOMPLETE: ' + str(exc))
++            failed = any(e.startswith('FAIL:') for e in cleanup_errors)
++            criteria['E3.11_cleanup'] = 'FAIL' if failed else ('NOT TESTED' if cleanup_errors else 'PASS')
++        result['cleanup_errors'] = cleanup_errors
++        for label, child, out in children:
++            try:
++                child.wait(timeout=10)
++            except subprocess.TimeoutExpired:
++                child.kill()
++            out.close()
++        audit.close()
++
++    results = {k: load(k) for k in ('main', 'reset', 'post')}
++    result['clock_only'] = results
++    result['fcu_port_connections'] = sockets
++    criteria['E3.5_clock_mapping'], problems = clock_window_status(results['main'], hold_s)
++    result['errors'] += problems
++    try:
++        timesync_rows = sum(1 for _ in (evidence / 'main/timesync.jsonl').open())
++    except OSError:
++        timesync_rows = 0
++    criteria['E3.6_interlock_zero_vision'], problems = interlock_status(results, sockets, timesync_rows)
++    result['errors'] += problems
++    criteria['E3.7_reset_reanchor'], problems = reset_status(results['reset'], results['post'])
++    result['errors'] += problems
++    criteria['E3.8_disarmed'] = disarmed_status(results)
++    witness = {'E1.4_parameters_applied': 'NOT TESTED', 'E1.6_disarmed_heartbeat': 'PASS',
++               'E1.7_zero_vision_ingress': 'NOT TESTED'}
++    if any(s is None or s[5762] or s[5763] or s[5760] != 1 for s in sockets) or not sockets:
++        result['foreign_fcu_connections'] = [s for s in sockets if s is None or s[5762] or s[5763] or s[5760] != 1]
++    try:
++        gate.analyse_fcu_state(run, manifest, result, witness)
++    except (OSError, ValueError, OverflowError) as exc:
++        result['errors'].append('DataFlash or FCU state evidence unavailable: ' + str(exc))
++    criteria['E3.10_parameters_applied'] = witness['E1.4_parameters_applied']
++    criteria['E3.9_dataflash_zero_vision'] = witness['E1.7_zero_vision_ingress']
++    if witness['E1.6_disarmed_heartbeat'] == 'FAIL':
++        criteria['E3.8_disarmed'] = 'FAIL'
++    status, code = gate.verdict(criteria)
++    result['e3_run'] = status
++    (run / 'E3_RESULT.json').write_text(json.dumps(result, indent=2, default=str) + '\n')
++    return status, code
++
++
++def main(argv=None):
++    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    p.add_argument('--run-id', required=True, type=validate_run_id)
++    p.add_argument('--manifest', type=Path, default=HERE / 'AMD64_R1_MANIFEST.json')
++    p.add_argument('--manifest-sha256', required=True)
++    p.add_argument('--runtime-candidate', type=Path, required=True)
++    p.add_argument('--hold-s', type=int, default=SERIES['short_hold_s'],
++                   choices=(SERIES['short_hold_s'], SERIES['long_hold_s']))
++    p.add_argument('--approval', type=Path, help='Private E3 admission record; required with --execute')
++    p.add_argument('--execute', action='store_true')
++    args = p.parse_args(argv)
++    try:
++        manifest = gate.load_manifest(args.manifest, args.manifest_sha256)
++        git = gate.git_identity()
++        approval = None
++        if args.execute:
++            if sys.platform != 'linux':
++                raise gate.Blocked('Linux amd64 NVIDIA host required')
++            approval = gate.check_approval(args.approval, commit=git['commit'],
++                                           manifest_sha=args.manifest_sha256, scope='E3')
++            check_prerequisites(approval)
++            used = sum(1 for f in gate.RUNS.glob('*/E3_PLAN.json')
++                       if json.loads(f.read_text()).get('approval_sha256') == approval['sha256'])
++            if used >= int(approval['max_runs']):
++                raise gate.Blocked('Approval run budget exhausted')
++            from linux_gpu.run_source_runtime import check_host_egl_vendor
++            check_host_egl_vendor(manifest['host']['egl_vendor_file'])
++        from runtime_candidate import load_candidate
++        candidate = load_candidate(args.runtime_candidate)
++        run, plan = prepare(args.run_id, manifest, candidate, args.runtime_candidate.resolve(),
++                            approval['sha256'] if approval else None)
++    except (gate.Blocked, ValueError, OSError, KeyError, subprocess.CalledProcessError) as exc:
++        print('E3 BLOCKED before start: ' + str(exc), file=sys.stderr)
++        return 2
++    print(run, flush=True)
++    if not args.execute:
++        print('PREPARED ONLY. E3 NOT TESTED; execution requires --approval and --execute.')
++        return 2
++    signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt('SIGTERM')))
++    try:
++        status, code = execute(run, plan, manifest, approval, git, args.hold_s)
++    except gate.Blocked as exc:
++        print('E3 BLOCKED: ' + str(exc), file=sys.stderr)
++        return 2
++    print('E3 run ' + status + ': ' + str(run / 'E3_RESULT.json'))
++    return code
++
++
++if __name__ == '__main__':
++    sys.exit(main())
+diff --git a/integration/e1_gate/test_e3_r1.py b/integration/e1_gate/test_e3_r1.py
+new file mode 100644
+index 0000000..6cc66f7
+--- /dev/null
++++ b/integration/e1_gate/test_e3_r1.py
+@@ -0,0 +1,207 @@
++"""Offline tests for the AMD64-R1 E3 clock-only gate. Never starts Docker."""
++import hashlib
++import json
++from pathlib import Path
++import tempfile
++import unittest
++from unittest.mock import patch
++
++import run_e1_gate as gate
++import run_e3_r1 as e3
++
++HERE = Path(__file__).resolve().parent
++MANIFEST = HERE / 'AMD64_R1_MANIFEST.json'
++DIGEST = hashlib.sha256(MANIFEST.read_bytes()).hexdigest()
++RUN = Path('/srv/repo/integration/linux_gpu_runs/20261208-e3a')
++PLAN = dict(run_id='20261208-e3a', overlay='/srv/repo/integration/linux_gpu_runs/cand/overlay',
++            names={k: 'gnss-p1-%s-20261208-e3a' % k for k in e3.SERVICES},
++            volumes={'/var/lib/phase1-guard': 'gnss-p1-guard-20261208-e3a',
++                     '/var/lib/phase1-control': 'gnss-p1-control-20261208-e3a'})
++
++
++def manifest():
++    return gate.load_manifest(MANIFEST, DIGEST)
++
++
++def transport_row(m):
++    return dict(Image=m['images']['transport'], State=dict(Running=True),
++                HostConfig=dict(NetworkMode='container:' + 'p' * 64, RestartPolicy=dict(Name='no')),
++                Mounts=[dict(Type='bind', Source=str(gate.INTEGRATION), Destination='/opt/integration', RW=False),
++                        dict(Type='bind', Source=str(RUN), Destination='/run/integration', RW=True),
++                        dict(Type='bind', Source=PLAN['overlay'], Destination='/tmp/patch_install', RW=False),
++                        dict(Type='volume', Name='gnss-p1-guard-20261208-e3a', Destination='/var/lib/phase1-guard', RW=True),
++                        dict(Type='volume', Name='gnss-p1-control-20261208-e3a', Destination='/var/lib/phase1-control', RW=True)])
++
++
++def clock_result(**override):
++    result = dict(clock_mapping_verified=True, clock_latched=False, mapping_reason='ok', anchors_validated=3000,
++                  fcu_brackets=290, probe=dict(labels=600, accepted=590, stale=2, refused=0,
++                                               max_uncertainty_ns=11_000_000, max_anchor_age_ns=80_000_000),
++                  fcu_egress=dict(TIMESYNC_PROBE=600, PARAM_REQUEST_READ=16, REQUEST_MESSAGE_SYSTEM_TIME=300,
++                                  MAVROS_TIMESYNC=600),
++                  vision_received=0, vision_sent_to_fcu=0, heartbeat=60, armed_samples=0)
++    result.update(override)
++    return result
++
++
++class TransportIsolationTests(unittest.TestCase):
++    def test_clean_transport(self):
++        self.assertEqual(e3.check_transport(transport_row(manifest()), 'p' * 64, PLAN, manifest(), RUN), [])
++
++    def test_violations(self):
++        cases = {
++            'image': lambda r: r.update(Image='sha256:' + '0' * 64),
++            'netns': lambda r: r['HostConfig'].update(NetworkMode='bridge'),
++            'ports': lambda r: r['HostConfig'].update(PortBindings={'14890/udp': [{}]}),
++            'gpu': lambda r: r['HostConfig'].update(DeviceRequests=[dict(Count=1)]),
++            'overlay rw': lambda r: r['Mounts'][2].update(RW=True),
++            'foreign volume': lambda r: r['Mounts'][3].update(Name='shared-guard'),
++            'extra mount': lambda r: r['Mounts'].append(dict(Type='bind', Source='/var/run/docker.sock',
++                                                             Destination='/var/run/docker.sock', RW=True)),
++        }
++        for label, mutate in cases.items():
++            row = transport_row(manifest())
++            mutate(row)
++            with self.subTest(label):
++                self.assertTrue(e3.check_transport(row, 'p' * 64, PLAN, manifest(), RUN))
++
++
++class OverlayTests(unittest.TestCase):
++    LIB = '/tmp/patch_install/gnss_mavros_time_patch/lib/libgnss_mavros_time_patch.so'
++
++    def text(self, sha=None, inode='42', maps=True):
++        sha = sha or manifest()['overlay']['binary_sha256']
++        lines = ['MAP 42 ' + self.LIB] if maps else []
++        return '\n'.join(lines + ['FILE %s %s %s' % (sha, inode, self.LIB)]) + '\n'
++
++    def test_overlay(self):
++        expected = manifest()['overlay']['binary_sha256']
++        self.assertEqual(e3.check_overlay(self.text(), expected), [])
++        self.assertTrue(e3.check_overlay(self.text(sha='0' * 64), expected))
++        self.assertTrue(e3.check_overlay(self.text(inode='43'), expected))
++        self.assertTrue(e3.check_overlay(self.text(maps=False), expected))
++        self.assertTrue(e3.check_overlay('MAP 42 ' + self.LIB + '\n', expected))
++
++    def test_probe_command_targets_mavros_maps(self):
++        self.assertIn('/proc/$pid/maps', e3.OVERLAY_PROBE)
++        self.assertIn('libgnss_mavros_time_patch\\.so', e3.OVERLAY_PROBE)
++
++
++class ClockCriteriaTests(unittest.TestCase):
++    def test_main_window(self):
++        self.assertEqual(e3.clock_window_status(clock_result(), 60)[0], 'PASS')
++        for override in (dict(clock_mapping_verified=False), dict(clock_latched=True), dict(anchors_validated=2),
++                         dict(fcu_brackets=9),
++                         dict(probe=dict(labels=600, accepted=50, stale=0, refused=0,
++                                         max_uncertainty_ns=1, max_anchor_age_ns=1)),
++                         dict(probe=dict(labels=600, accepted=500, stale=30, refused=0,
++                                         max_uncertainty_ns=1, max_anchor_age_ns=1)),
++                         dict(probe=dict(labels=600, accepted=590, stale=0, refused=0,
++                                         max_uncertainty_ns=21_000_000, max_anchor_age_ns=1)),
++                         dict(probe=dict(labels=600, accepted=590, stale=0, refused=0,
++                                         max_uncertainty_ns=1, max_anchor_age_ns=None))):
++            with self.subTest(override=override):
++                self.assertEqual(e3.clock_window_status(clock_result(**override), 60)[0], 'FAIL')
++        self.assertEqual(e3.clock_window_status(None, 60)[0], 'NOT TESTED')
++
++    def sockets(self, n=6, override=None):
++        row = {5760: 1, 5762: 0, 5763: 0}
++        row.update(override or {})
++        return [dict(row) for _ in range(n)]
++
++    def test_interlock(self):
++        results = dict(main=clock_result(), reset=clock_result(), post=clock_result())
++        self.assertEqual(e3.interlock_status(results, self.sockets(), 50)[0], 'PASS')
++        bad = dict(results, reset=clock_result(fcu_egress=dict(MAVROS_VISION_POSITION_ESTIMATE=1)))
++        self.assertEqual(e3.interlock_status(bad, self.sockets(), 50)[0], 'FAIL')
++        bad = dict(results, main=clock_result(vision_received=2))
++        self.assertEqual(e3.interlock_status(bad, self.sockets(), 50)[0], 'FAIL')
++        bad = dict(results, main=clock_result(fcu_egress=dict(TIMESYNC_PROBE=1)))
++        self.assertEqual(e3.interlock_status(bad, self.sockets(), 50)[0], 'FAIL')
++        self.assertEqual(e3.interlock_status(results, self.sockets(), 3)[0], 'FAIL')
++        self.assertEqual(e3.interlock_status(results, self.sockets(override={5762: 1}), 50)[0], 'FAIL')
++        self.assertEqual(e3.interlock_status(results, self.sockets(override={5760: 2}), 50)[0], 'FAIL')
++        self.assertEqual(e3.interlock_status(results, [], 50)[0], 'NOT TESTED')
++        self.assertEqual(e3.interlock_status(dict(results, post=None), self.sockets(), 50)[0], 'NOT TESTED')
++
++    def test_reset(self):
++        latched = clock_result(clock_latched=True, mapping_reason='physics clock reset or unordered applied anchors')
++        self.assertEqual(e3.reset_status(latched, clock_result())[0], 'PASS')
++        self.assertEqual(e3.reset_status(clock_result(), clock_result())[0], 'FAIL')
++        self.assertEqual(e3.reset_status(latched, clock_result(clock_mapping_verified=False))[0], 'FAIL')
++        self.assertEqual(e3.reset_status(latched, None)[0], 'NOT TESTED')
++
++    def test_disarmed(self):
++        ok = dict(main=clock_result(), reset=clock_result(), post=clock_result())
++        self.assertEqual(e3.disarmed_status(ok), 'PASS')
++        self.assertEqual(e3.disarmed_status(dict(ok, post=clock_result(armed_samples=1))), 'FAIL')
++        self.assertEqual(e3.disarmed_status(dict(ok, post=clock_result(heartbeat=0))), 'NOT TESTED')
++        self.assertEqual(e3.disarmed_status(dict(ok, post=None)), 'NOT TESTED')
++
++    def test_line_boundary(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            path = Path(tmp) / 'applied.csv'
++            path.write_bytes(b'a\nb\npartial')
++            self.assertEqual(e3.line_boundary(path), 4)
++            path.write_bytes(b'')
++            self.assertEqual(e3.line_boundary(path), 0)
++
++
++class AdmissionTests(unittest.TestCase):
++    ARGS = ['--run-id', '20261208-e3a', '--manifest-sha256', DIGEST, '--runtime-candidate', '/nonexistent.json']
++
++    def test_execute_without_approval_blocks_before_docker(self):
++        with patch.object(gate, 'git_identity', return_value=dict(commit='a' * 40, tree='t', branch='b')), \
++             patch.object(e3.sys, 'platform', 'linux'), \
++             patch.object(e3, 'prepare') as prepare, \
++             patch.object(e3.subprocess, 'run') as run:
++            self.assertEqual(e3.main(self.ARGS + ['--execute']), 2)
++        prepare.assert_not_called()
++        run.assert_not_called()
++
++    def approval(self, tmp, **override):
++        record = dict(scope='E3', profile='AMD64-R1', commit='a' * 40, manifest_sha256=DIGEST,
++                      approved_by='Owner', reviewed_by='Reviewer', reference='DEC-3', valid_until='2099-12-31',
++                      max_runs=6, e1_reference='E1 PASS run', e2_reference='E2 PASS series')
++        record.update(override)
++        path = Path(tmp) / 'a.json'
++        path.write_text(json.dumps(record))
++        return gate.check_approval(path, commit='a' * 40, manifest_sha=DIGEST, scope='E3')
++
++    def test_prerequisites(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            e3.check_prerequisites(self.approval(tmp))
++            for missing in ('e1_reference', 'e2_reference'):
++                with self.subTest(missing), self.assertRaises(gate.Blocked):
++                    e3.check_prerequisites(self.approval(tmp, **{missing: ''}))
++            with self.assertRaises(gate.Blocked):
++                self.approval(tmp, scope='E2')
++
++    def test_run_id_and_hold(self):
++        self.assertEqual(e3.validate_run_id('20261208-e3a'), '20261208-e3a')
++        with self.assertRaises(ValueError):
++            e3.validate_run_id('20261208-e2a')
++        with self.assertRaises(SystemExit):
++            e3.main(self.ARGS + ['--hold-s', '30'])
++
++    def test_prepare_adds_clock_epoch_and_transport(self):
++        m = manifest()
++        with tempfile.TemporaryDirectory() as tmp:
++            run = Path(tmp) / '20261208-e3a'
++            (run / 'artifacts').mkdir(parents=True)
++
++            def fake_prepare(run_id, manifest, candidate, path, approval_sha):
++                (run / 'artifacts/run_identity.json').write_text(json.dumps(dict(run_id=run_id)))
++                (run / 'E1_PLAN.json').write_text('{}')
++                return run, dict(run_id=run_id, names={})
++            with patch.object(gate, 'prepare', side_effect=fake_prepare):
++                _, plan = e3.prepare('20261208-e3a', m, dict(overlay='/o'), Path('/c.json'), 'sha')
++            identity = json.loads((run / 'artifacts/run_identity.json').read_text())
++            self.assertIn('clock_epoch', identity)
++            self.assertFalse((run / 'E1_PLAN.json').exists())
++            self.assertEqual(set(plan['names']), set(e3.SERVICES))
++            self.assertEqual(json.loads((run / 'E3_PLAN.json').read_text())['stage'], 'E3')
++
++
++if __name__ == '__main__':
++    unittest.main()
+diff --git a/integration/phase1_transport.py b/integration/phase1_transport.py
+index 617ce91..109827a 100644
+--- a/integration/phase1_transport.py
++++ b/integration/phase1_transport.py
+@@ -84,7 +84,14 @@ def main():
+     p.add_argument('--mavros-pid-file',type=Path,help='Owned local MAVROS PID, monitored fail-closed on process death')
+     p.add_argument('--simulation-vision-permit',type=Path,help='Explicit run-bound DISARMED Gazebo/SITL permit; default has NO vision FCU route')
+     p.add_argument('--simulation-flight-plan',type=Path,help='SEPARATE approval: bounded simulation TAKEOFF/HOVER/LAND; requires fusion proof and simulation permit')
++    p.add_argument('--clock-only-permit',type=Path,help='AMD64-R1 E3: clock admission for the live-attested firmware; NO vision route')
++    p.add_argument('--anchor-start-offset',type=int,help='Clock-only: start reading applied.csv at this line boundary (fresh anchors after reset)')
+     a=p.parse_args()
++    if a.clock_only_permit is not None and (a.simulation_vision_permit is not None or a.simulation_flight_plan is not None
++            or a.initialize_capture_reference is not None or a.fault_file is not None):
++        p.error('Clock-only route excludes vision, flight, capture authorization and fault injection')
++    if a.anchor_start_offset is not None and (a.clock_only_permit is None or a.anchor_start_offset<0):
++        p.error('--anchor-start-offset requires --clock-only-permit and a non-negative offset')
+     if a.simulation_flight_plan is not None and a.simulation_vision_permit is None:
+         p.error('Simulation flight cannot bypass the inspected vision boundary')
+     if Path(a.output_name).name!=a.output_name:raise ValueError('Output name must be a basename')
+@@ -100,12 +107,18 @@ def main():
+             raise ValueError('Simulation fusion cannot reuse capture authorization or fault injection')
+         from simulation_vision import SimulationVisionRoute
+         simulation=SimulationVisionRoute(a.run,a.simulation_vision_permit)
++    clock_route=None;probe=None
++    if a.clock_only_permit is not None:
++        from clock_only_route import ClockOnlyRoute
++        clock_route=ClockOnlyRoute(a.run,a.clock_only_permit)
++    route=simulation if simulation is not None else clock_route
+     # New preparation binds the exact copied firmware. Historical runs keep
+     # their legacy path; neither path admits an unknown hash to the mapper.
+-    digest=prepared_firmware_digest(a.run,identity,simulation)
+-    mapping=AppliedClockMapping(identity['clock_epoch'],digest,simulation_route=simulation)
++    digest=prepared_firmware_digest(a.run,identity,route)
++    mapping=AppliedClockMapping(identity['clock_epoch'],digest,simulation_route=route)
+     state_directory=Path(os.environ.get('PHASE1_GUARD_STATE_DIR',str(a.run/'state')))
+-    state_path=state_directory/('capture_reference.json' if simulation is None else 'simulation_reference.json')
++    state_path=state_directory/('capture_reference.json' if route is None else
++                                'simulation_reference.json' if simulation is not None else 'clock_only_reference.json')
+     gate=NavigationLifecycle(state_path,mapping)
+     egress=VisionEgress(state_path)
+     # A used reference means restart: never generate another automatically.
+@@ -143,7 +156,11 @@ def main():
+     contract_log=SkipLog(lambda row:log('events',**row),event='latency_contract_exceeded')
+     running=[True];clock=[None,None];pending=OrderedDict();tokens={};expected={};last_odom=[None];last_odom_acquisition=[None]
+     stats=dict(odom_received=0,mapped_pairs=0,vision_received=0,validated_capture_packets=0,vision_sent_to_fcu=0,
+-               control_sent_to_fcu=0,heartbeat=0,armed_samples=0,clock_proof_checks=0,system_time_requests=0)
++               control_sent_to_fcu=0,heartbeat=0,armed_samples=0,clock_proof_checks=0,system_time_requests=0,
++               anchors_validated=0,fcu_egress={})
++    def send_fcu(packet,kind):
++        # Every byte this interlock writes to the FCU is counted by purpose.
++        tcp.sendall(packet);stats['fcu_egress'][kind]=stats['fcu_egress'].get(kind,0)+1
+     def block(reason):
+         changed=gate.reason!=reason or not gate.durable.state['blocked']
+         if changed:gate.block(reason)
+@@ -162,6 +179,7 @@ def main():
+         if clock[0] is None or ns>clock[0]:
+             clock[:]=[ns,received]
+             gate.observe_clock(ns,received)
++            if probe is not None:probe.label(ns,received)
+     def on_odom(msg):
+         ns=msg.header.stamp.sec*10**9+msg.header.stamp.nanosec
+         callback_entry=time.monotonic_ns()
+@@ -197,8 +215,12 @@ def main():
+     # Only the latest clock matters. A reliable 4096-deep queue can make a
+     # healthy sensor appear future-dated when this executor shares a CPU cap.
+     node.create_subscription(Clock,'/clock',on_clock,QoSProfile(depth=1,reliability=ReliabilityPolicy.BEST_EFFORT))
+-    node.create_subscription(Odometry,'/vio/odom',on_odom,100)
+-    node.create_subscription(String,'/integration/vio/sample_epoch',on_token,100)
++    if clock_route is None:
++        node.create_subscription(Odometry,'/vio/odom',on_odom,100)
++        node.create_subscription(String,'/integration/vio/sample_epoch',on_token,100)
++    else:
++        from clock_only_route import ClockProbe
++        probe=ClockProbe(mapping,lambda **row:log('mapping',**row))
+     node.create_subscription(TimesyncStatus,'/mavros/timesync_status',lambda m:log('timesync',remote=m.remote_timestamp_ns,
+         observed=m.observed_offset_ns,estimated=m.estimated_offset_ns,rtt=m.round_trip_time_ms),qos_profile_sensor_data)
+     udp=socket.socket(socket.AF_INET,socket.SOCK_DGRAM);udp.bind(('127.0.0.1',14890));udp.setblocking(False)
+@@ -240,6 +262,11 @@ def main():
+         if flight is not None:parameter_names.append('ARMING_CHECK')
+     system_pending=None;last_system=0
+     trace=a.run/'evidence/applied.csv'
++    if a.anchor_start_offset:
++        with trace.open('rb') as f:
++            f.seek(a.anchor_start_offset-1)
++            if f.read(1)!=b'\n':raise ValueError('Anchor start offset is not a line boundary')
++        offset=a.anchor_start_offset
+     def refresh():
+         nonlocal offset,watermark
+         with stage('applied_trace_read'):
+@@ -257,6 +284,7 @@ def main():
+                             if produced>received:raise ValueError('future applied production event')
+                             with stage('clock_anchor_validate'):
+                                 mapping.feed(source_ns,int(v[4])*1000,produced,parsed_no_time_sync=int(v[1]),use_time_sync=int(v[2]))
++                            stats['anchors_validated']+=1
+                             mark('clock_anchor_validated',source_ns=source_ns,produced_host_ns=produced)
+                         except ValueError as exc:
+                             block(str(exc));continue
+@@ -368,26 +396,27 @@ def main():
+             # authorization/wire decision, rather than after the wire drain.
+             rclpy.spin_once(node,timeout_sec=.002)
+             refresh()
++            if probe is not None:probe.drain(time.monotonic_ns())
+             now=time.monotonic_ns()
+             if now-last_ping>100_000_000:
+                 request=wire.MAVLink_timesync_message(0,now)
+-                tcp.sendall(request.pack(enc));enc.seq=(enc.seq+1)%256;sent[now]=now;last_ping=now
++                send_fcu(request.pack(enc),'TIMESYNC_PROBE');enc.seq=(enc.seq+1)%256;sent[now]=now;last_ping=now
+             if stats['heartbeat'] and parameter_names and now-last_param>200_000_000:
+                 name=parameter_names.pop(0)
+                 request=wire.MAVLink_param_request_read_message(1,1,name.encode(),-1)
+-                tcp.sendall(request.pack(enc));enc.seq=(enc.seq+1)%256;last_param=now
++                send_fcu(request.pack(enc),'PARAM_REQUEST_READ');enc.seq=(enc.seq+1)%256;last_param=now
+             if stats['heartbeat'] and (system_pending is None or now-system_pending>1_000_000_000) and now-last_system>200_000_000:
+                 # Fixed read-only REQUEST_MESSAGE(SYSTEM_TIME); never arm/mode.
+                 request=wire.MAVLink_command_long_message(1,1,512,0,2,0,0,0,0,0,0)
+-                tcp.sendall(request.pack(enc));enc.seq=(enc.seq+1)%256
++                send_fcu(request.pack(enc),'REQUEST_MESSAGE_SYSTEM_TIME');enc.seq=(enc.seq+1)%256
+                 system_pending=now;last_system=now;stats['system_time_requests']+=1
+             if flight is not None and stats['heartbeat']:
+                 if flight_requests and now-last_flight_request>200_000_000:
+                     request=wire.MAVLink_command_long_message(1,1,511,0,flight_requests.pop(0),200000,0,0,0,0,0)
+-                    tcp.sendall(request.pack(enc));enc.seq=(enc.seq+1)%256;last_flight_request=now
++                    send_fcu(request.pack(enc),'FLIGHT_SET_MESSAGE_INTERVAL');enc.seq=(enc.seq+1)%256;last_flight_request=now
+                 if now-last_home_request>1_000_000_000:
+                     request=wire.MAVLink_command_long_message(1,1,512,0,242,0,0,0,0,0,0)
+-                    tcp.sendall(request.pack(enc));enc.seq=(enc.seq+1)%256;last_home_request=now
++                    send_fcu(request.pack(enc),'FLIGHT_REQUEST_HOME');enc.seq=(enc.seq+1)%256;last_home_request=now
+             try:
+                 data=tcp.recv(65535)
+                 if not data:raise RuntimeError('FCU stream closed')
+@@ -434,9 +463,9 @@ def main():
+                     if any(parameter_values[k]!=v for k,v in EXPECTED.items()) or parameter_values.get('SERIAL0_PROTOCOL')!=2:
+                         raise ValueError('FCU ExternalNav/GPS/MAVLink parameter readback mismatch')
+                     origin=wire.MAVLink_set_gps_global_origin_message(1,*simulation.permit['origin'])
+-                    tcp.sendall(origin.pack(enc));enc.seq=(enc.seq+1)%256
++                    send_fcu(origin.pack(enc),'SIM_SET_GPS_GLOBAL_ORIGIN');enc.seq=(enc.seq+1)%256
+                     request=wire.MAVLink_command_long_message(1,1,512,0,49,0,0,0,0,0,0)
+-                    tcp.sendall(request.pack(enc));enc.seq=(enc.seq+1)%256
++                    send_fcu(request.pack(enc),'SIM_REQUEST_GPS_GLOBAL_ORIGIN');enc.seq=(enc.seq+1)%256
+                     origin_sent=True
+                     stats['simulation_origin_initializations']=1
+                     log('events',event='explicit_simulation_origin_requested',origin=simulation.permit['origin'])
+@@ -444,7 +473,7 @@ def main():
+                 for msg in dec_udp.parse_buffer(data) or []:
+                     kind=msg.get_type()
+                     if kind=='BAD_DATA':continue
+-                    if fcu_allowed(kind):tcp.sendall(bytes(msg.get_msgbuf()))
++                    if fcu_allowed(kind):send_fcu(bytes(msg.get_msgbuf()),'MAVROS_'+kind)
+                     elif kind in ('VISION_POSITION_ESTIMATE','VISION_SPEED_ESTIMATE'):
+                         stats['vision_received']+=1;audit_writer.put('raw',bytes(msg.get_msgbuf()))
+                         valid=False;reason=None;usec=getattr(msg,'usec',None);wire_checked=None
+@@ -561,6 +590,15 @@ def main():
+         audit_writer.close();raw.close();tcpraw.close()
+         for f in logs.values():f.close()
+         recorder.close()
++        if clock_route is not None:
++            with (out/'clock_only_result.json').open('x') as f:
++                json.dump(dict(scope='AMD64-R1 E3 clock-only; no vision route',firmware_sha256=clock_route.firmware_sha256,
++                    clock_mapping_verified=mapping.verified,clock_latched=mapping.broken,mapping_reason=mapping.reason,
++                    anchors_validated=stats['anchors_validated'],fcu_brackets=mapping.remote_checks,
++                    probe=probe.stats,fcu_egress=stats['fcu_egress'],vision_received=stats['vision_received'],
++                    vision_sent_to_fcu=stats['vision_sent_to_fcu'],heartbeat=stats['heartbeat'],
++                    armed_samples=stats['armed_samples'],anchor_start_offset=a.anchor_start_offset,
++                    applied_trace_offset_end=offset,execution_allowed=False,forwarding_enabled=False),f,indent=2)
+         with (out/'summary.json').open('x') as f:json.dump(dict(stats,clock_mapping_verified=mapping.verified,
+             clock_latched=mapping.broken,gate_reason=gate.reason,decision='HOLD',execution_allowed=False,
+             forwarding_enabled=False,scope='Live candidate-wire capture; no FCU vision reception/fusion' if simulation is None else
+diff --git a/integration/tests/test_clock_only_route.py b/integration/tests/test_clock_only_route.py
+new file mode 100644
+index 0000000..6908e54
+--- /dev/null
++++ b/integration/tests/test_clock_only_route.py
+@@ -0,0 +1,363 @@
++"""AMD64-R1 E3 clock-only route. Offline: fake ROS and a local fake FCU socket.
++
++The end-to-end case runs the real phase1_transport.main() in clock-only mode
++against a fake FCU on 127.0.0.1:5760 that writes applied anchors and answers
++SYSTEM_TIME. No Docker, Gazebo, SITL or MAVROS.
++"""
++import hashlib
++import importlib.util
++import json
++import os
++from pathlib import Path
++import socket
++import sys
++import tempfile
++import threading
++import time
++import types
++import unittest
++from unittest.mock import patch
++import uuid
++
++ROOT = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(ROOT))
++
++import clock_only_route as route_module  # noqa: E402
++from clock_only_route import ClockOnlyRoute, ClockProbe, SCOPE, validate_permit  # noqa: E402
++from physics_clock_mapping import AppliedClockMapping  # noqa: E402
++import phase1_transport  # noqa: E402
++
++CODEC = ROOT / 'mavros_live_runs/20261108/mavlink_v20.py'
++FIRMWARE = b'\x7fELF amd64 test firmware'
++DIGEST = hashlib.sha256(FIRMWARE).hexdigest()
++
++
++def make_run(tmp, **permit_override):
++    run = Path(tmp) / 'run'
++    (run / 'artifacts').mkdir(parents=True)
++    (run / 'evidence').mkdir()
++    (run / 'state').mkdir()
++    (run / 'artifacts/arducopter').write_bytes(FIRMWARE)
++    identity = dict(run_id='20261208-e3a', clock_epoch=str(uuid.uuid4()), reference_nonce=str(uuid.uuid4()),
++                    firmware_sha256=DIGEST, runtime_admitted=False, execution_allowed=False,
++                    forwarding_enabled=False)
++    (run / 'artifacts/run_identity.json').write_text(json.dumps(identity))
++    permit = dict(scope=SCOPE, run_id='20261208-e3a', firmware_sha256=DIGEST, fcu_exe_sha256=DIGEST,
++                  fcu_container_id='f' * 64, fcu_pid1_starttime='777', live_identity='PASS',
++                  vision_egress=False, forwarding_enabled=False)
++    permit.update(permit_override)
++    (run / 'artifacts/clock_only_permit.json').write_text(json.dumps(permit))
++    return run, identity
++
++
++class RouteTests(unittest.TestCase):
++    def test_route_admits_only_attested_firmware(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            run, identity = make_run(tmp)
++            route = ClockOnlyRoute(run, run / 'artifacts/clock_only_permit.json')
++            self.assertTrue(route.accepts_firmware(DIGEST))
++            self.assertFalse(route.accepts_firmware('0' * 64))
++            self.assertEqual(phase1_transport.prepared_firmware_digest(run, identity, route), DIGEST)
++            AppliedClockMapping(identity['clock_epoch'], DIGEST, simulation_route=route)
++            with self.assertRaises(ValueError):
++                AppliedClockMapping(identity['clock_epoch'], '0' * 64, simulation_route=route)
++            with self.assertRaises(ValueError):  # without the route amd64 stays closed
++                phase1_transport.prepared_firmware_digest(run, identity, None)
++
++    def test_permit_rejections(self):
++        for override in (dict(scope='gazebo-sitl-disarmed-vision'), dict(run_id='other'),
++                         dict(vision_egress=True), dict(forwarding_enabled=True), dict(live_identity='FAIL'),
++                         dict(firmware_sha256='0' * 64), dict(fcu_exe_sha256='0' * 64),
++                         dict(fcu_container_id='short'), dict(fcu_pid1_starttime='x')):
++            with self.subTest(override=override), tempfile.TemporaryDirectory() as tmp:
++                run, _ = make_run(tmp, **override)
++                with self.assertRaises(ValueError):
++                    ClockOnlyRoute(run, run / 'artifacts/clock_only_permit.json')
++
++    def test_changed_firmware_and_foreign_permit_path(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            run, _ = make_run(tmp)
++            other = Path(tmp) / 'permit.json'
++            other.write_text((run / 'artifacts/clock_only_permit.json').read_text())
++            with self.assertRaises(ValueError):
++                ClockOnlyRoute(run, other)
++            (run / 'artifacts/arducopter').write_bytes(b'changed')
++            with self.assertRaises(ValueError):
++                ClockOnlyRoute(run, run / 'artifacts/clock_only_permit.json')
++
++    def test_validate_permit_is_pure(self):
++        permit = dict(scope=SCOPE, run_id='r', firmware_sha256=DIGEST, fcu_exe_sha256=DIGEST,
++                      fcu_container_id='f' * 64, fcu_pid1_starttime='1', live_identity='PASS',
++                      vision_egress=False, forwarding_enabled=False)
++        self.assertEqual(validate_permit(permit, dict(run_id='r', firmware_sha256=DIGEST), DIGEST), DIGEST)
++
++
++class ProbeTests(unittest.TestCase):
++    def mapping(self, anchors=10, checks=10):
++        mapping = AppliedClockMapping('epoch', '047e4fbe21de2f88eba6c453e8aa3091ffd4b89b2b5568544f16cbf4c38d5970')
++        for i in range(anchors):
++            mapping.feed(1_000_000_000 + i * 20_000_000, 2_000_000_000 + i * 20_000_000,
++                         10_000_000_000 + i * 20_000_000, parsed_no_time_sync=1, use_time_sync=0)
++        mapping.remote_checks = checks
++        mapping.verified = len(mapping.anchors) >= 3 and checks >= 10
++        return mapping
++
++    def test_accepts_bracketed_labels_within_budget(self):
++        rows = []
++        mapping = self.mapping()
++        probe = ClockProbe(mapping, lambda **r: rows.append(r), period_ns=0)
++        newest_host = mapping.anchors[-1]['host_ns']
++        probe.label(1_000_000_000 + 30_000_000, newest_host)
++        probe.label(1_000_000_000 + 60_000_000, newest_host)
++        probe.drain(newest_host + 50_000_000)
++        self.assertEqual(probe.stats['accepted'], 2)
++        self.assertLessEqual(probe.stats['max_uncertainty_ns'], 20_000_000)
++        self.assertEqual(probe.stats['max_anchor_age_ns'], 50_000_000)
++
++    def test_never_extrapolates_and_expires_stale(self):
++        rows = []
++        mapping = self.mapping()
++        probe = ClockProbe(mapping, lambda **r: rows.append(r), period_ns=0)
++        future = mapping.anchors[-1]['source_ns'] + 1
++        host = mapping.anchors[-1]['host_ns']
++        probe.label(future, host)
++        probe.drain(host + 10_000_000)
++        self.assertEqual((probe.stats['accepted'], len(probe.pending)), (0, 1))
++        probe.drain(host + 300_000_000)
++        self.assertEqual((probe.stats['stale'], len(probe.pending)), (1, 0))
++
++    def test_old_anchor_is_refused_as_not_fresh(self):
++        mapping = self.mapping()
++        probe = ClockProbe(mapping, lambda **r: None, period_ns=0, max_wait_ns=10**12)
++        host = mapping.anchors[-1]['host_ns']
++        probe.label(1_000_000_000 + 30_000_000, host)
++        probe.drain(host + 250_000_000)
++        self.assertEqual((probe.stats['refused'], probe.stats['accepted']), (1, 0))
++
++    def test_unverified_mapping_maps_nothing(self):
++        mapping = self.mapping(checks=3)
++        probe = ClockProbe(mapping, lambda **r: None, period_ns=0)
++        probe.label(1_000_000_000 + 30_000_000, 0)
++        probe.drain(mapping.anchors[-1]['host_ns'])
++        self.assertEqual((probe.stats['accepted'], probe.stats['unverified'], len(probe.pending)), (0, 1, 0))
++
++    def test_label_rate_limit(self):
++        probe = ClockProbe(self.mapping(), lambda **r: None, period_ns=100)
++        probe.label(1, 1000)
++        probe.label(2, 1050)
++        probe.label(3, 1100)
++        self.assertEqual(probe.stats['labels'], 2)
++
++
++class ArgumentTests(unittest.TestCase):
++    def test_clock_only_excludes_vision_and_capture(self):
++        for extra in (['--simulation-vision-permit', 'x'], ['--initialize-capture-reference', str(uuid.uuid4())],
++                      ['--fault-file', 'x'], ['--simulation-flight-plan', 'x']):
++            argv = ['phase1_transport.py', '--run', 'unused', '--clock-only-permit', 'x'] + extra
++            with self.subTest(extra=extra), patch('sys.argv', argv), \
++                    patch.object(phase1_transport.socket, 'create_connection', side_effect=AssertionError('socket')), \
++                    self.assertRaises(SystemExit):
++                phase1_transport.main()
++
++    def test_anchor_offset_requires_clock_only(self):
++        argv = ['phase1_transport.py', '--run', 'unused', '--anchor-start-offset', '10']
++        with patch('sys.argv', argv), \
++                patch.object(phase1_transport.socket, 'create_connection', side_effect=AssertionError('socket')), \
++                self.assertRaises(SystemExit):
++            phase1_transport.main()
++
++
++# --------------------------------------------------------------------------- end to end
++
++def fake_ros(clock_source):
++    """Minimal rclpy/message stand-ins. spin_once delivers the current /clock."""
++    modules = {}
++
++    class Msg:
++        def __init__(self, *a, **k):
++            pass
++
++    class Node:
++        def __init__(self):
++            self.clock_cb = None
++            self.subscriptions = []
++
++        def create_publisher(self, *_a, **_k):
++            return types.SimpleNamespace(publish=lambda *_: None, get_subscription_count=lambda: 0)
++
++        def create_subscription(self, kind, topic, callback, *_a):
++            self.subscriptions.append(topic)
++            if topic == '/clock':
++                self.clock_cb = callback
++
++        def destroy_node(self):
++            pass
++
++    node = Node()
++
++    def spin_once(_node, timeout_sec=0):
++        ns = clock_source()
++        if ns is not None and node.clock_cb:
++            node.clock_cb(types.SimpleNamespace(clock=types.SimpleNamespace(sec=ns // 10**9, nanosec=ns % 10**9)))
++        time.sleep(timeout_sec)
++
++    rclpy = types.ModuleType('rclpy')
++    rclpy.init = lambda: None
++    rclpy.shutdown = lambda: None
++    rclpy.create_node = lambda name: node
++    rclpy.spin_once = spin_once
++    modules['rclpy'] = rclpy
++    modules['rclpy.parameter'] = types.SimpleNamespace(Parameter=Msg)
++    modules['rclpy.qos'] = types.SimpleNamespace(qos_profile_sensor_data=None, QoSProfile=Msg,
++                                                 ReliabilityPolicy=types.SimpleNamespace(BEST_EFFORT=0))
++    for name, classes in (('nav_msgs.msg', ['Odometry']), ('std_msgs.msg', ['String']),
++                          ('rosgraph_msgs.msg', ['Clock']),
++                          ('geometry_msgs.msg', ['PoseWithCovarianceStamped', 'TwistWithCovarianceStamped']),
++                          ('mavros_msgs.msg', ['TimesyncStatus'])):
++        modules[name] = types.SimpleNamespace(**{c: Msg for c in classes})
++    for package in ('nav_msgs', 'std_msgs', 'rosgraph_msgs', 'geometry_msgs', 'mavros_msgs'):
++        modules[package] = types.ModuleType(package)
++    return modules, node
++
++
++class FakeFcu(threading.Thread):
++    """Applied anchors every 20 ms plus HEARTBEAT and SYSTEM_TIME on TCP 5760."""
++
++    def __init__(self, trace, wire, reset_after_s=None):
++        super().__init__(daemon=True)
++        self.trace, self.wire = trace, wire
++        self.reset_after_s = reset_after_s
++        self.server = socket.create_server(('127.0.0.1', 5760))
++        self.server.settimeout(5)
++        self.stop = threading.Event()
++        self.start_ns = time.monotonic_ns()
++        self.source_ns = None
++        self.received_kinds = []
++        self.reset_offset = None
++
++    def now_model_ns(self):
++        return (time.monotonic_ns() - self.start_ns) // 20_000_000 * 20_000_000 + 20_000_000
++
++    def run(self):
++        conn, _ = self.server.accept()
++        conn.settimeout(0.005)
++        enc = self.wire.MAVLink(None, srcSystem=1, srcComponent=1)
++        dec = self.wire.MAVLink(None)
++        dec.robust_parsing = True
++        last_model = last_hb = 0
++        shift = 0
++        with conn, self.trace.open('a') as trace:
++            while not self.stop.is_set():
++                model = self.now_model_ns() - shift
++                elapsed = (time.monotonic_ns() - self.start_ns) / 1e9
++                if self.reset_after_s and elapsed > self.reset_after_s and not shift:
++                    trace.flush()
++                    self.reset_offset = self.trace.stat().st_size
++                    shift = model - 20_000_000   # physics clock restarts near zero
++                    model = self.now_model_ns() - shift
++                    last_model = 0
++                if model > last_model:
++                    produced = time.monotonic_ns()
++                    trace.write('%.9f,1,0,0.001,%d,0,%d,833,1200\n' % (model / 1e9, model // 1000, produced))
++                    trace.flush()
++                    last_model = model
++                    self.source_ns = model
++                if time.monotonic_ns() - last_hb > 200_000_000:
++                    conn.sendall(self.wire.MAVLink_heartbeat_message(2, 3, 0, 0, 3, 3).pack(enc))
++                    last_hb = time.monotonic_ns()
++                try:
++                    data = conn.recv(4096)
++                except (socket.timeout, BlockingIOError):
++                    continue
++                if not data:
++                    break
++                for msg in dec.parse_buffer(data) or []:
++                    self.received_kinds.append(msg.get_type())
++                    if msg.get_type() == 'COMMAND_LONG' and msg.command == 512 and msg.param1 == 2:
++                        boot_ms = last_model // 1_000_000
++                        conn.sendall(self.wire.MAVLink_system_time_message(0, boot_ms).pack(enc))
++        self.server.close()
++
++
++def load_codec():
++    spec = importlib.util.spec_from_file_location('wire_test', CODEC)
++    module = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(module)
++    return module
++
++
++@unittest.skipUnless(socket.socket().connect_ex(('127.0.0.1', 5760)) != 0, 'port 5760 busy')
++class EndToEndTests(unittest.TestCase):
++    def run_transport(self, duration, reset_after_s=None, history=None, use_offset=False):
++        wire = load_codec()
++        tmp = tempfile.TemporaryDirectory()
++        self.addCleanup(tmp.cleanup)
++        run, _ = make_run(tmp.name)
++        trace = run / 'evidence/applied.csv'
++        trace.write_text(history or '')
++        fcu = FakeFcu(trace, wire, reset_after_s)
++        fcu.start()
++        modules, node = fake_ros(lambda: fcu.source_ns)
++        real_spec = importlib.util.spec_from_file_location
++
++        def spec(name, location, *a, **k):
++            if str(location).startswith('/opt/integration/'):
++                location = ROOT / str(location)[len('/opt/integration/'):]
++            return real_spec(name, location, *a, **k)
++        argv = ['phase1_transport.py', '--run', str(run), '--duration', str(duration),
++                '--output-name', 'clock', '--clock-only-permit', str(run / 'artifacts/clock_only_permit.json')]
++        if use_offset:
++            argv += ['--anchor-start-offset', str(len((history or '').encode()))]
++        try:
++            with patch.dict(sys.modules, modules), patch('sys.argv', argv), \
++                    patch.dict(os.environ, {'PHASE1_GUARD_STATE_DIR': str(run / 'state')}), \
++                    patch.object(phase1_transport.importlib.util, 'spec_from_file_location', spec):
++                phase1_transport.main()
++        finally:
++            import stage_timing
++            stage_timing._recorder = None  # one profile per process in production
++            fcu.stop.set()
++            fcu.join(5)
++        result = json.loads((run / 'evidence/clock/clock_only_result.json').read_text())
++        return result, fcu, node, run
++
++    def test_clock_only_session_verifies_and_sends_no_vision(self):
++        result, fcu, node, _ = self.run_transport(4)
++        self.assertTrue(result['clock_mapping_verified'], result)
++        self.assertFalse(result['clock_latched'], result)
++        self.assertGreaterEqual(result['anchors_validated'], 3)
++        self.assertGreaterEqual(result['fcu_brackets'], 10)
++        probe = result['probe']
++        self.assertGreater(probe['accepted'], 0)
++        self.assertLessEqual(probe['stale'] + probe['refused'], max(1, 0.02 * probe['labels']), probe)
++        self.assertLessEqual(result['probe']['max_uncertainty_ns'], 20_000_000)
++        self.assertLessEqual(result['probe']['max_anchor_age_ns'], 200_000_000)
++        self.assertEqual(result['vision_sent_to_fcu'], 0)
++        self.assertEqual(set(result['fcu_egress']) - {'TIMESYNC_PROBE', 'PARAM_REQUEST_READ',
++                                                      'REQUEST_MESSAGE_SYSTEM_TIME', 'MAVROS_TIMESYNC'}, set())
++        self.assertNotIn('VISION_POSITION_ESTIMATE', fcu.received_kinds)
++        self.assertNotIn('/vio/odom', node.subscriptions)
++        self.assertEqual(result['armed_samples'], 0)
++
++    def test_reset_latches_mapping(self):
++        result, fcu, _, run = self.run_transport(5, reset_after_s=3)
++        self.assertTrue(result['clock_latched'], result)
++        self.assertIn('reset', result['mapping_reason'])
++        self.assertIsNotNone(fcu.reset_offset)
++
++    HISTORY = ''.join('%.9f,1,0,0.001,%d,0,%d,833,1200\n' % (100 + i * 0.02, (100 + i * 0.02) * 1e6, i)
++                      for i in range(50))
++
++    def test_fresh_anchors_after_reset_reverify(self):
++        result, _, _, _ = self.run_transport(4, history=self.HISTORY, use_offset=True)
++        self.assertTrue(result['clock_mapping_verified'], result)
++        self.assertFalse(result['clock_latched'], result)
++
++    def test_pre_reset_history_without_offset_latches(self):
++        result, _, _, _ = self.run_transport(3, history=self.HISTORY)
++        self.assertTrue(result['clock_latched'], result)
++        self.assertFalse(result['clock_mapping_verified'])
++
++
++if __name__ == '__main__':
++    unittest.main()
+-- 
+2.43.0
+
