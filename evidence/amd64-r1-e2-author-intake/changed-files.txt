@@ -1,0 +1,7 @@
+M	integration/e1_gate/AMD64_R1_DECISIONS_UK.md
+A	integration/e1_gate/AMD64_R1_E2_DECISION_UK.md
+A	integration/e1_gate/E2_APPROVAL.template.json
+M	integration/e1_gate/README.md
+M	integration/e1_gate/run_e1_gate.py
+A	integration/e1_gate/run_e2_r1.py
+A	integration/e1_gate/test_e2_r1.py
