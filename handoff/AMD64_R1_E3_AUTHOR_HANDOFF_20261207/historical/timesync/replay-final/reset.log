@@ -1,0 +1,211 @@
+[WARN] [1796560237.885827527] [rcl]: ROS_LOCALHOST_ONLY is deprecated but still honored if it is enabled. Use ROS_AUTOMATIC_DISCOVERY_RANGE and ROS_STATIC_PEERS instead.
+[WARN] [1796560237.885872014] [rcl]: 'localhost_only' is enabled, 'automatic_discovery_range' and 'static_peers' will be ignored.
+{
+  "header_only_offset_ns": 0,
+  "clock_domain_status": "PASS",
+  "patched_overlay": true,
+  "domain_offset_ns": 0,
+  "jitter_ms": 0,
+  "drift_ppm": 0,
+  "offset_errors_ns": [
+    0,
+    0,
+    0,
+    -5000000,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    -5000000,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "reset_events": [
+    {
+      "event": "pair_decision",
+      "stamp_ns": 19248300000000,
+      "allowed": true,
+      "epoch": 0
+    },
+    {
+      "event": "pair_decision",
+      "stamp_ns": 19248400000000,
+      "allowed": true,
+      "epoch": 0
+    },
+    {
+      "event": "pair_decision",
+      "stamp_ns": 19248500000000,
+      "allowed": true,
+      "epoch": 0
+    },
+    {
+      "event": "pair_decision",
+      "stamp_ns": 19248600000000,
+      "allowed": true,
+      "epoch": 0
+    },
+    {
+      "event": "pair_decision",
+      "stamp_ns": 19248700000000,
+      "allowed": true,
+      "epoch": 0
+    },
+    {
+      "event": "pair_decision",
+      "stamp_ns": 19248800000000,
+      "allowed": true,
+      "epoch": 0
+    },
+    {
+      "event": "pair_decision",
+      "stamp_ns": 19248900000000,
+      "allowed": false,
+      "epoch": 1
+    },
+    {
+      "event": "pair_decision",
+      "stamp_ns": 19249000000000,
+      "allowed": false,
+      "epoch": 1
+    },
+    {
+      "event": "pair_decision",
+      "stamp_ns": 19249100000000,
+      "allowed": false,
+      "epoch": 1
+    },
+    {
+      "event": "pair_decision",
+      "stamp_ns": 19249200000000,
+      "allowed": false,
+      "epoch": 1
+    },
+    {
+      "event": "pair_decision",
+      "stamp_ns": 19249300000000,
+      "allowed": false,
+      "epoch": 1
+    },
+    {
+      "event": "pair_decision",
+      "stamp_ns": 19249400000000,
+      "allowed": false,
+      "epoch": 1
+    },
+    {
+      "event": "explicit_new_reference_initialization",
+      "stamp_ns": 19249500000000
+    },
+    {
+      "event": "pair_decision",
+      "stamp_ns": 19249500000000,
+      "allowed": true,
+      "epoch": 0
+    },
+    {
+      "event": "pair_decision",
+      "stamp_ns": 19249600000000,
+      "allowed": true,
+      "epoch": 0
+    },
+    {
+      "event": "pair_decision",
+      "stamp_ns": 19249700000000,
+      "allowed": true,
+      "epoch": 0
+    },
+    {
+      "event": "pair_decision",
+      "stamp_ns": 19249800000000,
+      "allowed": true,
+      "epoch": 0
+    },
+    {
+      "event": "pair_decision",
+      "stamp_ns": 19249900000000,
+      "allowed": true,
+      "epoch": 0
+    },
+    {
+      "event": "pair_decision",
+      "stamp_ns": 19250000000000,
+      "allowed": true,
+      "epoch": 0
+    },
+    {
+      "event": "pair_decision",
+      "stamp_ns": 19250100000000,
+      "allowed": true,
+      "epoch": 0
+    },
+    {
+      "event": "pair_decision",
+      "stamp_ns": 19250200000000,
+      "allowed": true,
+      "epoch": 0
+    }
+  ],
+  "mode": "MAVLINK",
+  "scope": "RECORDED ROS replay, artificial TIMESYNC peer clock; NOT FCU synchronization proof",
+  "sent_counts": {
+    "pose": 14,
+    "speed": 14
+  },
+  "wire_counts": {
+    "pose": 14,
+    "speed": 14
+  },
+  "timestamps_unchanged": true,
+  "reset_counters": [
+    0
+  ],
+  "timesync_responses": 54,
+  "child_exit": 0,
+  "peer_offset_ns": 1000000000,
+  "expected_offset_ns": -1000000000,
+  "offset_check": "PASS"
+}

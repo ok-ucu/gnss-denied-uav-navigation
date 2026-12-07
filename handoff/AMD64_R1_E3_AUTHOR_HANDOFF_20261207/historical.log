@@ -1,0 +1,12 @@
+Suite, image, overlay, network and exit artifacts match
+minus historical pass child_exit 0 max_abs_ms 0.0 wire {'pose': 20, 'speed': 20}
+zero historical pass child_exit 0 max_abs_ms 0.0 wire {'pose': 20, 'speed': 20}
+plus historical pass child_exit 0 max_abs_ms 5.0 wire {'pose': 20, 'speed': 20}
+jitter historical pass child_exit 0 max_abs_ms 5.0 wire {'pose': 20, 'speed': 20}
+drift historical pass child_exit 0 max_abs_ms 5.0 wire {'pose': 20, 'speed': 20}
+domain historical pass child_exit 0 max_abs_ms 5.0 wire {'pose': 20, 'speed': 20}
+reset historical pass child_exit 0 max_abs_ms 5.0 wire {'pose': 14, 'speed': 14}
+reset blocked stamps [19248900000000, 19249000000000, 19249100000000, 19249200000000, 19249300000000, 19249400000000] reference initialized [19249500000000] wire reset counters [0]
+bad_domain expected rejection child_exit 0 max_abs_ms 5.0 wire {'pose': 20, 'speed': 20}
+V9 historical applied rows 5119 flags {(1, 0): 5119} max host interval ms 1512.484487
+V9 clock rows 31388 nondecreasing True

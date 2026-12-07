@@ -1,0 +1,18 @@
+Criterion,Author requirement,Historical evidence,Current evidence,Offline validation result,Confirmed defect,Correction,Remaining limitation,Verdict
+Clock-only route,Physics + FCU + transport with vision egress disabled,Isolated TIMESYNC synthetic peer only,No supported AMD64-R1 route found,Git source and remote refs checked,None,No production change,Author §5 ClockOnlyRoute and separate admission,BLOCKED
+Overlay runtime identity,/proc MAVROS maps and exact SHA-256 of namespaced mapped file,File checksum and sys_time_patched initialization 8/8,Manifest pins same transport and overlay,Historical image and digest matched,None,None,No target mapped-file attestation,NOT TESTED
+Applied anchors,At least 3 anchors in same target session,V9 applied CSV 5119 rows,No R1 target session,Historical CSV schema and ordering cross-checked,None,None,V9 source-only lacks target independent witness,NOT TESTED
+Independent FCU brackets,At least 10 independent same-session FCU brackets,Historical synthetic TIMESYNC responses,No R1 target session,54 responses per synthetic case verified,None,None,Synthetic peer is not native FCU,NOT TESTED
+Flags,"parsed_no_time_sync=1; use_time_sync=0",5119 V9 rows with 1/0,No R1 target trace,CSV values reproduced,None,None,Need target applied trace,NOT TESTED
+Freshness,At most 200 ms,Historical V9 raw receipt intervals available,No R1 live freshness witness,Synthetic expiry regression passed,None,None,Receipt gaps do not establish acquisition freshness,NOT TESTED
+Uncertainty,At most 20 ms,Isolated max absolute offset error 5 ms,No target bound,Synthetic mapping tests and replay arithmetic passed,Incomplete clock inputs could abort report,Offline parser now retains HOLD and reason,Replay offset is not target mapping envelope,NOT TESTED
+Extrapolation,None outside verified range,No matching runtime attestation,No R1 target proof,Synthetic no-extrapolation test passed,None,None,Need same-session bracketed evidence,NOT TESTED
+Reset,Block mapping until fresh anchors,Replay blocked six pairs and explicitly initialized reference,Synthetic production mapping tests only,Historic reset journals and wire cross-checked,None,None,Replay uses local synthetic gate and no target live re-anchoring,NOT TESTED
+Interlock,Only TIMESYNC and own read-only PARAM_REQUEST and SYSTEM_TIME; separate counts,Synthetic replay includes vision records by design,No R1 clock-only interlock,Wire types and counts checked,None,None,Need complete target interlock log,NOT TESTED
+DataFlash zero vision,VIS*=0 with VISO_TYPE=1,V9 source-only used historical parameter profile,No R1 same-session BIN,Existing references only,None,None,Need sensitive target BIN,NOT TESTED
+Same session E1.2,Isolation repeated in E3,Historical network none TIMESYNC diagnostic,No E3 session,Historical container record checked,None,None,Need target isolation evidence,NOT TESTED
+Same session E1.3,Live identity repeated in E3,Static E0 and historical image evidence,No E3 session,Manifest compared,None,None,Need target live identity,NOT TESTED
+Same session E1.6,DISARMED evidence repeated in E3,V9 source-only archived,No E3 session,Historical scope checked,None,None,Need target heartbeat witness,NOT TESTED
+Same session E1.8,Cleanup repeated in E3,Historical container and launcher clean exit,No E3 session,Historical exits checked,None,None,Need target cleanup evidence,NOT TESTED
+Series,3 runs plus 1 run at least 200 s,None matching target,No R1 series,Author requirement verified,None,None,Requires route and separately admitted sessions,BLOCKED
+Prerequisite,Current E1 PASS and E2 PASS before E3,Technical acceptance only,No target PASS pair,E2 author update checked,None,None,Independent human admission remains mandatory,BLOCKED

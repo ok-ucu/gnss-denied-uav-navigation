@@ -1,0 +1,11 @@
+bad_domain offset= PASS domain= FAIL max_abs_offset_error_ms= 5.0 sent= {'pose': 20, 'speed': 20} wire= {'pose': 20, 'speed': 20}
+domain offset= PASS domain= PASS max_abs_offset_error_ms= 5.0 sent= {'pose': 20, 'speed': 20} wire= {'pose': 20, 'speed': 20}
+drift offset= PASS domain= PASS max_abs_offset_error_ms= 5.0 sent= {'pose': 20, 'speed': 20} wire= {'pose': 20, 'speed': 20}
+jitter offset= PASS domain= PASS max_abs_offset_error_ms= 5.0 sent= {'pose': 20, 'speed': 20} wire= {'pose': 20, 'speed': 20}
+minus offset= PASS domain= PASS max_abs_offset_error_ms= 0.0 sent= {'pose': 20, 'speed': 20} wire= {'pose': 20, 'speed': 20}
+plus offset= PASS domain= PASS max_abs_offset_error_ms= 5.0 sent= {'pose': 20, 'speed': 20} wire= {'pose': 20, 'speed': 20}
+reset offset= PASS domain= PASS max_abs_offset_error_ms= 5.0 sent= {'pose': 14, 'speed': 14} wire= {'pose': 14, 'speed': 14}
+zero offset= PASS domain= PASS max_abs_offset_error_ms= 0.0 sent= {'pose': 20, 'speed': 20} wire= {'pose': 20, 'speed': 20}
+ERROR/FATAL messages: {'[mavros.time]: TM: Time jump detected. Resetting time synchroniser.': 4, '[mavros.sys]: VER: autopilot version service timeout': 32, '[mavros.sys]: VER: command plugin service call failed!': 32}
+Plugin init consoles: 8
+Shutdown signals: 8

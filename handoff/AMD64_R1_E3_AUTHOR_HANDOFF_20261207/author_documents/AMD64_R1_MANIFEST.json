@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "profile": "AMD64-R1",
+  "document_type": "e1_gate_input",
+  "platform": "linux/amd64",
+  "host": {
+    "gpu_profile": "nvidia",
+    "egl_vendor_file": "/usr/share/glvnd/egl_vendor.d/10_nvidia.json"
+  },
+  "source": {
+    "base_review_commit": "53af62d2ab18964b43306c181766287ddccef1ec",
+    "base_review_tree": "a85f34b895d3fd2968d2bae0a87ffa97f2bfc53c",
+    "integration_branch": "phase1-integration-merge",
+    "commit_binding": "approval file names the exact HEAD commit; the gate refuses any other or a dirty tree"
+  },
+  "vio": {
+    "pin": "d33f66008fd7b6de332c96dd324b8ddbd320c194"
+  },
+  "images": {
+    "physics": "sha256:1653eb3241db282628fab9a528328aede57d556c0f16bdaa3e0d7ef3c49faed9",
+    "fcu": "sha256:9fd0c162fa51496d6456fb52001307e56030bf5ed325755a2797e5661435784a",
+    "transport": "sha256:eeba41819880d63018915092d383c5fc6d0a327ec7d230ebe349669975685aaf"
+  },
+  "retired_images": {
+    "sha256:8195bb92e1c8b997f046799ed862d154adb56e5733b2a2cdf859fe968dd987d0": "same arducopter ELF and 62 default params as 9fd0c162, but no executed evidence; not part of AMD64-R1"
+  },
+  "firmware": {
+    "ardupilot_commit": "9279df6191a772c098b2e4797c95ac954f258d88",
+    "sha256": "d8c8aa1126156c7c124fddb0dc0908704e0b9779a5b9fc5e40d24fa39b5f0d36",
+    "live_path": "/run/integration/artifacts/arducopter"
+  },
+  "overlay": {
+    "binary_sha256": "0439624d0179d51e9f1996e9defafffd8790881d31057caf4ce2787450b77f83",
+    "attested_at": "E3 (first stage that starts MAVROS); not loaded in E1"
+  },
+  "parameters": {
+    "load_order": [
+      {
+        "path": "/home/docker/ardupilot/Tools/autotest/default_params/copter.parm",
+        "sha256": "92b32a48eaebe96ad73e87e21dc4e50b34e901088fbce9131898d1da775bea37"
+      },
+      {
+        "path": "/home/docker/ardupilot/Tools/autotest/default_params/gazebo-iris.parm",
+        "sha256": "56faf306b4e6af69f15082b1a7f9238c30b4ef9fba58612ce34e43b8a63fc584"
+      },
+      {
+        "path": "/run/integration/artifacts/externalnav.parm",
+        "sha256": "750208a4362dcf9776e7c91a4b4888abbe3187586311b24d8f9c42e3ba305bac"
+      }
+    ],
+    "template_sha256": "851555c655e3b4a84ad2c26309667fccaa01e993e487b40e648e33e5ea4ac58a",
+    "required_applied_file_index": 2
+  },
+  "world": {
+    "name": "iris_runway",
+    "sun_cast_shadows": false
+  },
+  "e1": {
+    "hold_s": 120,
+    "heartbeat_window_s": 30,
+    "min_log_span_sim_s": 48,
+    "witness_coverage_margin_s": 2,
+    "expected_system": 1,
+    "expected_component": 1,
+    "services": ["physics", "fcu"]
+  }
+}
