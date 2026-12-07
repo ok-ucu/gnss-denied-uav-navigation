@@ -1,0 +1,54 @@
+2f4ba811d3011028f68e2a895d03fff5d128d03b
+3608484ca8345c403188185eb03198201aa21609
+Python 3.14.4
+python3 -B -m unittest discover -v -s integration/e1_gate -p 'test_*.py'
+test_approval_binding (test_e1_gate.AdmissionTests.test_approval_binding) ... ok
+test_dirty_tree_blocks (test_e1_gate.AdmissionTests.test_dirty_tree_blocks) ... ok
+test_execute_without_approval_blocks_before_docker (test_e1_gate.AdmissionTests.test_execute_without_approval_blocks_before_docker) ... E1 BLOCKED before start: --execute requires --approval (see E1_APPROVAL.template.json)
+ok
+test_externalnav_matches_launcher_and_manifest (test_e1_gate.AdmissionTests.test_externalnav_matches_launcher_and_manifest) ... ok
+test_manifest_digest_required (test_e1_gate.AdmissionTests.test_manifest_digest_required) ... ok
+test_manifest_values (test_e1_gate.AdmissionTests.test_manifest_values) ... ok
+test_run_budget (test_e1_gate.AdmissionTests.test_run_budget) ... ok
+test_run_id (test_e1_gate.AdmissionTests.test_run_id) ... ok
+test_armed_event_and_arm_state_fail (test_e1_gate.DataflashTests.test_armed_event_and_arm_state_fail) ... ok
+test_clean_log_passes (test_e1_gate.DataflashTests.test_clean_log_passes) ... ok
+test_disarm_event_is_fine (test_e1_gate.DataflashTests.test_disarm_event_is_fine) ... ok
+test_garbage_bytes_fail_parse_integrity (test_e1_gate.DataflashTests.test_garbage_bytes_fail_parse_integrity) ... ok
+test_mismatch_and_missing_required (test_e1_gate.DataflashTests.test_mismatch_and_missing_required) ... ok
+test_missing_optional_default_is_reported_not_failed (test_e1_gate.DataflashTests.test_missing_optional_default_is_reported_not_failed) ... ok
+test_parm_syntax (test_e1_gate.DataflashTests.test_parm_syntax) ... ok
+test_short_span_drops_and_truncation (test_e1_gate.DataflashTests.test_short_span_drops_and_truncation) ... ok
+test_vision_logging_disabled_is_not_a_negative (test_e1_gate.DataflashTests.test_vision_logging_disabled_is_not_a_negative) ... ok
+test_vision_row_fails (test_e1_gate.DataflashTests.test_vision_row_fails) ... ok
+test_clean_state (test_e1_gate.FcuStateTests.test_clean_state) ... ok
+test_incomplete_witness_stays_not_tested (test_e1_gate.FcuStateTests.test_incomplete_witness_stays_not_tested) ... ok
+test_missing_log (test_e1_gate.FcuStateTests.test_missing_log) ... ok
+test_vision_and_arming_fail (test_e1_gate.FcuStateTests.test_vision_and_arming_fail) ... ok
+test_isolation_pass_and_violations (test_e1_gate.RuntimeParsingTests.test_isolation_pass_and_violations) ... ok
+test_live_identity (test_e1_gate.RuntimeParsingTests.test_live_identity) ... ok
+test_socket_parse (test_e1_gate.RuntimeParsingTests.test_socket_parse) ... ok
+test_verdict (test_e1_gate.RuntimeParsingTests.test_verdict) ... ok
+test_changed_final_parameter (test_review_corrections.ReviewCorrections.test_changed_final_parameter) ... ok
+test_complete_mock_control (test_review_corrections.ReviewCorrections.test_complete_mock_control) ... ok
+test_conflicting_final_parameter (test_review_corrections.ReviewCorrections.test_conflicting_final_parameter) ... ok
+test_contradictory_recovered_ids_are_not_stopped (test_review_corrections.ReviewCorrections.test_contradictory_recovered_ids_are_not_stopped) ... ok
+test_documented_branch_contract_against_existing_guard (test_review_corrections.ReviewCorrections.test_documented_branch_contract_against_existing_guard) ... ok
+test_existing_launcher_guard_rejects_unlisted_branch (test_review_corrections.ReviewCorrections.test_existing_launcher_guard_rejects_unlisted_branch) ... ok
+test_failed_heartbeat_with_pass_text (test_review_corrections.ReviewCorrections.test_failed_heartbeat_with_pass_text) ... ok
+test_incomplete_heartbeat (test_review_corrections.ReviewCorrections.test_incomplete_heartbeat) ... ok
+test_lost_inspect_response_reports_unconfirmed_cleanup (test_review_corrections.ReviewCorrections.test_lost_inspect_response_reports_unconfirmed_cleanup) ... ok
+test_lost_startup_response_reports_unconfirmed_cleanup (test_review_corrections.ReviewCorrections.test_lost_startup_response_reports_unconfirmed_cleanup) ... ok
+test_malformed_parm_still_writes_report (test_review_corrections.ReviewCorrections.test_malformed_parm_still_writes_report) ... ok
+test_missing_drop_counter (test_review_corrections.ReviewCorrections.test_missing_drop_counter) ... ok
+test_missing_final_parameter (test_review_corrections.ReviewCorrections.test_missing_final_parameter) ... ok
+test_missing_tcp (test_review_corrections.ReviewCorrections.test_missing_tcp) ... ok
+test_nonowned_record_is_never_stopped (test_review_corrections.ReviewCorrections.test_nonowned_record_is_never_stopped) ... ok
+test_partial_tcp_snapshot (test_review_corrections.ReviewCorrections.test_partial_tcp_snapshot) ... ok
+test_resolved_lost_responses_stop_only_recovered_ids (test_review_corrections.ReviewCorrections.test_resolved_lost_responses_stop_only_recovered_ids) ... ok
+test_unavailable_terminal_state_stays_unconfirmed (test_review_corrections.ReviewCorrections.test_unavailable_terminal_state_stays_unconfirmed) ... ok
+
+----------------------------------------------------------------------
+Ran 44 tests in 0.111s
+
+OK

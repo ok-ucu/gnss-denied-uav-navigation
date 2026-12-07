@@ -1,0 +1,20 @@
+[
+  {
+    "t": 50.9,
+    "wall": 1593.430358558,
+    "ready": false,
+    "reason": "sensor/clock warmup"
+  },
+  {
+    "t": 51.6,
+    "wall": 1594.486747173,
+    "ready": false,
+    "reason": "inliers"
+  },
+  {
+    "t": 52.0,
+    "wall": 1595.223498668,
+    "ready": true,
+    "reason": "readiness passed"
+  }
+]
