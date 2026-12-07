@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from analyze_navigation_clocks import analyze
 from matched_physics.analyze_physics_capture import packets,expected_json,transform,validate_physics
-from matched_physics.analyze_clock_evidence import progress
+from matched_physics.analyze_clock_evidence import progress, review
 
 
 class CaptureTests(unittest.TestCase):
@@ -85,3 +85,42 @@ class ClockMetadataTests(unittest.TestCase):
             result=analyze(path)
             self.assertEqual(result['decision'],'HOLD')
             self.assertFalse(result['execution_allowed'])
+
+    def test_bad_clock_evidence_returns_structured_hold(self):
+        for payload in (None, 'null\n', '{', '[]', '{"host_ns":1}',
+                        '{"host_ns":1,"host_ns":2,"source_ns":3}',
+                        '{"host_ns":true,"source_ns":3}',
+                        '{"host_ns":0,"source_ns":3}\n{"host_ns":0,"source_ns":4}'):
+            with self.subTest(payload=payload), tempfile.TemporaryDirectory() as directory:
+                path=Path(directory);self.fixture(path)
+                gz=path/'gazebo_clock.jsonl'
+                if payload is None:
+                    gz.unlink()
+                else:
+                    gz.write_text(payload)
+                result=analyze(path)
+                self.assertEqual(result['decision'],'HOLD')
+                self.assertEqual(result['evidence_status'],'NOT TESTED')
+                self.assertFalse(result['uncertainty_bound_verified'])
+
+    def test_invalid_fcu_rtt_and_topology_do_not_produce_fit(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path=Path(directory);self.fixture(path)
+            self.assertEqual(analyze(path, ['invalid'])['evidence_status'],'NOT TESTED')
+            fcu=path/'fcu_clock.jsonl'
+            fcu.write_text(fcu.read_text().replace('"rtt_ns": 1000', '"rtt_ns": -1'))
+            self.assertEqual(analyze(path)['evidence_status'],'NOT TESTED')
+
+    def test_pause_review_reports_invalid_and_missing_inputs(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path=Path(directory)
+            self.assertEqual(review(path)['evidence_status'],'NOT TESTED')
+            lines='{"source_ns":0,"host_ns":0}\n{"source_ns":1000000000,"host_ns":1000000000}\n'
+            (path/'gazebo_pause_v3.jsonl').write_text(lines)
+            fcu=path/'fcu_pause_v3.jsonl'
+            fcu.write_text('null\n')
+            self.assertEqual(review(path)['evidence_status'],'NOT TESTED')
+            fcu.write_text(lines)
+            result=review(path)
+            self.assertEqual(result['fcu']['0-6s']['progress_s'],1)
+            self.assertFalse(result['uncertainty_bound_verified'])
