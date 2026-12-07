@@ -84,16 +84,16 @@ def git_identity(run=subprocess.check_output):
     return dict(commit=commit, tree=tree, branch=branch)
 
 
-def check_approval(path, *, commit, manifest_sha, today=None):
+def check_approval(path, *, commit, manifest_sha, today=None, scope='E1'):
     """Human admission record. The gate checks binding; it never creates one."""
     if path is None:
-        raise Blocked('--execute requires --approval (see E1_APPROVAL.template.json)')
+        raise Blocked('--execute requires --approval (see %s_APPROVAL.template.json)' % scope)
     data = Path(path).read_bytes()
     record = json.loads(data)
     today = today or date.today()
     problems = []
-    if record.get('scope') != 'E1':
-        problems.append('scope must be E1')
+    if record.get('scope') != scope:
+        problems.append('scope must be ' + scope)
     if record.get('profile') != 'AMD64-R1':
         problems.append('profile must be AMD64-R1')
     if record.get('commit') != commit:

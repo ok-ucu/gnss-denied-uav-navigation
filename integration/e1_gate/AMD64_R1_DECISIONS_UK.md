@@ -98,7 +98,7 @@ python3 -B integration/e1_gate/run_e1_gate.py --run-id 20261207-e1a \
 
 ### Е2 · VIO source-only
 
-Успадковується від V9 `20261206-v9disarmed1` (62/62, 310/310) **без повторного запуску**. Умови успадкування: physics `1653eb32`, FCU `9fd0c162`, NVIDIA-профіль, `run_source_runtime.py` і файли VIO-шляху побайтово однакові з `4d12cbb`. На коміті R1 це перевіряє `git diff --quiet 4d12cbb HEAD -- vio integration ':!integration/e1_gate' ':!integration/linux_gpu/check_timesync.sh'`. Якщо diff не порожній, Е2 = 3 прогони по 60 с + 1 довгий ≥200 с, кожен 62/62.
+Пряме успадкування V9 відхилено. Чинна процедура і критерії: [AMD64_R1_E2_DECISION_UK.md](AMD64_R1_E2_DECISION_UK.md). Це V9-харнес з `externalnav.parm`, серія 3×60 с + 1×300 с, критерії E2.1–E2.6.
 
 ### Е3 · clock-only (після окремого PR, див. розділ 5)
 
@@ -154,6 +154,6 @@ python3 -B integration/e1_gate/run_e1_gate.py --run-id 20261207-e1a \
 
 1. **Погодження прив'язується до точних артефактів**: `scope`, `profile`, `commit` (HEAD), `manifest_sha256`, `valid_until`, `max_runs`, `reference`. Gate відмовляє за будь-якої розбіжності або якщо `approved_by == reviewed_by`. Файл погодження приватний і в Git не потрапляє.
 2. **FAIL зупиняє етап.** Новий запуск — лише після аналізу причини, а для зміни коду — з новим погодженням. NOT TESTED (неповний доказ) можна повторити в межах `max_runs`.
-3. **Переходи:** Е1 PASS → Е2 (успадкування) → PR ClockOnlyRoute + ревю → Е3 PASS і Е4 PASS → окреме погодження Е5. Е5 не допускається без Е4 PASS.
-4. **Будь-яка зміна** образу, firmware, параметрів, світу, VIO pin чи коду `integration/` поза `e1_gate` означає новий маніфест або новий коміт. Тоді потрібен новий Е1. Е2 переоцінюється за правилом успадкування.
+3. **Переходи:** Е1 PASS і Е2 PASS (серія R1, можна паралельно) → PR ClockOnlyRoute + ревю → Е3 PASS і Е4 PASS → окреме погодження Е5. Е5 не допускається без Е4 PASS.
+4. **Будь-яка зміна** образу, firmware, параметрів, світу, VIO pin чи коду `integration/` поза `e1_gate` означає новий маніфест або новий коміт. Тоді потрібен новий Е1. Тоді також потрібна нова серія Е2.
 5. Прапорці `runtime_admitted`, `execution_allowed`, `forwarding_enabled` у коді не змінюються. Допуск надає лише файл погодження конкретного етапу.

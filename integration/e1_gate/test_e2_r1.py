@@ -1,0 +1,192 @@
+"""Offline tests for the AMD64-R1 E2 route. Never starts Docker, Gazebo or SITL."""
+import copy
+import hashlib
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import run_e1_gate as gate
+import run_e2_r1 as e2
+from test_e1_gate import EXPECTED_TEXTS, build_log, expected, row
+
+HERE = Path(__file__).resolve().parent
+MANIFEST = HERE / 'AMD64_R1_MANIFEST.json'
+DIGEST = hashlib.sha256(MANIFEST.read_bytes()).hexdigest()
+
+
+def manifest():
+    return gate.load_manifest(MANIFEST, DIGEST)
+
+
+class CommandTests(unittest.TestCase):
+    def test_only_the_third_parameter_file_changes(self):
+        text = e2.CAMERA_COMPOSE.read_text()
+        v9, r1 = e2.v9_fcu_command(text), e2.r1_fcu_command(text)
+        self.assertIn('/opt/phase1/arducopter', v9)
+        self.assertEqual(r1, v9.replace(e2.V9_PARAM, e2.R1_PARAM))
+        self.assertEqual(e2.defaults_order(r1), [p['path'] for p in manifest()['parameters']['load_order']])
+        self.assertEqual(e2.defaults_order(v9)[:2], e2.defaults_order(r1)[:2])
+
+    def test_command_drift_blocks(self):
+        with self.assertRaises(gate.Blocked):
+            e2.v9_fcu_command('command: []\n')
+        with self.assertRaises(gate.Blocked):
+            e2.r1_fcu_command("      - 'exec /opt/phase1/arducopter --defaults a,b'\n")
+
+    def test_images_must_match_manifest(self):
+        m = manifest()
+        command, text = e2.check_inputs(m, m['images']['physics'], m['images']['fcu'])
+        self.assertIn(e2.R1_PARAM, command)
+        self.assertEqual(hashlib.sha256(text.encode()).hexdigest(), m['parameters']['load_order'][-1]['sha256'])
+        retired = 'sha256:8195bb92e1c8b997f046799ed862d154adb56e5733b2a2cdf859fe968dd987d0'
+        for images in ((m['images']['physics'], retired), ('gnss-phase1-camera:linux-gpu', m['images']['fcu'])):
+            with self.subTest(images=images), self.assertRaises(gate.Blocked):
+                e2.check_inputs(m, *images)
+
+    def test_run_id(self):
+        self.assertEqual(e2.validate_run_id('20261207-e2a'), '20261207-e2a')
+        with self.assertRaises(ValueError):
+            e2.validate_run_id('20261207-e1a')
+
+
+class ResultTests(unittest.TestCase):
+    def write(self, tmp, data):
+        path = Path(tmp) / 'r.json'
+        path.write_text(json.dumps(data))
+        return path
+
+    def test_source_checks(self):
+        passing = [dict(name='c%d' % i, status='PASS') for i in range(62)]
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(e2.source_checks(self.write(tmp, dict(checks=passing)))[0], 'PASS')
+            failing = copy.deepcopy(passing)
+            failing[5]['status'] = 'FAIL'
+            self.assertEqual(e2.source_checks(self.write(tmp, dict(checks=failing)))[0], 'FAIL')
+            self.assertEqual(e2.source_checks(self.write(tmp, dict(checks=passing[:61])))[0], 'NOT TESTED')
+        self.assertEqual(e2.source_checks('/nonexistent/SOURCE_RESULT.json')[0], 'NOT TESTED')
+
+    def test_runtime_status(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ok = dict(startup='PASS', vio_source='PASS', cleanup='PASS')
+            self.assertEqual(e2.runtime_status(self.write(tmp, ok))[0], 'PASS')
+            self.assertEqual(e2.runtime_status(self.write(tmp, dict(ok, vio_source='FAIL')))[0], 'FAIL')
+            self.assertEqual(e2.runtime_status(self.write(tmp, dict(ok, cleanup='INCOMPLETE')))[0], 'NOT TESTED')
+
+
+class ParameterTests(unittest.TestCase):
+    def setup_run(self, tmp, log, *, order=None, firmware=None):
+        m = copy.deepcopy(manifest())
+        for item, text in zip(m['parameters']['load_order'], EXPECTED_TEXTS):
+            item['sha256'] = hashlib.sha256(text.encode()).hexdigest()
+        run = Path(tmp)
+        (run / 'evidence').mkdir()
+        (run / 'artifacts').mkdir()
+        (run / 'state/fcu/logs').mkdir(parents=True)
+        (run / 'artifacts/externalnav.parm').write_text(EXPECTED_TEXTS[2])
+        if log is not None:
+            (run / 'state/fcu/logs/00000001.BIN').write_bytes(log)
+        order = order or [p['path'] for p in m['parameters']['load_order']]
+        record = dict(Id='f' * 64, Name='/gnss-gpu-fcu-20261207-e2a', Path='bash',
+                      Args=['-lc', 'cd x; exec /opt/phase1/arducopter --defaults ' + ','.join(order) + ' --serial0 tcp:5760'])
+        (run / 'evidence/source-owned-final.json').write_text(json.dumps([dict(Name='/gnss-gpu-physics-x'), record]))
+        files = {p['path']: t for p, t in zip(m['parameters']['load_order'], EXPECTED_TEXTS)}
+        files['/opt/phase1/firmware.sha256'] = (firmware or m['firmware']['sha256']) + '  arducopter\n'
+
+        def fake_copy(container, path):
+            self.assertEqual(container, 'f' * 64)
+            return files[path]
+        return run, m, fake_copy
+
+    def analyse(self, log, **kw):
+        with tempfile.TemporaryDirectory() as tmp:
+            run, m, fake = self.setup_run(tmp, log, **kw)
+            return e2.analyse_parameters(run, m, 60, copy=fake)
+
+    def test_clean_run(self):
+        merged, _ = expected()
+        out, notes = self.analyse(build_log(merged))
+        self.assertEqual(set(out.values()), {'PASS'}, notes)
+
+    def test_v9_parameters_are_rejected(self):
+        merged, _ = expected()
+        merged.update(VISO_TYPE=0, GPS_TYPE=1)  # what camera.parm would leave applied
+        out, _ = self.analyse(build_log(merged))
+        self.assertEqual(out['E2.4_r1_parameters_applied'], 'FAIL')
+
+    def test_vision_or_arming_fails(self):
+        merged, _ = expected()
+        for extra in (row('VISP', 9_000_000, 1., 2., 3.), row('EV', 9_000_000, 10)):
+            out, _ = self.analyse(build_log(merged, extra=extra))
+            self.assertEqual(out['E2.5_zero_vision_never_armed'], 'FAIL')
+
+    def test_wrong_order_or_firmware(self):
+        merged, _ = expected()
+        order = [p['path'] for p in manifest()['parameters']['load_order']]
+        out, _ = self.analyse(build_log(merged), order=list(reversed(order)))
+        self.assertEqual(out['E2.6_fcu_command_and_firmware'], 'FAIL')
+        out, _ = self.analyse(build_log(merged), firmware='0' * 64)
+        self.assertEqual(out['E2.6_fcu_command_and_firmware'], 'FAIL')
+
+    def test_missing_or_short_log_is_not_tested(self):
+        merged, _ = expected()
+        for log in (None, build_log(merged, span_s=5)):
+            out, notes = self.analyse(log)
+            self.assertEqual(out['E2.4_r1_parameters_applied'], 'NOT TESTED')
+            self.assertEqual(out['E2.5_zero_vision_never_armed'], 'NOT TESTED')
+            self.assertTrue(notes)
+
+
+class MainTests(unittest.TestCase):
+    ARGS = ['--run-id', '20261207-e2a', '--manifest-sha256', DIGEST,
+            '--camera-image', manifest()['images']['physics'], '--fcu-image', manifest()['images']['fcu']]
+
+    def test_execute_without_approval_blocks_before_docker(self):
+        with patch.object(gate, 'git_identity', return_value=dict(commit='a' * 40, tree='t', branch='b')), \
+             patch.object(e2.sys, 'platform', 'linux'), \
+             patch.object(e2, 'prepare') as prepare, \
+             patch.object(e2.subprocess, 'run') as run:
+            self.assertEqual(e2.main(self.ARGS + ['--execute']), 2)
+        prepare.assert_not_called()
+        run.assert_not_called()
+
+    def test_e1_approval_is_not_an_e2_approval(self):
+        record = dict(scope='E1', profile='AMD64-R1', commit='a' * 40, manifest_sha256=DIGEST,
+                      approved_by='Owner', reviewed_by='Reviewer', reference='DEC-1',
+                      valid_until='2099-12-31', max_runs=3)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'a.json'
+            path.write_text(json.dumps(record))
+            with self.assertRaises(gate.Blocked):
+                gate.check_approval(path, commit='a' * 40, manifest_sha=DIGEST, scope='E2')
+            path.write_text(json.dumps(dict(record, scope='E2')))
+            self.assertEqual(gate.check_approval(path, commit='a' * 40, manifest_sha=DIGEST, scope='E2')['scope'], 'E2')
+
+    def test_prepare_only_writes_r1_override(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp) / '20261207-e2a'
+            (run / 'artifacts').mkdir(parents=True)
+
+            def fake_prepare(run_id, camera, fcu, egl, domain):
+                (run / 'compose.env').write_text('')
+                (run / 'device.override.yaml').write_text('{}')
+                return run, dict(run_id=run_id, names=['p', 'f'])
+
+            def fake_run(cmd, stdout=None, check=False, **_):
+                stdout.write('command: ' + e2.R1_PARAM + '\n')
+            with patch.object(gate, 'git_identity', return_value=dict(commit='a' * 40, tree='t', branch='b')), \
+                 patch('linux_gpu.run_source_runtime.prepare', side_effect=fake_prepare), \
+                 patch.object(e2.subprocess, 'run', side_effect=fake_run):
+                self.assertEqual(e2.main(self.ARGS), 2)
+            override = json.loads((run / 'r1.override.yaml').read_text())
+            command = override['services']['fcu']['command'][0]
+            self.assertIn(e2.R1_PARAM, command)
+            self.assertNotIn(e2.V9_PARAM, command)
+            self.assertEqual((run / 'artifacts/externalnav.parm').read_text(), gate.externalnav_text())
+            plan = json.loads((run / 'E2_PLAN.json').read_text())
+            self.assertIsNone(plan['approval_sha256'])
+
+
+if __name__ == '__main__':
+    unittest.main()
