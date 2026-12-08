@@ -1,0 +1,212 @@
+2026-12-05T20:20:13.127437800Z [1;32m[Msg] [0m[1;32mGazebo Sim GUI    v[0m[1;32m8.15.0[0m[1;32m[0m
+2026-12-05T20:20:13.127474111Z [1;32m[Msg] [0m[1;32mCopied installed config [[0m[1;32m/opt/ros/jazzy/opt/gz_sim_vendor/share/gz/gz-sim8/gui/gui.config[0m[1;32m] to default config [[0m[1;32m/root/.gz/sim/8/gui.config[0m[1;32m].[0m[1;32m[0m
+2026-12-05T20:20:13.627753692Z [1;36m[Dbg] [gz.cc:166] [0m[1;36mSubscribing to [[0m[1;36m/gazebo/starting_world[0m[1;36m].[0m[1;36m[0m
+2026-12-05T20:20:13.627773733Z [1;36m[Dbg] [gz.cc:168] [0m[1;36mWaiting for a world to be set from the GUI...[0m[1;36m[0m
+2026-12-05T20:20:13.627777502Z [1;32m[Msg] [0m[1;32mReceived world [[0m[1;32m/demo/camera_world.sdf[0m[1;32m] from the GUI.[0m[1;32m[0m
+2026-12-05T20:20:13.627780258Z [1;36m[Dbg] [gz.cc:172] [0m[1;36mUnsubscribing from [[0m[1;36m/gazebo/starting_world[0m[1;36m].[0m[1;36m[0m
+2026-12-05T20:20:13.627792874Z [1;32m[Msg] [0m[1;32mGazebo Sim Server v[0m[1;32m8.15.0[0m[1;32m[0m
+2026-12-05T20:20:13.627795707Z [1;32m[Msg] [0m[1;32mLoading SDF world file[[0m[1;32m/demo/camera_world.sdf[0m[1;32m].[0m
+2026-12-05T20:20:13.627798033Z [1;32m[Msg] [0m[1;32mServing entity system service on [[0m[1;32m/[0m[1;32mentity/system/add[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:13.627800794Z [1;36m[Dbg] [Physics.cc:1004] [0m[1;36mLoaded [[0m[1;36mgz::physics::dartsim::Plugin[0m[1;36m] from library [[0m[1;36m/opt/ros/jazzy/opt/gz_physics_vendor/lib/gz-physics-7/engine-plugins/libgz-physics-dartsim-plugin.so[0m[1;36m][0m[1;36m[0m
+2026-12-05T20:20:13.627803832Z [1;36m[Dbg] [SystemManager.cc:80] [0m[1;36mLoaded system [[0m[1;36mgz::sim::systems::Physics[0m[1;36m] for entity [[0m[1;36m1[0m[1;36m][0m[1;36m[0m
+2026-12-05T20:20:13.627806650Z [1;36m[Dbg] [Sensors.cc:697] [0m[1;36mConfiguring Sensors system[0m[1;36m[0m
+2026-12-05T20:20:13.627809082Z [1;36m[Dbg] [Sensors.cc:557] [0m[1;36mSensorsPrivate::Run[0m[1;36m[0m
+2026-12-05T20:20:13.627811415Z [1;36m[Dbg] [SystemManager.cc:80] [0m[1;36mLoaded system [[0m[1;36mgz::sim::systems::Sensors[0m[1;36m] for entity [[0m[1;36m1[0m[1;36m][0m[1;36m[0m
+2026-12-05T20:20:13.627814095Z [1;36m[Dbg] [Sensors.cc:532] [0m[1;36mSensorsPrivate::RenderThread started[0m[1;36m[0m
+2026-12-05T20:20:13.627816359Z [1;36m[Dbg] [Sensors.cc:337] [0m[1;36mWaiting for init[0m[1;36m[0m
+2026-12-05T20:20:13.627818605Z [1;36m[Dbg] [SystemManager.cc:80] [0m[1;36mLoaded system [[0m[1;36mgz::sim::systems::Imu[0m[1;36m] for entity [[0m[1;36m1[0m[1;36m][0m[1;36m[0m
+2026-12-05T20:20:13.627821315Z [1;36m[Dbg] [SystemManager.cc:80] [0m[1;36mLoaded system [[0m[1;36mgz::sim::systems::SceneBroadcaster[0m[1;36m] for entity [[0m[1;36m1[0m[1;36m][0m[1;36m[0m
+2026-12-05T20:20:13.627824922Z [1;32m[Msg] [0m[1;32mCreate[0m[1;32m service on [[0m[1;32m/world/camera_world/create_multiple[0m[1;32m] (async)[0m[1;32m[0m
+2026-12-05T20:20:13.627834359Z [1;32m[Msg] [0m[1;32mCreate[0m[1;32m service on [[0m[1;32m/world/camera_world/create_multiple/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+2026-12-05T20:20:13.627837053Z [1;32m[Msg] [0m[1;32mRemove[0m[1;32m service on [[0m[1;32m/world/camera_world/remove[0m[1;32m] (async)[0m[1;32m[0m
+2026-12-05T20:20:13.627839564Z [1;32m[Msg] [0m[1;32mRemove[0m[1;32m service on [[0m[1;32m/world/camera_world/remove/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+2026-12-05T20:20:13.627844913Z [1;32m[Msg] [0m[1;32mPose[0m[1;32m service on [[0m[1;32m/world/camera_world/set_pose[0m[1;32m] (async)[0m[1;32m[0m
+2026-12-05T20:20:13.627847680Z [1;32m[Msg] [0m[1;32mPose[0m[1;32m service on [[0m[1;32m/world/camera_world/set_pose/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+2026-12-05T20:20:13.627850236Z [1;32m[Msg] [0m[1;32mPose[0m[1;32m service on [[0m[1;32m/world/camera_world/set_pose_vector[0m[1;32m] (async)[0m[1;32m[0m
+2026-12-05T20:20:13.627852718Z [1;32m[Msg] [0m[1;32mPose[0m[1;32m service on [[0m[1;32m/world/camera_world/set_pose_vector/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+2026-12-05T20:20:13.627855137Z [1;32m[Msg] [0m[1;32mLight configuration[0m[1;32m service on [[0m[1;32m/world/camera_world/light_config[0m[1;32m] (async)[0m[1;32m[0m
+2026-12-05T20:20:13.627857651Z [1;32m[Msg] [0m[1;32mLight configuration[0m[1;32m service on [[0m[1;32m/world/camera_world/light_config/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+2026-12-05T20:20:13.627860199Z [1;32m[Msg] [0m[1;32mPhysics[0m[1;32m service on [[0m[1;32m/world/camera_world/set_physics[0m[1;32m] (async)[0m[1;32m[0m
+2026-12-05T20:20:13.627862729Z [1;32m[Msg] [0m[1;32mPhysics[0m[1;32m service on [[0m[1;32m/world/camera_world/set_physics/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+2026-12-05T20:20:13.627865225Z [1;32m[Msg] [0m[1;32mSphericalCoordinates[0m[1;32m service on [[0m[1;32m/world/camera_world/set_spherical_coordinates[0m[1;32m] (async)[0m[1;32m[0m
+2026-12-05T20:20:13.627867823Z [1;32m[Msg] [0m[1;32mSphericalCoordinates[0m[1;32m service on [[0m[1;32m/world/camera_world/set_spherical_coordinates/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+2026-12-05T20:20:14.330236934Z [1;32m[Msg] [0m[1;32mEnable collision[0m[1;32m service on [[0m[1;32m/world/camera_world/enable_collisi[1;36m[Dbg] [Gui.cc:276] [0m[1;36mWaiting for subscribers to [[0m[1;36m/gazebo/starting_world[0m[1;36m]...[0m[1;36m[0m
+2026-12-05T20:20:14.330261487Z [1;36m[Dbg] [Application.cc:96] [0m[1;36mInitializing application.[0m[1;36m[0m
+2026-12-05T20:20:14.330265143Z [1;36m[Dbg] [Application.cc:170] [0m[1;36mQt using OpenGL graphics interface[0m[1;36m[0m
+2026-12-05T20:20:14.330268051Z [1;36m[GUI] [Dbg] [Application.cc:657] [0m[1;36mCreate main window[0m[1;36m[0m
+2026-12-05T20:20:14.330279925Z [1;36m[GUI] [Dbg] [PathManager.cc:68] [0m[1;36mRequesting resource paths through [[0m[1;36m/gazebo/resource_paths/get[0m[1;36m][0m[1;36m[0m
+2026-12-05T20:20:14.330283002Z [1;36m[GUI] [Dbg] [Gui.cc:356] [0m[1;36mGUI requesting list of world names. The server may be busy [0m[1;36mdownloading resources. Please be patient.[0m[1;36m[0m
+2026-12-05T20:20:14.330285715Z [1;36m[GUI] [Dbg] [PathManager.cc:57] [0m[1;36mReceived resource paths.[0m[1;36m[0m
+2026-12-05T20:20:14.330287945Z [1;36m[GUI] [Dbg] [Gui.cc:414] [0m[1;36mRequesting GUI from [[0m[1;36m/world/camera_world/gui/info[0m[1;36m]...[0m[1;36m[0m
+2026-12-05T20:20:14.330290451Z [1;36m[GUI] [Dbg] [GuiRunner.cc:149] [0m[1;36mRequesting initial state from [[0m[1;36m/world/camera_world/state[0m[1;36m]...[0m[1;36m[0m
+2026-12-05T20:20:14.330294672Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mLoading config [[0m[1;32m/root/.gz/sim/8/gui.config[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:14.330297253Z [1;36m[GUI] [Dbg] [Application.cc:528] [0m[1;36mLoading plugin [[0m[1;36mMinimalScene[0m[1;36m][0m[1;36m[0m
+2026-12-05T20:20:14.330299861Z [1;36m[GUI] [Dbg] [MinimalScene.cc:802] [0m[1;36mCreating gz-rendering interface for OpenGL[0m[1;36m[0m
+2026-12-05T20:20:14.330302181Z [1;36m[GUI] [Dbg] [MinimalScene.cc:802] [0m[1;36mCreating gz-rendering interface for OpenGL[0m[1;36m[0m
+2026-12-05T20:20:14.330304431Z [1;36m[GUI] [Dbg] [MinimalScene.cc:986] [0m[1;36mCreating render thread interface for OpenGL[0m[1;36m[0m
+2026-12-05T20:20:14.330306694Z [1;36m[GUI] [Dbg] [MinimalScene.cc:802] [0m[1;36mCreating gz-rendering interface for OpenGL[0m[1;36m[0m
+2026-12-05T20:20:14.330308917Z [1;36m[GUI] [Dbg] [MinimalScene.cc:986] [0m[1;36mCreating render thread interface for OpenGL[0m[1;36m[0m
+2026-12-05T20:20:14.330311138Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mAdded plugin [[0m[1;32m3D View[0m[1;32m] to main window[0m[1;32m[0m
+2026-12-05T20:20:14.330314996Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mLoaded plugin [[0m[1;32mMinimalScene[0m[1;32m] from path [[0m[1;32m/opt/ros/jazzy/opt/gz_gui_vendor/lib/gz-gui-8/plugins/libMinimalScene.so[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:14.330317933Z [1;36m[GUI] [Dbg] [Application.cc:528] [0m[1;36mLoading plugin [[0m[1;36mEntityContextMenuPlugin[0m[1;36m][0m[1;36m[0m
+2026-12-05T20:20:14.330320524Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mCurrently tracking topic on [[0m[1;32m/gui/currently_tracked[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:14.330323027Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mAdded plugin [[0m[1;32mEntity Context Menu[0m[1;32m] to main window[0m[1;32m[0m
+2026-12-05T20:20:14.330328246Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mLoaded plugin [[0m[1;32mEntityContextMenuPlugin[0m[1;32m] from path [[0m[1;32m/opt/ros/jazzy/opt/gz_sim_vendor/lib/gz-sim-8/plugins/gui/libEntityContextMenuPlugin.so[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:14.330331337Z [1;36m[GUI] [Dbg] [Application.cc:528] [0m[1;36mLoading plugin [[0m[1;36mGzSceneManager[0m[1;36m][0m[1;36m[0m
+2026-12-05T20:20:14.330333716Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mAdded plugin [[0m[1;32mScene Manager[0m[1;32m] to main window[0m[1;32m[0m
+2026-12-05T20:20:14.330336230Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mLoaded plugin [[0m[1;32mGzSceneManager[0m[1;32m] from path [[0m[1;32m/opt/ros/jazzy/opt/gz_sim_vendor/lib/gz-sim-8/plugins/gui/libGzSceneManager.so[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:14.330339091Z [1;36m[GUI] [Dbg] [Application.cc:528] [0m[1;36mLoading plugin [[0m[1;36mInteractiveViewControl[0m[1;36m][0m[1;36m[0m
+2026-12-05T20:20:14.330341518Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mCamera view controller topic advertised on [[0m[1;32m/gui/camera/view_control[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:14.330344305Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mCamera reference visual topic advertised on [[0m[1;32m/gui/camera/view_control/reference_visual[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:14.330346927Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mCamera view control sensitivity advertised on [[0m[1;32m/gui/camera/view_control/sensitivity[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:14.330349470Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mAdded plugin [[0m[1;32mInteractive view control[0m[1;32m] to main window[0m[1;32m[0m
+2026-12-05T20:20:14.524431302Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mLoaded plugin [[0m[1;32mInteractiveViewControl[0m[1;32m] from path [[0m[1;32m/opt/ros/jazzy/opt/gz_gui_vendor/lib/gz-gui-8/plugins/libInteractiveViewControl.so[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:14.524452774Z [1;36m[GUI] [Dbg] [Application.cc:528] [0m[1;36mLoading plugin [[0m[1;36mCameraTracking[0m[1;36m][0m[1;36m[0m
+2026-12-05T20:20:14.524456533Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mAdded plugin [[0m[1;32mCamera tracking[0m[1;32m] to main window[0m[1;32m[0m
+2026-12-05T20:20:14.524459423Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mLoaded plugin [[0m[1;32mCameraTracking[0m[1;32m] from path [[0m[1;32m/opt/ros/jazzy/opt/gz_gui_vendor/lib/gz-gui-8/plugins/libCameraTracking.so[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:14.524462858Z [1;36m[GUI] [Dbg] [Application.cc:528] [0m[1;36mLoading plugin [[0m[1;36mMarkerManager[0m[1;36m][0m[1;36m[0m
+2026-12-05T20:20:14.524473745Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mListening to stats on [[0m[1;32m/world/camera_world/stats[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:14.524477130Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mAdded plugin [[0m[1;32mMarker Manager[0m[1;32m] to main window[0m[1;32m[0m
+2026-12-05T20:20:14.524479740Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mLoaded plugin [[0m[1;32mMarkerManager[0m[1;32m] from path [[0m[1;32m/opt/ros/jazzy/opt/gz_gui_vendor/lib/gz-gui-8/plugins/libMarkerManager.so[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:14.524482555Z [1;36m[GUI] [Dbg] [Application.cc:528] [0m[1;36mLoading plugin [[0m[1;36mSelectEntities[0m[1;36m][0m[1;36m[0m
+2026-12-05T20:20:14.524484897Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mAdded plugin [[0m[1;32mSelect entities[0m[1;32m] to main window[0m[1;32m[0m
+2026-12-05T20:20:14.524487437Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mLoaded plugin [[0m[1;32mSelectEntities[0m[1;32m] from path [[0m[1;32m/opt/ros/jazzy/opt/gz_sim_vendor/lib/gz-sim-8/plugins/gui/libSelectEntities.so[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:14.524490157Z [1;36m[GUI] [Dbg] [Application.cc:528] [0m[1;36mLoading plugin [[0m[1;36mSpawn[0m[1;36m][0m[1;36m[0m
+2026-12-05T20:20:14.524492638Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mAdded plugin [[0m[1;32mSpawn[0m[1;32m] to main window[0m[1;32m[0m
+2026-12-05T20:20:14.524496095Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mLoaded plugin [[0m[1;32mSpawn[0m[1;32m] from path [[0m[1;32m/opt/ros/jazzy/opt/gz_sim_vendor/lib/gz-sim-8/plugins/gui/libSpawn.so[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:14.524498924Z [1;36m[GUI] [Dbg] [Application.cc:528] [0m[1;36mLoading plugin [[0m[1;36mVisualizationCapabilities[0m[1;36m][0m[1;36m[0m
+2026-12-05T20:20:14.524501337Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mView as transparent service on [[0m[1;32m/gui/view/transparent[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:14.524503863Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mView as wireframes service on [[0m[1;32m/gui/view/wireframes[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:14.524506334Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mView center of mass service on [[0m[1;32m/gui/view/com[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:14.524508754Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mView inertia service on [[0m[1;32m/gui/view/inertia[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:14.524511150Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mView collisions service on [[0m[1;32m/gui/view/collisions[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:14.524516237Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mView joints service on [[0m[1;32m/gui/view/joints[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:14.524518829Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mView frames service on [[0m[1;32m/gui/view/frames[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:14.524521220Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mAdded plugin [[0m[1;32mVisualization capabilities[0m[1;32m] to main window[0m[1;32m[0m
+2026-12-05T20:20:14.524523704Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mLoaded plugin [[0m[1;32mVisualizationCapabilities[0m[1;32m] from path [[0m[1;32m/opt/ros/jazzy/opt/gz_sim_vendor/lib/gz-sim-8/plugins/gui/libVisualizationCapabilities.so[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:14.524526638Z [1;36m[GUI] [Dbg] [Application.cc:528] [0m[1;36mLoading plugin [[0m[1;36mWorldControl[0m[1;36m][0m[1;36m[0m
+2026-12-05T20:20:14.524529051Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mUsing world control service [[0m[1;32m/world/camera_world/control[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:14.524531564Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mListening to stats on [[0m[1;32m/world/camera_world/stats[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:14.524533979Z [1;36m[GUI] [Dbg] [WorldControl.cc:237] [0m[1;36mUsing an event to share WorldControl msgs with the server[0m
+2026-12-05T20:20:14.929753339Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mAdded plugin [[0m[1;32mWorld control[0m[1;32m] to main window[0m[1;32m[0m
+2026-12-05T20:20:14.929777267Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mLoaded plugin [[0m[1;32mWorldControl[0m[1;32m] from path [[0m[1;32m/opt/ros/jazzy/opt/gz_gui_vendor/lib/gz-gui-8/plugins/libWorldControl.so[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:14.929782534Z [1;36m[GUI] [Dbg] [Application.cc:528] [0m[1;36mLoading plugin [[0m[1;36mWorldStats[0m[1;36m][0m[1;36m[0m
+2026-12-05T20:20:14.929785366Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mListening to stats on [[0m[1;32m/world/camera_world/stats[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:14.929787915Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mAdded plugin [[0m[1;32mWorld stats[0m[1;32m] to main window[0m[1;32m[0m
+2026-12-05T20:20:14.929790487Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mLoaded plugin [[0m[1;32mWorldStats[0m[1;32m] from path [[0m[1;32m/opt/ros/jazzy/opt/gz_gui_vendor/lib/gz-gui-8/plugins/libWorldStats.so[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:14.929793305Z [1;36m[GUI] [Dbg] [Application.cc:528] [0m[1;36mLoading plugin [[0m[1;36mShapes[0m[1;36m][0m[1;36m[0m
+2026-12-05T20:20:14.929806434Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mAdded plugin [[0m[1;32mShapes[0m[1;32m] to main window[0m[1;32m[0m
+2026-12-05T20:20:14.929809514Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mLoaded plugin [[0m[1;32mShapes[0m[1;32m] from path [[0m[1;32m/opt/ros/jazzy/opt/gz_sim_vendor/lib/gz-sim-8/plugins/gui/libShapes.so[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:14.929812196Z [1;36m[GUI] [Dbg] [Application.cc:528] [0m[1;36mLoading plugin [[0m[1;36mLights[0m[1;36m][0m[1;36m[0m
+2026-12-05T20:20:14.929814502Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mAdded plugin [[0m[1;32mLights[0m[1;32m] to main window[0m[1;32m[0m
+2026-12-05T20:20:14.929816945Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mLoaded plugin [[0m[1;32mLights[0m[1;32m] from path [[0m[1;32m/opt/ros/jazzy/opt/gz_sim_vendor/lib/gz-sim-8/plugins/gui/libLights.so[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:14.929819608Z [1;36m[GUI] [Dbg] [Application.cc:528] [0m[1;36mLoading plugin [[0m[1;36mTransformControl[0m[1;36m][0m[1;36m[0m
+2026-12-05T20:20:14.929822139Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mAdded plugin [[0m[1;32mTransform control[0m[1;32m] to main window[0m[1;32m[0m
+2026-12-05T20:20:14.929826100Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mLoaded plugin [[0m[1;32mTransformControl[0m[1;32m] from path [[0m[1;32m/opt/ros/jazzy/opt/gz_sim_vendor/lib/gz-sim-8/plugins/gui/libTransformControl.so[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:14.929829133Z [1;36m[GUI] [Dbg] [Application.cc:528] [0m[1;36mLoading plugin [[0m[1;36mScreenshot[0m[1;36m][0m[1;36m[0m
+2026-12-05T20:20:14.929831565Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mScreenshot service on [[0m[1;32m/gui/screenshot[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:14.929833991Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mAdded plugin [[0m[1;32mScreenshot[0m[1;32m] to main window[0m[1;32m[0m
+2026-12-05T20:20:14.929836444Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mLoaded plugin [[0m[1;32mScreenshot[0m[1;32m] from path [[0m[1;32m/opt/ros/jazzy/opt/gz_gui_vendor/lib/gz-gui-8/plugins/libScreenshot.so[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:14.929839135Z [1;36m[GUI] [Dbg] [Application.cc:528] [0m[1;36mLoading plugin [[0m[1;36mCopyPaste[0m[1;36m][0m[1;36m[0m
+2026-12-05T20:20:14.929841535Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mAdded plugin [[0m[1;32mCopy/Paste[0m[1;32m] to main window[0m[1;32m[0m
+2026-12-05T20:20:14.929844103Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mLoaded plugin [[0m[1;32mCopyPaste[0m[1;32m] from path [[0m[1;32m/opt/ros/jazzy/opt/gz_sim_vendor/lib/gz-sim-8/plugins/gui/libCopyPaste.so[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:14.929849464Z [1;36m[GUI] [Dbg] [Application.cc:528] [0m[1;36mLoading plugin [[0m[1;36mComponentInspector[0m[1;36m][0m[1;36m[0m
+2026-12-05T20:20:14.929852140Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mAdded plugin [[0m[1;32mComponent inspector[0m[1;32m] to main window[0m[1;32m[0m
+2026-12-05T20:20:14.929854743Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mLoaded plugin [[0m[1;32mComponentInspector[0m[1;32m] from path [[0m[1;32m/opt/ros/jazzy/opt/gz_sim_vendor/lib/gz-sim-8/plugins/gui/libComponentInspector.so[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:14.929857581Z [1;36m[GUI] [Dbg] [Application.cc:528] [0m[1;36mLoading plugin [[0m[1;36mEntityTree[0m[1;36m][0m[1;36m[0m
+2026-12-05T20:20:14.929860348Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mCurrently tracking topic on [[0m[1;32m/gui/currently_tracked[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:14.929862867Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mAdded plugin [[0m[1;32mEntity tree[0m[1;32m] to main window[0m[1;32m[0m
+2026-12-05T20:20:15.129389143Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mLoaded plugin [[0m[1;32mEntityTree[0mon[0m[1;32m] (async)[0m[1;32m[0m
+2026-12-05T20:20:15.129411639Z [1;32m[Msg] [0m[1;32mEnable collision[0m[1;32m service on [[0m[1;32m/world/camera_world/enable_collision/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+2026-12-05T20:20:15.129416325Z [1;32m[Msg] [0m[1;32mDisable collision[0m[1;32m service on [[0m[1;32m/world/camera_world/disable_collision[0m[1;32m] (async)[0m[1;32m[0m
+2026-12-05T20:20:15.129419242Z [1;32m[Msg] [0m[1;32mDisable collision[0m[1;32m service on [[0m[1;32m/world/camera_world/disable_collision/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+2026-12-05T20:20:15.129422010Z [1;32m[Msg] [0m[1;32mMaterial[0m[1;32m service on [[0m[1;32m/world/camera_world/visual_config[0m[1;32m] (async)[0m[1;32m[0m
+2026-12-05T20:20:15.129424767Z [1;32m[Msg] [0m[1;32mMaterial[0m[1;32m service on [[0m[1;32m/world/camera_world/visual_config/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+2026-12-05T20:20:15.129427291Z [1;32m[Msg] [0m[1;32mMaterial[0m[1;32m service on [[0m[1;32m/world/camera_world/wheel_slip[0m[1;32m] (async)[0m[1;32m[0m
+2026-12-05T20:20:15.129438898Z [1;32m[Msg] [0m[1;32mMaterial[0m[1;32m service on [[0m[1;32m/world/camera_world/wheel_slip/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+2026-12-05T20:20:15.129442120Z [1;36m[Dbg] [SystemManager.cc:80] [0m[1;36mLoaded system [[0m[1;36mgz::sim::systems::UserCommands[0m[1;36m] for entity [[0m[1;36m1[0m[1;36m][0m[1;36m[0m
+2026-12-05T20:20:15.129444814Z [1;32m[Msg] [0m[1;32mVelocityControl subscribing to twist messages on [[0m[1;32m/model/camera_drone/cmd_vel[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:15.129447477Z [1;36m[Dbg] [SystemManager.cc:80] [0m[1;36mLoaded system [[0m[1;36mgz::sim::systems::VelocityControl[0m[1;36m] for entity [[0m[1;36m49[0m[1;36m][0m[1;36m[0m
+2026-12-05T20:20:15.129450202Z [1;36m[Dbg] [OdometryPublisher.cc:160] [0m[1;36mOdometryPublisher system plugin missing <odom_frame>, [0m[1;36mdefaults to "[0m[1;36mcamera_drone/odom[0m[1;36m"[0m[1;36m[0m
+2026-12-05T20:20:15.129453370Z [1;36m[Dbg] [OdometryPublisher.cc:190] [0m[1;36mOdometryPublisher system plugin missing <robot_base_frame>, [0m[1;36mdefaults to "[0m[1;36mcamera_drone/base_footprint[0m[1;36m"[0m[1;36m[0m
+2026-12-05T20:20:15.129457611Z [1;32m[Msg] [0m[1;32mOdometryPublisher publishing odometry on [[0m[1;32m/model/camera_drone/odometry[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:15.129460225Z [1;32m[Msg] [0m[1;32mOdometryPublisher publishing odometry with covariance on [[0m[1;32m/model/camera_drone/odometry_with_covariance[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:15.129463258Z [1;32m[Msg] [0m[1;32mOdometryPublisher publishing Pose_V (TF) on [[0m[1;32m/model/camera_drone/pose[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:15.129465681Z [1;36m[Dbg] [SystemManager.cc:80] [0m[1;36mLoaded system [[0m[1;36mgz::sim::systems::OdometryPublisher[0m[1;36m] for entity [[0m[1;36m49[0m[1;36m][0m[1;36m[0m
+2026-12-05T20:20:15.129468411Z [1;32m[Msg] [0m[1;32mLoaded level [[0m[1;32mdefault[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:15.129470883Z [1;32m[Msg] [0m[1;32mServing world controls on [[0m[1;32m/world/camera_world[0m[1;32m/control], [[0m[1;32m/world/camera_world[0m[1;32m/control/state] and [[0m[1;32m/world/camera_world[0m[1;32m/playback/control][0m[1;32m[0m
+2026-12-05T20:20:15.129473893Z [1;32m[Msg] [0m[1;32mServing GUI information on [[0m[1;32m/world/camera_world[0m[1;32m/[0m[1;32mgui/info[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:15.129476484Z [1;32m[Msg] [0m[1;32mWorld [[0m[1;32mcamera_world[0m[1;32m] initialized with [[0m[1;32m1ms[0m[1;32m] physics profile.[0m[1;32m[0m
+2026-12-05T20:20:15.129482321Z [1;32m[Msg] [0m[1;32mServing world SDF generation service on [[0m[1;32m/world/camera_world[0m[1;32m/[0m[1;32mgenerate_world_sdf[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:15.129485170Z [1;32m[Msg] [0m[1;32mServing world names on [[0m[1;32m/gazebo/worlds[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:15.129487467Z [1;32m[Msg] [0m[1;32mResource path add service on [[0m[1;32m/gazebo/resource_paths/add[0m[1;32m].[0m[1;32m[0m
+2026-12-05T20:20:15.129489892Z [1;32m[Msg] [0m[1;32mResource path get service on [[0m[1;32m/gazebo/resource_paths/get[0m[1;32m].[0m[1;32m[0m
+2026-12-05T20:20:15.129492187Z [1;32m[Msg] [0m[1;32mResource path resolve service on [[0m[1;32m/gazebo/resource_paths/resolve[0m[1;32m].[0m[1;32m[0m
+2026-12-05T20:20:15.129494795Z [1;32m[Msg] [0m[1;32mResource paths published on [[0m[1;32m/gazebo/resource_paths[0m[1;32m].[0m[1;32m[0m
+2026-12-05T20:20:15.129497180Z [1;32m[Msg] [0m[1;32mServer control service on [[0m[1;32m/server_control[0m[1;32m].[0m[1;32m[0m
+2026-12-05T20:20:15.129499604Z [1;32m[Msg] [0m[1;32mFound no publishers on /stats, adding root stats topic[0m[1;32m[0m
+2026-12-05T20:20:24.676082680Z [[1;32m] from path [[0m[1;32m/opt/ros/jazzy/opt/gz_sim_vendor/lib/gz-sim-8/plugins/gui/libEntityTree.so[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:24.676109800Z [1;36m[GUI] [Dbg] [Application.cc:398] [0m[1;36mLoading window config[0m[1;36m[0m
+2026-12-05T20:20:24.676113885Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mUsing server control service [[0m[1;32m/server_control[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:24.676116754Z [1;36m[GUI] [Dbg] [Application.cc:671] [0m[1;36mApplying config[0m[1;36m[0m
+2026-12-05T20:20:24.676119380Z [1;36m[GUI] [Dbg] [MinimalScene.cc:802] [0m[1;36mCreating gz-rendering interface for OpenGL[0m[1;36m[0m
+2026-12-05T20:20:24.676121856Z [1;36m[GUI] [Dbg] [MinimalScene.cc:986] [0m[1;36mCreating render thread interface for OpenGL[0m[1;36m[0m
+2026-12-05T20:20:24.676139610Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mLoading plugin [[0m[1;32mgz-rendering-ogre2[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:24.676142803Z [1;36m[GUI] [Dbg] [MinimalScene.cc:749] [0m[1;36mCreate scene [[0m[1;36mscene[0m[1;36m][0m[1;36m[0m
+2026-12-05T20:20:24.676145274Z [1;36m[GUI] [Dbg] [MinimalScene.cc:1037] [0m[1;36mCreating texture node render interface for OpenGL[0m[1;36m[0m
+2026-12-05T20:20:24.676147683Z [1;36m[GUI] [Dbg] [TransformControl.cc:453] [0m[1;36mTransformControl plugin is using camera [[0m[1;36mscene::Camera(65527)[0m[1;36m][0m[1;36m[0m
+2026-12-05T20:20:24.676150265Z [1;36m[GUI] [Dbg] [Spawn.cc:308] [0m[1;36mSpawn plugin is using camera [[0m[1;36mscene::Camera(65527)[0m[1;36m][0m[1;36m[0m
+2026-12-05T20:20:24.676152805Z [1;36m[GUI] [Dbg] [SelectEntities.cc:452] [0m[1;36mSelectEntities plugin is using camera [[0m[1;36mscene::Camera(65527)[0m[1;36m][0m[1;36m[0m
+2026-12-05T20:20:24.676155410Z [1;36m[GUI] [Dbg] [MarkerManager.cc:169] [0m[1;36mAdvertise [0m[1;36m/marker[0m[1;36m/list service.[0m
+2026-12-05T20:20:24.676157885Z [1;36m[GUI] [Dbg] [MarkerManager.cc:179] [0m[1;36mAdvertise [0m[1;36m/marker[0m[1;36m/list.[0m
+2026-12-05T20:20:24.676160300Z [1;36m[GUI] [Dbg] [MarkerManager.cc:189] [0m[1;36mAdvertise [0m[1;36m/marker[0m[1;36m_array.[0m
+2026-12-05T20:20:24.676162761Z [1;36m[GUI] [Dbg] [CameraTracking.cc:205] [0m[1;36mCameraTrackingPrivate plugin is moving camera [[0m[1;36mscene::Camera(65527)[0m[1;36m][0m[1;36m[0m
+2026-12-05T20:20:24.676165318Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mMove to service on [[0m[1;32m/gui/move_to[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:24.676168685Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mFollow service on [[0m[1;32m/gui/follow[0m[1;32m] (deprecated)[0m[1;32m[0m
+2026-12-05T20:20:24.676171215Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mTracking topic on [[0m[1;32m/gui/track[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:24.676173586Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mTracking status topic on [[0m[1;32m/gui/currently_tracked[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:24.676176082Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mMove to pose service on [[0m[1;32m/gui/move_to/pose[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:24.676181736Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mCamera pose topic advertised on [[0m[1;32m/gui/camera/pose[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:24.676184514Z [1;32m[GUI] [0m[1;32m[Msg] [0m[1;32mFollow offset service on [[0m[1;32m/gui/follow/offset[0m[1;32m] (deprecated)[0m[1;32m[0m
+2026-12-05T20:20:24.676189920Z [1;36m[GUI] [Dbg] [InteractiveViewControl.cc:176] [0m[1;36mInteractiveViewControl plugin is moving camera [[0m[1;36mscene::Camera(65527)[0m[1;36m][0m[1;36m[0m
+2026-12-05T20:20:24.676192933Z [1;36m[GUI] [Dbg] [EntityContextMenuPlugin.cc:79] [0m[1;36mEntity context menu plugin is using camera [[0m[1;36mscene::Camera(65527)[0m[1;36m][0m[1;36m[0m
+2026-12-05T20:20:24.676195491Z [1;36m[GUI] [Dbg] [Gui.cc:536] [0m[1;36mShutting down gz-sim-gui[0m[1;36m[0m
+2026-12-05T20:20:24.676197780Z [1;36m[GUI] [Dbg] [Application.cc:237] [0m[1;36mTerminating application.[0m[1;36m[0m
+2026-12-05T20:20:24.676200163Z [1;36m[GUI] [Dbg] [MinimalScene.cc:841] [0m[1;36mDestroy scene [[0m[1;36mscene[0m[1;36m][0m[1;36m[0m
+2026-12-05T20:20:24.751443269Z 1;32m[Msg] [0m[1;32mFound no publishers on /clock, adding root clock topic[0m[1;32m[0m
+2026-12-05T20:20:24.751467945Z [1;36m[Dbg] [SimulationRunner.cc:627] [0m[1;36mCreating PostUpdate worker threads: [0m[1;36m6[0m[1;36m[0m
+2026-12-05T20:20:24.751474873Z [1;36m[Dbg] [SimulationRunner.cc:638] [0m[1;36mCreating postupdate worker thread ([0m[1;36m0[0m[1;36m)[0m[1;36m[0m
+2026-12-05T20:20:24.751479787Z [1;36m[Dbg] [SimulationRunner.cc:638] [0m[1;36mCreating postupdate worker thread ([0m[1;36m1[0m[1;36m)[0m[1;36m[0m
+2026-12-05T20:20:24.751484513Z [1;36m[Dbg] [SimulationRunner.cc:638] [0m[1;36mCreating postupdate worker thread ([0m[1;36m2[0m[1;36m)[0m[1;36m[0m
+2026-12-05T20:20:24.751489162Z [1;36m[Dbg] [SimulationRunner.cc:638] [0m[1;36mCreating postupdate worker thread ([0m[1;36m3[0m[1;36m)[0m[1;36m[0m
+2026-12-05T20:20:24.751492997Z [1;36m[Dbg] [SimulationRunner.cc:638] [0m[1;36mCreating postupdate worker thread ([0m[1;36m4[0m[1;36m)[0m[1;36m[0m
+2026-12-05T20:20:24.751497602Z [1;36m[Dbg] [Sensors.cc:953] [0m[1;36mInitialization needed[0m[1;36m[0m
+2026-12-05T20:20:24.751501788Z [1;36m[Dbg] [Sensors.cc:349] [0m[1;36mInitializing render context[0m[1;36m[0m
+2026-12-05T20:20:24.751505511Z [1;32m[Msg] [0m[1;32mLoading plugin [[0m[1;32mgz-rendering-ogre2[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:24.751510020Z [1;36m[Dbg] [ImuSensor.cc:150] [0m[1;36mIMU data for [[0m[1;36mcamera_drone::body::imu[0m[1;36m] advertised on [[0m[1;36m/imu[0m[1;36m][0m[1;36m[0m
+2026-12-05T20:20:24.751515525Z [1;32m[Msg] [0m[1;32mServing scene information on [[0m[1;32m/world/camera_world[0m[1;32m/[0m[1;32mscene/info[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:24.751532774Z [1;32m[Msg] [0m[1;32mServing graph information on [[0m[1;32m/world/camera_world[0m[1;32m/[0m[1;32mscene/graph[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:24.751539532Z [1;32m[Msg] [0m[1;32mServing full state on [[0m[1;32m/world/camera_world[0m[1;32m/[0m[1;32mstate[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:24.751542389Z [1;32m[Msg] [0m[1;32mServing full state (async) on [[0m[1;32m/world/camera_world[0m[1;32m/[0m[1;32mstate_async[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:24.751545069Z [1;32m[Msg] [0m[1;32mPublishing scene information on [[0m[1;32m/world/camera_world/scene/info[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:24.751549022Z [1;32m[Msg] [0m[1;32mPublishing entity deletions on [[0m[1;32m/world/camera_world/scene/deletion[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:24.751551502Z [1;32m[Msg] [0m[1;32mPublishing state changes on [[0m[1;32m/world/camera_world/state[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:24.751553895Z [1;32m[Msg] [0m[1;32mPublishing pose messages on [[0m[1;32m/world/camera_world[0m[1;32m/[0m[1;32mpose/info[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:24.751556574Z [1;32m[Msg] [0m[1;32mPublishing dynamic pose messages on [[0m[1;32m/world/camera_world[0m[1;32m/[0m[1;32mdynamic_pose/info[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:20:24.751559227Z [1;36m[Dbg] [EntityComponentManager.cc:1710] [0m[1;36mUpdated state thread iterators: [0m[1;36m16[0m[1;36m threads processing around [0m[1;36m4[0m[1;36m entities each.[0m[1;36m[0m
+2026-12-05T20:20:24.751565281Z [1;36m[Dbg] [RenderUtil.cc:2646] [0m[1;36mCreate scene [[0m[1;36mscene[0m[1;36m][0m[1;36m[0m
+2026-12-05T20:20:24.751567740Z [1;36m[Dbg] [Sensors.cc:953] [0m[1;36mInitialization needed[0m[1;36m[0m
+2026-12-05T20:20:24.751570165Z [1;36mRendering Thread initialized[0m[1;36m[0m
+2026-12-05T20:20:24.751572319Z [1;36m[Dbg] [CameraSensor.cc:405] [0m[1;36mCamera images for [[0m[1;36mcamera_drone::body::camera[0m[1;36m] advertised on [[0m[1;36m/camera/image_raw[0m[1;36m][0m[1;36m[0m
+2026-12-05T20:20:24.751575039Z [1;36m[Dbg] [CameraSensor.cc:695] [0m[1;36mCamera info for [[0m[1;36mcamera_drone::body::camera[0m[1;36m] advertised on [[0m[1;36m/camera/camera_info[0m[1;36m][0m[1;36m[0m
+2026-12-05T20:20:24.751577719Z [1;36m[Dbg] [SignalHandler.cc:142] [0m[1;36mReceived signal[[0m[1;36m2[0m[1;36m].[0m
+2026-12-05T20:20:24.751580250Z [1;36m[Dbg] [ServerPrivate.cc:122] [0m[1;36mServer received signal[[0m[1;36m2[0m[1;36m][0m
+2026-12-05T20:20:24.751586496Z [1;36m[Dbg] [Sensors.cc:565] [0m[1;36mSensorsPrivate::Stop[0m[1;36m[0m
+2026-12-05T20:20:24.751589069Z [1;36m[Dbg] [Sensors.cc:551] [0m[1;36mSensorsPrivate::RenderThread stopped[0m[1;36m[0m
+2026-12-05T20:20:24.751591317Z [1;36m[Dbg] [gz.cc:434] [0m[1;36mShutting down gz-sim-server[0m[1;36m[0m
+2026-12-05T20:20:24.781004452Z [1;36m[Dbg] [SimulationRunner.cc:654] [0m[1;36m[Dbg] [SimulationRunner.cc:654] [0m[1;36mExiting postupdate worker thread ([0m[1;36mExiting postupdate worker thread ([Dbg] [SimulationRunner.cc:654] [Dbg] [SimulationRunner.cc:654] [0m[1;36mExiting postupdate worker thread ([0m[1;36m4[0m[1;36m)[0m[1;36mExiting postupdate worker thread ([Dbg] [SimulationRunner.cc:654] [Dbg] [SimulationRunner.cc:654] [0m[1;36mExiting postupdate worker thread ([0m[1;36m2[0m[1;36m)[0m[1;36m[0m
+2026-12-05T20:20:24.781030605Z [1;36m0[0m[1;36m)[0m[1;36m[0m
+2026-12-05T20:20:24.781035804Z [1;36m[Dbg] [SimulationRunner.cc:654] [0m[1;36mExiting postupdate worker thread ([0m[1;36m3[0m[1;36m)[0m[1;36m[0m
+2026-12-05T20:20:24.781040225Z [1;36m[0m
+2026-12-05T20:20:24.781043446Z [1;36m3[0m[1;36m)[0m[1;36m[0m
+2026-12-05T20:20:24.781047335Z [1;36m[Dbg] [Sensors.cc:565] [0m[1;36mSensorsPrivate::Stop[0m[1;36m[0m

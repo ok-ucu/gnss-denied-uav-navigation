@@ -1,0 +1,32 @@
+2026-12-05T20:21:14.416223382Z [1;32m[Msg] [0m[1;32mGazebo Sim GUI    v[0m[1;32m8.15.0[0m[1;32m[0m
+2026-12-05T20:21:14.416232258Z [1;32m[Msg] [0m[1;32mCopied installed config [[0m[1;32m/opt/ros/jazzy/opt/gz_sim_vendor/share/gz/gz-sim8/gui/gui.config[0m[1;32m] to default config [[0m[1;32m/root/.gz/sim/8/gui.config[0m[1;32m].[0m[1;32m[0m
+2026-12-05T20:21:14.875235933Z [1;36m[Dbg] [gz.cc:166] [0m[1;36mSubscribing to [[0m[1;36m/gazebo/starting_world[0m[1;36m].[0m[1;36m[0m
+2026-12-05T20:21:14.875255057Z [1;36m[Dbg] [gz.cc:168] [0m[1;36mWaiting for a world to be set from the GUI...[0m[1;36m[0m
+2026-12-05T20:21:14.875258815Z [1;32m[Msg] [0m[1;32mReceived world [[0m[1;32m/demo/camera_world.sdf[0m[1;32m] from the GUI.[0m[1;32m[0m
+2026-12-05T20:21:14.875269747Z [1;36m[Dbg] [gz.cc:172] [0m[1;36mUnsubscribing from [[0m[1;36m/gazebo/starting_world[0m[1;36m].[0m[1;36m[0m
+2026-12-05T20:21:14.875273103Z [1;32m[Msg] [0m[1;32mGazebo Sim Server v[0m[1;32m8.15.0[0m[1;32m[0m
+2026-12-05T20:21:14.875275631Z [1;32m[Msg] [0m[1;32mLoading SDF world file[[0m[1;32m/demo/camera_world.sdf[0m[1;32m].[0m
+2026-12-05T20:21:14.875278250Z [1;32m[Msg] [0m[1;32mServing entity system service on [[0m[1;32m/[0m[1;32mentity/system/add[0m[1;32m][0m[1;32m[0m
+2026-12-05T20:21:14.875281158Z [1;36m[Dbg] [Physics.cc:1004] [0m[1;36mLoaded [[0m[1;36mgz::physics::dartsim::Plugin[0m[1;36m] from library [[0m[1;36m/opt/ros/jazzy/opt/gz_physics_vendor/lib/gz-physics-7/engine-plugins/libgz-physics-dartsim-plugin.so[0m[1;36m][0m[1;36m[0m
+2026-12-05T20:21:14.875284342Z [1;36m[Dbg] [SystemManager.cc:80] [0m[1;36mLoaded system [[0m[1;36mgz::sim::systems::Physics[0m[1;36m] for entity [[0m[1;36m1[0m[1;36m][0m[1;36m[0m
+2026-12-05T20:21:14.875287098Z [1;36m[Dbg] [Sensors.cc:697] [0m[1;36mConfiguring Sensors system[0m[1;36m[0m
+2026-12-05T20:21:14.875289405Z [1;36m[Dbg] [Sensors.cc:557] [0m[1;36mSensorsPrivate::Run[0m[1;36m[0m
+2026-12-05T20:21:14.875291770Z [1;36m[Dbg] [SystemManager.cc:80] [0m[1;36mLoaded system [[0m[1;36mgz::sim::systems::Sensors[0m[1;36m] for entity [[0m[1;36m1[0m[1;36m][0m[1;36m[0m
+2026-12-05T20:21:14.875294580Z [1;36m[Dbg] [Sensors.cc:532] [0m[1;36mSensorsPrivate::RenderThread started[0m[1;36m[0m
+2026-12-05T20:21:14.875296997Z [1;36m[Dbg] [Sensors.cc:337] [0m[1;36mWaiting for init[0m[1;36m[0m
+2026-12-05T20:21:14.875299347Z [1;36m[Dbg] [SystemManager.cc:80] [0m[1;36mLoaded system [[0m[1;36mgz::sim::systems::Imu[0m[1;36m] for entity [[0m[1;36m1[0m[1;36m][0m[1;36m[0m
+2026-12-05T20:21:14.875302068Z [1;36m[Dbg] [SystemManager.cc:80] [0m[1;36mLoaded system [[0m[1;36mgz::sim::systems::SceneBroadcaster[0m[1;36m] for entity [[0m[1;36m1[0m[1;36m][0m[1;36m[0m
+2026-12-05T20:21:14.875305768Z [1;32m[Msg] [0m[1;32mCreate[0m[1;32m service on [[0m[1;32m/world/camera_world/create_multiple[0m[1;32m] (async)[0m[1;32m[0m
+2026-12-05T20:21:14.875308580Z [1;32m[Msg] [0m[1;32mCreate[0m[1;32m service on [[0m[1;32m/world/camera_world/create_multiple/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+2026-12-05T20:21:14.875311290Z [1;32m[Msg] [0m[1;32mRemove[0m[1;32m service on [[0m[1;32m/world/camera_world/remove[0m[1;32m] (async)[0m[1;32m[0m
+2026-12-05T20:21:14.875316357Z [1;32m[Msg] [0m[1;32mRemove[0m[1;32m service on [[0m[1;32m/world/camera_world/remove/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+2026-12-05T20:21:14.875319325Z [1;32m[Msg] [0m[1;32mPose[0m[1;32m service on [[0m[1;32m/world/camera_world/set_pose[0m[1;32m] (async)[0m[1;32m[0m
+2026-12-05T20:21:14.875321958Z [1;32m[Msg] [0m[1;32mPose[0m[1;32m service on [[0m[1;32m/world/camera_world/set_pose/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+2026-12-05T20:21:14.875324942Z [1;32m[Msg] [0m[1;32mPose[0m[1;32m service on [[0m[1;32m/world/camera_world/set_pose_vector[0m[1;32m] (async)[0m[1;32m[0m
+2026-12-05T20:21:14.875327542Z [1;32m[Msg] [0m[1;32mPose[0m[1;32m service on [[0m[1;32m/world/camera_world/set_pose_vector/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+2026-12-05T20:21:14.875330057Z [1;32m[Msg] [0m[1;32mLight configuration[0m[1;32m service on [[0m[1;32m/world/camera_world/light_config[0m[1;32m] (async)[0m[1;32m[0m
+2026-12-05T20:21:14.875332714Z [1;32m[Msg] [0m[1;32mLight configuration[0m[1;32m service on [[0m[1;32m/world/camera_world/light_config/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+2026-12-05T20:21:14.875335322Z [1;32m[Msg] [0m[1;32mPhysics[0m[1;32m service on [[0m[1;32m/world/camera_world/set_physics[0m[1;32m] (async)[0m[1;32m[0m
+2026-12-05T20:21:14.875337893Z [1;32m[Msg] [0m[1;32mPhysics[0m[1;32m service on [[0m[1;32m/world/camera_world/set_physics/blocking[0m[1;32m] (blocking)[0m[1;32m[0m
+2026-12-05T20:21:14.875340636Z [1;32m[Msg] [0m[1;32mSphericalCoordinates[0m[1;32m service on [[0m[1;32m/world/camera_world/set_spherical_coordinates[0m[1;32m] (async)[0m[1;32m[0m
+2026-12-05T20:21:14.875343485Z [1;32m[Msg] [0m[1;32mSphericalCoordinates[0m[1;32m service on [[0m[1;32m/world/camera_world/set_spherical_coordinates/blocking[0m[1;32m] (blocking)[0m[1;32m[0m

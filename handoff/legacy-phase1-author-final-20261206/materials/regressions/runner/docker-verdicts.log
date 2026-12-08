@@ -1,0 +1,2 @@
+match exit=0
+mismatch exit=1

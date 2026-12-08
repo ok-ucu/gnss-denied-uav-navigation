@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-07",
+  "scope": "documentary handoff; remote artifacts referenced, not embedded",
+  "files": [
+    {
+      "path": "01_PROBLEM_UK.md",
+      "bytes": 3038,
+      "sha256": "cb724bd1b4eb7d34aea137b03bb06f964dbce578df5de7dff300ddf3d819574d"
+    },
+    {
+      "path": "02_STATUS_AND_EVIDENCE_UK.md",
+      "bytes": 2828,
+      "sha256": "d6a2807a0317cc3abceb8b31dfde1cacc7a035ffa01985f1ab2d2af0c94a5e29"
+    },
+    {
+      "path": "03_AUTHOR_REQUEST_UK.md",
+      "bytes": 1797,
+      "sha256": "4f140a5544cb131486bef5758d2adb867f856678c34e2135463e4a7a9f653105"
+    },
+    {
+      "path": "04_EVIDENCE_INDEX.md",
+      "bytes": 2580,
+      "sha256": "448e9a5005b0e4864e1320f11405e5a055950a1a9cec413c1477ec65d91c095e"
+    },
+    {
+      "path": "05_COMPLETENESS_UK.md",
+      "bytes": 1911,
+      "sha256": "2f12ee65d108efbc569b4663c663bf0f885fd1cd9465f14fefc133b959e0bcb6"
+    },
+    {
+      "path": "README.md",
+      "bytes": 1052,
+      "sha256": "b7810aeba20043b7ca1572afdcc1941e64ee233fd21a5fc5d29b08b4cb4acf3e"
+    },
+    {
+      "path": "sources/AMD64_R1_DECISIONS_UK.md",
+      "bytes": 20353,
+      "sha256": "630e32acabaf0aa4c5f289060bccfaab6d42cc1435c6972a1ed9c11769bd72aa"
+    }
+  ]
+}

@@ -1,0 +1,1422 @@
+diff --git a/integration/e1_gate/AMD64_R1_DECISIONS_UK.md b/integration/e1_gate/AMD64_R1_DECISIONS_UK.md
+new file mode 100644
+index 0000000..69ce7fb
+--- /dev/null
++++ b/integration/e1_gate/AMD64_R1_DECISIONS_UK.md
+@@ -0,0 +1,159 @@
++# AMD64-R1 · підтримувана конфігурація, штатна процедура, критерії Е1–Е5 і умови допуску
++
++Статус документа: інженерне рішення для підпису. Воно закриває відкриті пункти 1–5 з `AUTHOR_ACTION_REQUIRED.md` пакета `handoff/legacy-phase1-author-final-20261206`. Набирає чинності після підписів, описаних у розділі 6. До того діють `runtime_admitted=false`, `execution_allowed=false`, `forwarding_enabled=false`.
++
++Не повторюються: офлайн EKF3 (217 PASS, 43 BIN), V9 62/62, TIMESYNC 7/7, Е0, прийняті інспектор і синтетичний runner.
++
++## 1. Чому Codex блокувався на Е1
++
++Блокування було коректним: на ревізії `53af62d2` не існувало жодного шляху, яким Е1 можна було б виконати й не порушити його ж критерії. Причин шість, і кожна сама по собі достатня.
++
++1. **У коді немає виконуваного no-vision шляху для amd64.** `launch_phase1.py:137–138` відхиляє `--execute` для native candidate без `--simulation-disarmed-vision`. Цей прапор вмикає vision ingress до SITL, а Е1 вимагає нуль vision. Отже штатний launcher або відмовляє, або порушує межу Е1.
++2. **Branch guard не пускає перевірений код.** `launch_phase1.py:40–42` дозволяє лише `gazebo-sitl-integration` (`1fb0afd`, 16.11) та `phase1-integration-merge` (`348cdd8`, 18.11). Жодна з цих гілок не містить `53af62d2`, інспектора чи runner.
++3. **Прийняті інструменти за конструкцією не застосовні до цілі.** Інспектор підтримує лише цілі в `network none` з read-only bind mounts. Цільовий стек має internal network і RW-mount `/run/integration`. Runner керує лише власними синтетичними контейнерами. Їхній ACCEPTED не міг закрити Е1 цільового профілю.
++4. **Для «нуля vision» не було точки спостереження з повним покриттям.** SITL слухає не лише TCP 5760, а й 5762/5763. Transport сам надсилає `PARAM_REQUEST_*` і `SYSTEM_TIME`. Мережевий запис на одному порту не доводить відсутність vision за все вікно, тому Codex правильно ставив NOT TESTED.
++5. **Е1 був перевантажений суперечливими вимогами.** Е1 вимагав доказ завантаженого MAVROS overlay, який живе лише в transport, і водночас нуль vision без transport. Поля «рецензент», «погодження», «approved commit» були `null`. Агент не може заповнити їх сам, а процедури їх заповнення не було.
++6. **Наступний блокер уже закладено для Е3/Е4.** `physics_clock_mapping.py:23` і `phase1_transport.py:66–67` приймають лише arm64 `PATCHED_SHA 047e4f…` або vision permit. Для amd64 firmware `d8c8aa…` clock-only і capture-only маршрути закриті в коді.
++
++## 2. Рішення щодо підтримуваної конфігурації AMD64-R1
++
++Машинний варіант: [`AMD64_R1_MANIFEST.json`](AMD64_R1_MANIFEST.json). Gate перевіряє його SHA-256 перед будь-якою дією.
++
++| Компонент | Рішення | Обґрунтування |
++|---|---|---|
++| Хост | Linux amd64, NVIDIA GPU, Docker Engine + Compose v2, NVIDIA Container Toolkit, `/usr/share/glvnd/egl_vendor.d/10_nvidia.json` | Єдиний профіль, на якому виконано V9 |
++| Physics | `sha256:1653eb32…9faed9` | Образ V9 62/62 |
++| FCU | **`sha256:9fd0c162…435784a`** | Той самий ELF і 62 defaults, що й `8195bb92`, але лише `9fd0c162` має виконаний runtime-доказ (V9 startup, DISARMED, cleanup). `8195bb92` виведено з профілю |
++| Firmware (живий процес) | `/run/integration/artifacts/arducopter`, SHA-256 `d8c8aa11…0d36`, ArduPilot `9279df61…` | Так запускає `phase1.compose.yaml`; Е1 звіряє `/proc/1/exe` |
++| Transport | `sha256:eeba4181…5aaf` | Єдиний amd64 transport із доказом (TIMESYNC 7/7). «Історичний pinned» `acd5f652…` належить arm64-профілю й до amd64 не стосується |
++| Overlay | `libgnss_mavros_time_patch.so`, SHA-256 `0439624d…7f83` | Атестується в Е3, першому етапі, де стартує MAVROS |
++| Параметри, усі етапи Е1–Е5 | `copter.parm → gazebo-iris.parm → externalnav.parm` (`92b32a48…`, `56faf306…`, `750208a4…`) | `externalnav.parm` має `VISO_TYPE 1`, тому FCU логує кожне vision-повідомлення як VISP/VISV/VISO. Це робить DataFlash чутливим свідком нуля vision. Один набір для всіх етапів означає, що ідентичність Е1 переходить на Е3–Е5 без повторної атестації. `camera.parm` лишається лише історичним профілем V9 |
++| Світ | `iris_runway` з перевіреного `patched_c_world.sdf`, сонце `cast_shadows=false` через `install_runtime_world` | Закриває проблему тіней і текстури, через яку були EMERGENCY_LAND |
++| VIO | pin `d33f6600…`, чотири файли за хешами `prepare_vio.FILES` | Без змін |
++| Ревізія | `phase1-integration-merge` fast-forward на коміт із `integration/e1_gate` (`348cdd8` є предком `53af62d2`) | Branch guard не змінюється. Погодження прив'язує точний HEAD |
++| Пороги | source age **157 мс**, transport freshness **200 мс**, mapping uncertainty **20 мс**, continuity **500 мс**. 180 мс лише історичний критерій | Без змін контракту |
++
++Між `4d12cbb` (V9) та `53af62d2` змінено лише `integration/linux_gpu/check_timesync.sh`. Ця зміна додає тільки новий каталог `integration/e1_gate/`. Шлях VIO source-only побайтово той самий, що у V9.
++
++## 3. Штатна процедура Е1
++
++Точка входу: [`run_e1_gate.py`](run_e1_gate.py). Gate запускає лише сервіси `physics` і `fcu` з `phase1.compose.yaml` + `linux_gpu/phase1.gpu.nvidia.yaml`. Це ті самі визначення, що їх використають Е3–Е5. Transport, MAVROS і VIO не стартують, тож у стеку немає процесу, здатного надіслати vision.
++
++Головний свідок — власний DataFlash-лог FCU (`LOG_DISARMED 1`). Він покриває всі serial-порти від завантаження до зупинки. Він також містить `PARM` з фактично застосованими значеннями, тому окремий `PARAM_REQUEST` не потрібен.
++
++```bash
++# 0. Один раз: чисте дерево на погодженому коміті
++git switch phase1-integration-merge && git status --porcelain   # має бути порожньо
++MANIFEST_SHA=$(sha256sum integration/e1_gate/AMD64_R1_MANIFEST.json | cut -d' ' -f1)
++
++# 1. Офлайн-тести gate (без Docker)
++python3 -B -m unittest discover -s integration/e1_gate -p 'test_*.py'
++
++# 2. Підготовка без запуску: перевіряє маніфест, кандидата, хеші, генерує run-каталог
++python3 -B integration/e1_gate/run_e1_gate.py --run-id 20261207-e1prep \
++  --manifest-sha256 "$MANIFEST_SHA" \
++  --runtime-candidate integration/linux_gpu_runs/<candidate>.json      # exit 2 = PREPARED ONLY
++
++# 3. Погодження: заповнити E1_APPROVAL.template.json (зберігати поза Git)
++
++# 4. Виконання
++python3 -B integration/e1_gate/run_e1_gate.py --run-id 20261207-e1a \
++  --manifest-sha256 "$MANIFEST_SHA" \
++  --runtime-candidate integration/linux_gpu_runs/<candidate>.json \
++  --approval ~/approvals/E1-AMD64-R1.json --execute
++# exit 0 = E1 PASS, 1 = FAIL, 2 = BLOCKED / NOT TESTED
++```
++
++Що робить виконання, по кроках:
++
++1. Звіряє маніфест із SHA-256, перевіряє чисте дерево, HEAD і погодження (scope, коміт, маніфест, строк дії, незалежність рецензента, бюджет запусків). Перевіряє кандидата через `runtime_candidate.load_candidate` і його збіг із маніфестом.
++2. Перевіряє, що імена контейнерів і мережі вільні, образи мають `linux/amd64`, а `state/fcu` порожній.
++3. Виконує `docker compose up -d --no-build --pull never physics fcu`.
++4. Перевіряє ізоляцію за `docker inspect`. Перевіряє internal-мережу без сторонніх endpoints, FCU у netns physics, відсутність опублікованих портів, privileged, cap_add і devices. GPU дозволено лише для physics. Перевіряє точний набір mounts з RO/RW і restart `no`.
++5. Читає живу ідентичність FCU з його namespace: `sha256sum /proc/1/exe`, `readlink`, `/proc/1/cmdline` (порядок `--defaults`), `/proc/1/maps`, `/proc/1/stat` і SHA-256 трьох файлів параметрів.
++6. Тримає вікно `hold_s=120` с. Witness DISARMED heartbeat (`verified_disarmed.py`, лише читання, 30-секундні вікна) працює безперервно. Після кожного вікна знімається `/proc/net/tcp*` FCU: на 5762/5763 не має бути з'єднань, на 5760 — щонайбільше одне (witness).
++7. Повторно читає ідентичність: PID 1 той самий (starttime), ELF той самий.
++8. Зупиняє лише власні контейнери за повним ID через перевірений `run_source_runtime.stop_owned` і фіксує фінальний стан і exit codes. Volumes і мережа не видаляються, їх лише записують у звіт.
++9. Аналізує `state/fcu`: інвентар з SHA-256 і рівно один `logs/*.BIN`. DataFlash розбирає власний парсер без залежностей, формат звірено з `pymavlink.DFReader`.
++10. Пише `E1_RESULT.json` з вердиктом кожного критерію.
++
++## 4. Критерії Е1–Е5
++
++### Е1 · ідентичність, ізоляція, DISARMED, нуль vision (цей gate)
++
++| ID | PASS, якщо | Інакше |
++|---|---|---|
++| E1.1 admission | маніфест і погодження збіглися з HEAD, дерево чисте, кандидат збігся з маніфестом | BLOCKED до старту |
++| E1.2 isolation | усі перевірки кроку 4 без порушень | FAIL |
++| E1.3 live identity | `/proc/1/exe` = `d8c8aa…`, шлях `/run/integration/artifacts/arducopter`, порядок `--defaults` і три SHA-256 = маніфест, PID 1 не перезапускався | FAIL |
++| E1.4 parameters applied | кожен ключ `externalnav.parm` є в `PARM` з тим самим значенням (float32). Відсутні ключі з image-defaults лише звітуються | FAIL. NOT TESTED, якщо лог неповний |
++| E1.5 persistence fresh | `state/fcu` порожній до старту, після зупинки зафіксовано інвентар з SHA-256 | BLOCKED |
++| E1.6 DISARMED | кожне 30-секундне вікно witness PASS, у DataFlash немає `EV Id=10` та `ARM ArmState=1` | FAIL |
++| E1.7 zero vision ingress | `VISO_TYPE≠0` у `PARM`, 0 рядків `VIS*`, немає сторонніх TCP на 5760/5762/5763 | FAIL. NOT TESTED, якщо лог неповний |
++| E1.8 cleanup | обидва контейнери зупинено за ID, `Running/Paused/Restarting=false`, `Pid=0` | FAIL або NOT TESTED |
++
++Цілісність логу (передумова E1.4/E1.7): розбір без пропущених байтів (обрізаний хвіст після `docker stop` допустимий), `DSF.Dp=0`, `PARM` присутні. Тривалість логу за часом FCU має бути **≥48 с**. Це 0,4 × 120 с, бо V9 показав real-time factor ≈0,53 (10 Гц sim проти 5,32 Гц wall). SERIAL0 у SITL шле лише HEARTBEAT без `time_boot_ms`, це підтверджено на опублікованих `tcp.bin`. Тому крос-перевірка за witness лишається додатковою і NOT TESTED не блокує.
++
++**Е1 PASS = усі вісім PASS.** Достатньо одного PASS-запуску. Бюджет погодження — до 3 спроб.
++
++### Е2 · VIO source-only
++
++Успадковується від V9 `20261206-v9disarmed1` (62/62, 310/310) **без повторного запуску**. Умови успадкування: physics `1653eb32`, FCU `9fd0c162`, NVIDIA-профіль, `run_source_runtime.py` і файли VIO-шляху побайтово однакові з `4d12cbb`. На коміті R1 це перевіряє `git diff --quiet 4d12cbb HEAD -- vio integration ':!integration/e1_gate' ':!integration/linux_gpu/check_timesync.sh'`. Якщо diff не порожній, Е2 = 3 прогони по 60 с + 1 довгий ≥200 с, кожен 62/62.
++
++### Е3 · clock-only (після окремого PR, див. розділ 5)
++
++Сесія: physics + FCU + transport у режимі clock-only, vision egress вимкнено в коді.
++
++- Overlay: `/proc/<pid mavros>/maps` містить `libgnss_mavros_time_patch.so`, SHA-256 файла, відображеного з namespace процесу, = `0439624d…`.
++- ≥3 applied anchors, ≥10 незалежних FCU brackets, flags `(parsed_no_time_sync, use_time_sync) = (1,0)`.
++- freshness ≤200 мс, uncertainty ≤20 мс, без екстраполяції, reset блокує mapping до нових anchors.
++- Нуль vision: журнал interlock містить лише TIMESYNC, власні read-only `PARAM_REQUEST_*` і `SYSTEM_TIME`, окремо пораховані. Окремо DataFlash `VIS*`=0 при `VISO_TYPE=1`, як у E1.7.
++- Повтор E1.2, E1.3, E1.6 і E1.8 у тій самій сесії.
++- 3 прогони + 1 довгий ≥200 с.
++
++### Е4 · capture-only (та сама сесія, що Е3, якщо достатньо доказів)
++
++- Обидва канали: ROS-odometry VIO і MAVROS wire, повні, з монотонними мітками.
++- source age ≤157 мс, transport freshness ≤200 мс, gaps ≤500 мс (V9: max 268 мс), reset обробляється без «старих» повідомлень.
++- Дедлайни permission виконано, original permission не розширено.
++- Нуль vision egress: 0 у журналі interlock і 0 `VIS*` у DataFlash.
++- 3 прогони + 1 довгий ≥200 с.
++
++### Е5 · DISARMED vision ingress / fusion (окремий допуск після Е4)
++
++Маршрут: `launch_phase1.py --simulation-disarmed-vision` на тому ж AMD64-R1.
++
++- Позитивний контроль свідка: VISP/VISV > 0. Це заразом підтверджує чутливість E1.7 на цій прошивці.
++- EKF3 використовує ExternalNav: `MSG` «using external nav data» і XKFS/джерело `EK3_SRC1_*=6` активне.
++- Innovations: тест-ратіо XKF3/XKF4 для vision < 1,0 у ≥99 % вибірок, без EKF failsafe.
++- Dropout 2 с: EKF фіксує втрату, після відновлення fusion повертається за ≤5 с. Reset counter обробляється.
++- Нерухомий DISARMED: горизонтальна похибка відносно GT Gazebo, синхронізованої через applied mapping, RMS ≤0,3 м, max ≤0,5 м за 120 с.
++- ARM, mode, політ — поза Е5.
++
++Числові пороги Е5 — моя пропозиція для старту. Рецензент може їх змінити до підпису Е5.
++
++## 5. Що ще треба змінити в коді (наступний PR після Е1 PASS)
++
++Е3/Е4 на amd64 закриті в коді (причина 6). Потрібен окремий маршрут `ClockOnlyRoute`, аналогічний `SimulationRoute` з `simulation_vision.py`:
++
++- `accepts_firmware(sha)` лише для `firmware.sha256` з маніфесту **і** лише за наявності `E1_RESULT.json` з `e1=PASS` на тому самому коміті й маніфесті;
++- у transport vision egress жорстко вимкнено (`VisionEgress` не створюється), `forwarding_enabled=false`;
++- у `launch_phase1.py` окремий прапор `--clock-capture-only` разом з `--runtime-candidate`, взаємовиключний із `--simulation-disarmed-vision`. Перевірку рядків 137–138 для решти випадків зберегти.
++
++Це прив'язує допуск годинника до живої атестації Е1, а не до статичного хешу. Тому зміна не ослаблює чинний admission.
++
++## 6. Умови допуску та ролі
++
++| Роль | Хто | Що підписує |
++|---|---|---|
++| Власник допуску (`approved_by`) | Олена Кулиняк, Group Manager | файл погодження для кожного етапу |
++| Незалежний рецензент (`reviewed_by`) | призначає Group Manager. Не автор gate і не оператор запуску | цей документ, маніфест, diff gate, потім `E1_RESULT.json` |
++| Оператор | Соломія Лещук, Linux operator | запуск за розділом 3, публікація `E1_RESULT.json` і evidence |
++
++Правила:
++
++1. **Погодження прив'язується до точних артефактів**: `scope`, `profile`, `commit` (HEAD), `manifest_sha256`, `valid_until`, `max_runs`, `reference`. Gate відмовляє за будь-якої розбіжності або якщо `approved_by == reviewed_by`. Файл погодження приватний і в Git не потрапляє.
++2. **FAIL зупиняє етап.** Новий запуск — лише після аналізу причини, а для зміни коду — з новим погодженням. NOT TESTED (неповний доказ) можна повторити в межах `max_runs`.
++3. **Переходи:** Е1 PASS → Е2 (успадкування) → PR ClockOnlyRoute + ревю → Е3 PASS і Е4 PASS → окреме погодження Е5. Е5 не допускається без Е4 PASS.
++4. **Будь-яка зміна** образу, firmware, параметрів, світу, VIO pin чи коду `integration/` поза `e1_gate` означає новий маніфест або новий коміт. Тоді потрібен новий Е1. Е2 переоцінюється за правилом успадкування.
++5. Прапорці `runtime_admitted`, `execution_allowed`, `forwarding_enabled` у коді не змінюються. Допуск надає лише файл погодження конкретного етапу.
+diff --git a/integration/e1_gate/AMD64_R1_MANIFEST.json b/integration/e1_gate/AMD64_R1_MANIFEST.json
+new file mode 100644
+index 0000000..e8017a7
+--- /dev/null
++++ b/integration/e1_gate/AMD64_R1_MANIFEST.json
+@@ -0,0 +1,67 @@
++{
++  "schema": 1,
++  "profile": "AMD64-R1",
++  "document_type": "e1_gate_input",
++  "platform": "linux/amd64",
++  "host": {
++    "gpu_profile": "nvidia",
++    "egl_vendor_file": "/usr/share/glvnd/egl_vendor.d/10_nvidia.json"
++  },
++  "source": {
++    "base_review_commit": "53af62d2ab18964b43306c181766287ddccef1ec",
++    "base_review_tree": "a85f34b895d3fd2968d2bae0a87ffa97f2bfc53c",
++    "integration_branch": "phase1-integration-merge",
++    "commit_binding": "approval file names the exact HEAD commit; the gate refuses any other or a dirty tree"
++  },
++  "vio": {
++    "pin": "d33f66008fd7b6de332c96dd324b8ddbd320c194"
++  },
++  "images": {
++    "physics": "sha256:1653eb3241db282628fab9a528328aede57d556c0f16bdaa3e0d7ef3c49faed9",
++    "fcu": "sha256:9fd0c162fa51496d6456fb52001307e56030bf5ed325755a2797e5661435784a",
++    "transport": "sha256:eeba41819880d63018915092d383c5fc6d0a327ec7d230ebe349669975685aaf"
++  },
++  "retired_images": {
++    "sha256:8195bb92e1c8b997f046799ed862d154adb56e5733b2a2cdf859fe968dd987d0": "same arducopter ELF and 62 default params as 9fd0c162, but no executed evidence; not part of AMD64-R1"
++  },
++  "firmware": {
++    "ardupilot_commit": "9279df6191a772c098b2e4797c95ac954f258d88",
++    "sha256": "d8c8aa1126156c7c124fddb0dc0908704e0b9779a5b9fc5e40d24fa39b5f0d36",
++    "live_path": "/run/integration/artifacts/arducopter"
++  },
++  "overlay": {
++    "binary_sha256": "0439624d0179d51e9f1996e9defafffd8790881d31057caf4ce2787450b77f83",
++    "attested_at": "E3 (first stage that starts MAVROS); not loaded in E1"
++  },
++  "parameters": {
++    "load_order": [
++      {
++        "path": "/home/docker/ardupilot/Tools/autotest/default_params/copter.parm",
++        "sha256": "92b32a48eaebe96ad73e87e21dc4e50b34e901088fbce9131898d1da775bea37"
++      },
++      {
++        "path": "/home/docker/ardupilot/Tools/autotest/default_params/gazebo-iris.parm",
++        "sha256": "56faf306b4e6af69f15082b1a7f9238c30b4ef9fba58612ce34e43b8a63fc584"
++      },
++      {
++        "path": "/run/integration/artifacts/externalnav.parm",
++        "sha256": "750208a4362dcf9776e7c91a4b4888abbe3187586311b24d8f9c42e3ba305bac"
++      }
++    ],
++    "template_sha256": "851555c655e3b4a84ad2c26309667fccaa01e993e487b40e648e33e5ea4ac58a",
++    "required_applied_file_index": 2
++  },
++  "world": {
++    "name": "iris_runway",
++    "sun_cast_shadows": false
++  },
++  "e1": {
++    "hold_s": 120,
++    "heartbeat_window_s": 30,
++    "min_log_span_sim_s": 48,
++    "witness_coverage_margin_s": 2,
++    "expected_system": 1,
++    "expected_component": 1,
++    "services": ["physics", "fcu"]
++  }
++}
+diff --git a/integration/e1_gate/E1_APPROVAL.template.json b/integration/e1_gate/E1_APPROVAL.template.json
+new file mode 100644
+index 0000000..3245a4e
+--- /dev/null
++++ b/integration/e1_gate/E1_APPROVAL.template.json
+@@ -0,0 +1,12 @@
++{
++  "scope": "E1",
++  "profile": "AMD64-R1",
++  "commit": "<40-hex HEAD commit of phase1-integration-merge that contains integration/e1_gate>",
++  "manifest_sha256": "<sha256sum integration/e1_gate/AMD64_R1_MANIFEST.json>",
++  "approved_by": "<runtime admission owner>",
++  "reviewed_by": "<independent engineering reviewer, not the approver>",
++  "reference": "<link or ID of the written decision>",
++  "valid_until": "YYYY-MM-DD",
++  "max_runs": 3,
++  "limits": "Physics+FCU only; DISARMED; no transport/MAVROS/VIO; no ARM/mode/PARAM_SET; internal network; owned stop only"
++}
+diff --git a/integration/e1_gate/README.md b/integration/e1_gate/README.md
+new file mode 100644
+index 0000000..ed5d379
+--- /dev/null
++++ b/integration/e1_gate/README.md
+@@ -0,0 +1,16 @@
++# E1 gate · AMD64-R1
++
++Standard E1 entry point for the amd64 integrated stack. Decisions, procedure,
++E1–E5 criteria and admission rules: [AMD64_R1_DECISIONS_UK.md](AMD64_R1_DECISIONS_UK.md).
++
++- `AMD64_R1_MANIFEST.json` – supported configuration; the gate requires its SHA-256.
++- `run_e1_gate.py` – starts only `physics` + `fcu` of `phase1.compose.yaml` (NVIDIA overlay),
++  proves isolation, live identity, applied parameters, DISARMED and zero vision ingress
++  (FCU DataFlash with `VISO_TYPE 1`), stops only owned containers by full ID.
++  Without `--execute` it prepares only. `--execute` needs a private approval file
++  (`E1_APPROVAL.template.json`). Exit 0 PASS, 1 FAIL, 2 BLOCKED/NOT TESTED.
++- `dataflash.py` – dependency-free DataFlash reader and E1 witness analysis.
++- Offline tests (no Docker): `python3 -B -m unittest discover -s integration/e1_gate -p 'test_*.py'`.
++
++No transport/MAVROS/VIO, MAVLink writes, ARM/mode/PARAM_SET, image build/pull or
++resource removal. Admission flags in code stay false; approval is per stage.
+diff --git a/integration/e1_gate/dataflash.py b/integration/e1_gate/dataflash.py
+new file mode 100644
+index 0000000..e5d5258
+--- /dev/null
++++ b/integration/e1_gate/dataflash.py
+@@ -0,0 +1,182 @@
++"""Dependency-free ArduPilot DataFlash reader for the E1/E3/E4 FCU-side witness.
++
++The FCU's own log is the only observation point that covers every MAVLink
++input (all SITL serial ports) for the whole window from boot to stop. With
++VISO_TYPE != 0 ArduPilot logs every received VISION_POSITION_ESTIMATE,
++VISION_SPEED_ESTIMATE and ODOMETRY as VISP/VISV/VISO, so "zero VIS* rows" is
++a sensitive negative only when the log also proves VISO_TYPE != 0.
++
++Offline only. Never connects to an FCU.
++"""
++import math
++from pathlib import Path
++import struct
++
++HEAD = b'\xa3\x95'
++FMT_TYPE = 128
++FORMAT_CHARS = {
++    'a': '32h', 'b': 'b', 'B': 'B', 'h': 'h', 'H': 'H', 'i': 'i', 'I': 'I',
++    'f': 'f', 'd': 'd', 'n': '4s', 'N': '16s', 'Z': '64s', 'c': 'h', 'C': 'H',
++    'e': 'i', 'E': 'I', 'L': 'i', 'M': 'B', 'q': 'q', 'Q': 'Q',
++}
++SCALED = {'c': 100.0, 'C': 100.0, 'e': 100.0, 'E': 100.0, 'L': 1e7}
++VISION_PREFIX = 'VIS'
++EV_ARMED = 10
++
++
++def _text(raw):
++    return raw.split(b'\0', 1)[0].decode('ascii', 'replace')
++
++
++class Format:
++    def __init__(self, mtype, length, name, fmt, columns):
++        self.type, self.length, self.name, self.fmt = mtype, length, name, fmt
++        self.columns = columns.split(',') if columns else []
++        try:
++            self.struct = struct.Struct('<' + ''.join(FORMAT_CHARS[c] for c in fmt))
++        except KeyError as exc:
++            raise ValueError('Unsupported DataFlash format char in %s: %s' % (name, exc))
++        if self.struct.size + 3 != length:
++            raise ValueError('DataFlash FMT length mismatch for ' + name)
++        if len(self.columns) != len(fmt):
++            raise ValueError('DataFlash FMT column count mismatch for ' + name)
++
++    def decode(self, payload):
++        values = self.struct.unpack(payload)
++        row, index = {}, 0
++        for column, char in zip(self.columns, self.fmt):
++            value = values[index] if char != 'a' else list(values[index:index + 32])
++            index += 32 if char == 'a' else 1
++            if char in 'nNZ':
++                value = _text(value)
++            elif char in SCALED:
++                value = value / SCALED[char]
++            row[column] = value
++        return row
++
++
++FMT_FORMAT = Format(FMT_TYPE, 89, 'FMT', 'BBnNZ', 'Type,Length,Name,Format,Columns')
++
++
++def read(data):
++    """Yield (name, row). Returns stats via the generator's StopIteration value."""
++    formats = {FMT_TYPE: FMT_FORMAT}
++    offset = skipped = 0
++    truncated = False
++    size = len(data)
++    while offset + 3 <= size:
++        if data[offset:offset + 2] != HEAD:
++            offset += 1
++            skipped += 1
++            continue
++        fmt = formats.get(data[offset + 2])
++        if fmt is None:
++            offset += 1
++            skipped += 1
++            continue
++        if offset + fmt.length > size:
++            truncated = True
++            break
++        row = fmt.decode(data[offset + 3:offset + fmt.length])
++        offset += fmt.length
++        if fmt.type == FMT_TYPE:
++            formats[row['Type']] = Format(row['Type'], row['Length'], row['Name'],
++                                          row['Format'], row['Columns'])
++        yield fmt.name, row
++    if offset < size and not truncated and size - offset < 3:
++        truncated = True
++    return dict(bytes=size, skipped_bytes=skipped, truncated_tail=truncated)
++
++
++def parse_parm_file(text):
++    """ArduPilot defaults syntax: NAME VALUE or NAME,VALUE; '#' comments; last wins."""
++    values = {}
++    for number, line in enumerate(text.splitlines(), 1):
++        line = line.split('#', 1)[0].strip()
++        if not line:
++            continue
++        parts = line.replace(',', ' ').replace('\t', ' ').split()
++        if len(parts) != 2:
++            raise ValueError('Malformed parameter line %d: %r' % (number, line))
++        value = float(parts[1])
++        if not math.isfinite(value):
++            raise ValueError('Non-finite parameter value on line %d' % number)
++        values[parts[0]] = value
++    return values
++
++
++def merge_parm_files(texts):
++    merged, origin = {}, {}
++    for index, text in enumerate(texts):
++        for name, value in parse_parm_file(text).items():
++            merged[name] = value
++            origin[name] = index
++    return merged, origin
++
++
++def same_float32(a, b):
++    fa = struct.unpack('<f', struct.pack('<f', a))[0]
++    fb = struct.unpack('<f', struct.pack('<f', b))[0]
++    return fa == fb or math.isclose(fa, fb, rel_tol=1e-6, abs_tol=1e-6)
++
++
++def analyze(data, expected, origin, required_files, *, min_span_s):
++    """FCU-side E1 witness. `required_files` are indices in `origin` that must all be present."""
++    counts, params, texts = {}, {}, []
++    armed_events = []
++    vision_rows = 0
++    first_us = last_us = None
++    dropped = 0
++    reader = read(data)
++    while True:
++        try:
++            name, row = next(reader)
++        except StopIteration as stop:
++            stats = stop.value
++            break
++        counts[name] = counts.get(name, 0) + 1
++        stamp = row.get('TimeUS')
++        if isinstance(stamp, int):
++            first_us = stamp if first_us is None else min(first_us, stamp)
++            last_us = stamp if last_us is None else max(last_us, stamp)
++        if name == 'PARM':
++            params[row['Name']] = row['Value']
++        elif name.startswith(VISION_PREFIX):
++            vision_rows += 1
++        elif name == 'EV' and row.get('Id') == EV_ARMED:
++            armed_events.append(stamp)
++        elif name == 'ARM' and row.get('ArmState') == 1:
++            armed_events.append(stamp)
++        elif name == 'DSF':
++            dropped += int(row.get('Dp', 0) or 0)
++        elif name == 'MSG' and len(texts) < 64:
++            texts.append(row.get('Message'))
++    mismatched, missing_required, missing_optional = {}, [], []
++    for key, value in sorted(expected.items()):
++        if key not in params:
++            (missing_required if origin[key] in required_files else missing_optional).append(key)
++        elif not same_float32(params[key], value):
++            mismatched[key] = dict(expected=value, applied=params[key])
++    span_s = None if first_us is None else (last_us - first_us) / 1e6
++    viso_type = params.get('VISO_TYPE')
++    checks = dict(
++        log_parsed=bool(counts) and stats['skipped_bytes'] == 0,
++        log_span=span_s is not None and span_s >= min_span_s,
++        log_no_drops=dropped == 0,
++        parameters_logged=bool(params),
++        applied_parameters_match=bool(params) and not mismatched and not missing_required,
++        vision_logging_sensitive=viso_type is not None and viso_type != 0,
++        zero_vision_rows=vision_rows == 0,
++        never_armed=not armed_events,
++    )
++    return dict(
++        status='PASS' if all(checks.values()) else 'FAIL',
++        checks={k: 'PASS' if v else 'FAIL' for k, v in checks.items()},
++        stats=stats, counts=counts, span_s=span_s, first_time_us=first_us, last_time_us=last_us,
++        dropped_blocks=dropped, vision_rows=vision_rows, armed_events=armed_events,
++        viso_type=viso_type, parameter_count=len(params), mismatched=mismatched,
++        missing_required=missing_required, missing_optional=missing_optional, messages=texts)
++
++
++def analyze_file(path, expected, origin, required_files, *, min_span_s):
++    return analyze(Path(path).read_bytes(), expected, origin, required_files, min_span_s=min_span_s)
+diff --git a/integration/e1_gate/run_e1_gate.py b/integration/e1_gate/run_e1_gate.py
+new file mode 100644
+index 0000000..e5395bb
+--- /dev/null
++++ b/integration/e1_gate/run_e1_gate.py
+@@ -0,0 +1,573 @@
++"""E1 gate for AMD64-R1: start ONLY physics + FCU of phase1.compose.yaml, prove
++identity, isolation, applied parameters, DISARMED and zero vision ingress for
++the whole window, then stop exactly the owned containers.
++
++No transport/MAVROS/VIO process is started, so no process in the stack can
++send vision. The FCU's own DataFlash log (LOG_DISARMED 1, VISO_TYPE 1) is the
++complete-window witness for every serial port. No MAVLink bytes are sent; the
++heartbeat witness only reads. No ARM, mode, PARAM_SET, image build/pull,
++container removal or network/volume removal.
++
++Without --execute it only checks admission inputs and prepares a new run dir.
++Exit codes: 0 E1 PASS, 1 FAIL (observed violation), 2 BLOCKED/INCOMPLETE.
++"""
++import argparse
++from datetime import date
++import hashlib
++import json
++from pathlib import Path
++import re
++import shutil
++import signal
++import subprocess
++import sys
++import time
++
++INTEGRATION = Path(__file__).resolve().parents[1]
++ROOT = INTEGRATION.parent
++sys.path.insert(0, str(INTEGRATION))
++sys.path.insert(0, str(INTEGRATION / 'e1_gate'))
++
++import dataflash  # noqa: E402
++
++RUNS = INTEGRATION / 'linux_gpu_runs'
++SERVICES = ('physics', 'fcu')
++EXTERNALNAV_SUFFIX = '\nSERIAL0_PROTOCOL 2\nLOG_DISARMED 1\n'
++FCU_PORTS = (5760, 5762, 5763)
++
++
++class Blocked(RuntimeError):
++    """Required input or evidence is missing; E1 stays NOT TESTED."""
++
++
++def sha(data):
++    return hashlib.sha256(data).hexdigest()
++
++
++def sha_file(path):
++    return sha(Path(path).read_bytes())
++
++
++def externalnav_text(integration=INTEGRATION):
++    """Byte-identical to launch_phase1.py's generation (test guards drift)."""
++    return (integration / 'ekf3_dry_run.parm').read_text() + EXTERNALNAV_SUFFIX
++
++
++# --------------------------------------------------------------------------- admission
++
++def load_manifest(path, expected_sha):
++    data = Path(path).read_bytes()
++    if not re.fullmatch('[0-9a-f]{64}', expected_sha or '') or sha(data) != expected_sha:
++        raise Blocked('Manifest SHA-256 does not match the reviewed digest')
++    manifest = json.loads(data)
++    if manifest.get('schema') != 1 or manifest.get('document_type') != 'e1_gate_input':
++        raise Blocked('Unsupported manifest schema')
++    if manifest.get('platform') != 'linux/amd64':
++        raise Blocked('AMD64-R1 requires linux/amd64')
++    for kind in ('physics', 'fcu', 'transport'):
++        if not re.fullmatch(r'sha256:[0-9a-f]{64}', manifest['images'].get(kind, '')):
++            raise Blocked('Manifest image must be an immutable ID: ' + kind)
++    order = manifest['parameters']['load_order']
++    if len(order) != 3 or not order[-1]['path'].endswith('/externalnav.parm'):
++        raise Blocked('Manifest parameter order must end with externalnav.parm')
++    return manifest
++
++
++def git_identity(run=subprocess.check_output):
++    status = run(['git', 'status', '--porcelain', '--untracked-files=normal'], cwd=ROOT, text=True)
++    if status.strip():
++        raise Blocked('Working tree is not clean; commit or stash before E1')
++    commit = run(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
++    tree = run(['git', 'rev-parse', 'HEAD^{tree}'], cwd=ROOT, text=True).strip()
++    branch = run(['git', 'branch', '--show-current'], cwd=ROOT, text=True).strip()
++    return dict(commit=commit, tree=tree, branch=branch)
++
++
++def check_approval(path, *, commit, manifest_sha, today=None):
++    """Human admission record. The gate checks binding; it never creates one."""
++    if path is None:
++        raise Blocked('--execute requires --approval (see E1_APPROVAL.template.json)')
++    data = Path(path).read_bytes()
++    record = json.loads(data)
++    today = today or date.today()
++    problems = []
++    if record.get('scope') != 'E1':
++        problems.append('scope must be E1')
++    if record.get('profile') != 'AMD64-R1':
++        problems.append('profile must be AMD64-R1')
++    if record.get('commit') != commit:
++        problems.append('approved commit differs from HEAD')
++    if record.get('manifest_sha256') != manifest_sha:
++        problems.append('approved manifest digest differs')
++    for key in ('approved_by', 'reviewed_by', 'reference'):
++        if not str(record.get(key) or '').strip():
++            problems.append('missing ' + key)
++    if record.get('approved_by') and record.get('approved_by') == record.get('reviewed_by'):
++        problems.append('reviewer must be independent of approver')
++    try:
++        if date.fromisoformat(record.get('valid_until', '')) < today:
++            problems.append('approval expired')
++    except ValueError:
++        problems.append('valid_until must be YYYY-MM-DD')
++    if int(record.get('max_runs', 0)) < 1:
++        problems.append('max_runs must be >= 1')
++    if problems:
++        raise Blocked('Approval rejected: ' + '; '.join(problems))
++    return dict(record, sha256=sha(data))
++
++
++def runs_used(approval_sha, runs=None):
++    """Attempts already charged to this approval (any E1_RESULT or started plan)."""
++    used = 0
++    for plan in sorted((runs or RUNS).glob('*/E1_PLAN.json')):
++        try:
++            if json.loads(plan.read_text()).get('approval_sha256') == approval_sha:
++                used += 1
++        except (OSError, ValueError):
++            used += 1  # unreadable record counts against the budget
++    return used
++
++
++def validate_run_id(value):
++    if not re.fullmatch(r'[0-9]{8}-e1[a-z0-9]+', value):
++        raise ValueError('Use a new E1 run ID such as 20261207-e1a')
++    return value
++
++
++# --------------------------------------------------------------------------- preparation
++
++def prepare(run_id, manifest, candidate, candidate_path, approval_sha=None):
++    from launch_phase1 import verified_file, install_runtime_world
++    from linux_gpu import prepare_vio
++    if candidate['images'] != manifest['images']:
++        raise Blocked('Runtime candidate images differ from manifest')
++    if candidate['firmware_sha256'] != manifest['firmware']['sha256']:
++        raise Blocked('Runtime candidate firmware differs from manifest')
++    if candidate['overlay_sha256'] != manifest['overlay']['binary_sha256']:
++        raise Blocked('Runtime candidate overlay differs from manifest')
++    if prepare_vio.PIN != manifest['vio']['pin']:
++        raise Blocked('VIO pin differs from manifest')
++    template = INTEGRATION / 'ekf3_dry_run.parm'
++    if sha_file(template) != manifest['parameters']['template_sha256']:
++        raise Blocked('ekf3_dry_run.parm template differs from manifest')
++    text = externalnav_text()
++    if sha(text.encode()) != manifest['parameters']['load_order'][-1]['sha256']:
++        raise Blocked('Generated externalnav.parm differs from manifest')
++    run = RUNS / run_id
++    if run.exists():
++        raise ValueError('Refuse to reuse a run directory')
++    for sub in ('models/iris_with_gimbal', 'artifacts', 'evidence', 'state/fcu'):
++        (run / sub).mkdir(parents=True, exist_ok=False)
++    for name in ('model.sdf', 'model.config'):
++        shutil.copyfile(verified_file('models/patched_c/iris_with_gimbal/' + name),
++                        run / 'models/iris_with_gimbal' / name)
++    world_sha = install_runtime_world(verified_file('models/patched_c_world.sdf'), run / 'models/world.sdf')
++    shutil.copy2(candidate['firmware'], run / 'artifacts/arducopter')
++    if sha_file(run / 'artifacts/arducopter') != manifest['firmware']['sha256']:
++        raise Blocked('Copied firmware digest mismatch')
++    (run / 'artifacts/externalnav.parm').write_text(text)
++    prepare_vio.export(run / 'artifacts/vio')
++    identity = dict(run_id=run_id, firmware_sha256=manifest['firmware']['sha256'],
++                    architecture='amd64', runtime_admitted=False, execution_allowed=False,
++                    forwarding_enabled=False, scope='E1 gate: physics+FCU only, no vision route')
++    (run / 'artifacts/run_identity.json').write_text(json.dumps(identity, indent=2) + '\n')
++    env = dict(P1_RUN_ID=run_id, INTEGRATION_ROOT=str(INTEGRATION), PHASE1_RUN_ROOT=str(run),
++               VIO_ROOT=str(run / 'artifacts/vio'), P1_PHYSICS_IMAGE=manifest['images']['physics'],
++               P1_FCU_IMAGE=manifest['images']['fcu'], P1_TRANSPORT_IMAGE=manifest['images']['transport'],
++               P1_OVERLAY_ROOT=str(candidate['overlay']))
++    if any(c in v for v in env.values() for c in '\n\r$#'):
++        raise ValueError('Unsupported Compose value')
++    (run / 'compose.env').write_text(''.join(k + '=' + v + '\n' for k, v in env.items()))
++    plan = dict(profile=manifest['profile'], run_id=run_id, services=list(SERVICES),
++                project='gnss-phase1-integrated-' + run_id, network='gnss-p1-integrated-' + run_id,
++                names={k: 'gnss-p1-%s-%s' % (k, run_id) for k in SERVICES},
++                world_sha256=world_sha, candidate=str(candidate_path),
++                candidate_sha256=sha_file(candidate_path), approval_sha256=approval_sha, decision='HOLD',
++                execution_allowed=False, forwarding_enabled=False)
++    (run / 'E1_PLAN.json').write_text(json.dumps(plan, indent=2) + '\n')
++    return run, plan
++
++
++def compose_command(run):
++    return ['docker', 'compose', '--env-file', str(run / 'compose.env'),
++            '-f', str(INTEGRATION / 'phase1.compose.yaml'),
++            '-f', str(INTEGRATION / 'linux_gpu/phase1.gpu.nvidia.yaml')]
++
++
++# --------------------------------------------------------------------------- pure checks
++
++def check_isolation(records, network, plan, manifest, run):
++    """Pure validation of docker inspect output. Returns list of violations."""
++    errors = []
++    by_name = {r['Name'].lstrip('/'): r for r in records}
++    if set(by_name) != set(plan['names'].values()):
++        return ['unexpected container set: %s' % sorted(by_name)]
++    if network.get('Name') != plan['network'] or network.get('Internal') is not True:
++        errors.append('network is not the run-specific internal network')
++    if set(network.get('Containers') or {}) - {by_name[plan['names']['physics']]['Id']}:
++        errors.append('foreign endpoint attached to the run network')
++    physics = by_name[plan['names']['physics']]
++    for kind, name in plan['names'].items():
++        row, host = by_name[name], by_name[name]['HostConfig']
++        tag = kind + ': '
++        if row['Config'].get('Labels', {}).get('com.docker.compose.project') != plan['project']:
++            errors.append(tag + 'not owned by the run project')
++        if row['Image'] != manifest['images'][kind]:
++            errors.append(tag + 'image ID differs from manifest')
++        if not row['State'].get('Running'):
++            errors.append(tag + 'not running')
++        if host.get('Privileged') or host.get('CapAdd') or host.get('Devices') or host.get('PidMode'):
++            errors.append(tag + 'privileged/capability/device/pid sharing present')
++        if host.get('PortBindings') or host.get('PublishAllPorts'):
++            errors.append(tag + 'host ports published')
++        if (host.get('RestartPolicy') or {}).get('Name') not in ('no', ''):
++            errors.append(tag + 'restart policy is not "no"')
++        gpu = [d for d in host.get('DeviceRequests') or [] if d.get('Count') or d.get('DeviceIDs')]
++        if gpu and kind != 'physics':
++            errors.append(tag + 'GPU request outside physics')
++        mounts = {m['Destination']: m for m in row.get('Mounts', [])}
++        expected = {'/opt/integration': (str(INTEGRATION), False),
++                    '/run/integration': (str(run), True),
++                    '/opt/vio': (str(run / 'artifacts/vio'), False)}
++        if kind == 'physics':
++            egl = manifest['host']['egl_vendor_file']
++            expected[egl] = (egl, False)
++        if set(mounts) != set(expected):
++            errors.append(tag + 'mount set differs: %s' % sorted(mounts))
++        for dest, (source, rw) in expected.items():
++            m = mounts.get(dest)
++            if m and (m.get('Type') != 'bind' or m.get('Source') != source or bool(m.get('RW')) != rw):
++                errors.append(tag + 'mount %s differs' % dest)
++    if by_name[plan['names']['fcu']]['HostConfig'].get('NetworkMode') != 'container:' + physics['Id']:
++        errors.append('fcu: not in the physics network namespace')
++    if set(physics['NetworkSettings']['Networks']) != {plan['network']}:
++        errors.append('physics: attached to networks other than the run network')
++    return errors
++
++
++def parse_live_identity(text):
++    """Parse the fixed-format FCU namespace probe (see LIVE_PROBE)."""
++    sections, current = {}, None
++    for line in text.splitlines():
++        if line.startswith('### '):
++            current = line[4:].strip()
++            sections[current] = []
++        elif current:
++            sections[current].append(line)
++    exe = sections.get('exe_sha', [''])[0].split()
++    files = {}
++    for line in sections.get('param_sha', []):
++        parts = line.split()
++        if len(parts) == 2:
++            files[parts[1]] = parts[0]
++    stat = ' '.join(sections.get('stat', []))
++    return dict(exe_sha256=exe[0] if exe else None,
++                exe_link=(sections.get('exe_link') or [None])[0],
++                cmdline=[c for c in sections.get('cmdline', []) if c],
++                param_files=files,
++                pid1_starttime=stat.rsplit(') ', 1)[-1].split()[19] if ') ' in stat else None,
++                maps_arducopter=[l for l in sections.get('maps', []) if l.endswith('/arducopter')])
++
++
++def defaults_from_cmdline(cmdline):
++    for index, arg in enumerate(cmdline):
++        if arg == '--defaults' and index + 1 < len(cmdline):
++            return cmdline[index + 1].split(',')
++        if arg.startswith('--defaults='):
++            return arg.split('=', 1)[1].split(',')
++    return None
++
++
++def check_live_identity(live, manifest):
++    errors = []
++    if live['exe_sha256'] != manifest['firmware']['sha256']:
++        errors.append('live /proc/1/exe digest differs from manifest firmware')
++    if live['exe_link'] != manifest['firmware']['live_path']:
++        errors.append('live executable path differs: %s' % live['exe_link'])
++    if not live['maps_arducopter']:
++        errors.append('arducopter mapping not observed in /proc/1/maps')
++    order = [p['path'] for p in manifest['parameters']['load_order']]
++    if defaults_from_cmdline(live['cmdline']) != order:
++        errors.append('live --defaults order differs from manifest')
++    for item in manifest['parameters']['load_order']:
++        if live['param_files'].get(item['path']) != item['sha256']:
++            errors.append('parameter file digest differs in FCU namespace: ' + item['path'])
++    if not live['pid1_starttime']:
++        errors.append('FCU PID 1 start time unavailable')
++    return errors
++
++
++def established_on_fcu_ports(proc_net_tcp):
++    """Count ESTABLISHED sockets whose LOCAL port is an FCU serial port."""
++    counts = {port: 0 for port in FCU_PORTS}
++    for line in proc_net_tcp.splitlines():
++        parts = line.split()
++        if len(parts) < 4 or ':' not in parts[1] or parts[3] != '01':
++            continue
++        try:
++            port = int(parts[1].rsplit(':', 1)[1], 16)
++        except ValueError:
++            continue
++        if port in counts:
++            counts[port] += 1
++    return counts
++
++
++def verdict(criteria):
++    values = list(criteria.values())
++    if any(v == 'FAIL' for v in values):
++        return 'FAIL', 1
++    if all(v == 'PASS' for v in values):
++        return 'PASS', 0
++    return 'NOT TESTED', 2
++
++
++# --------------------------------------------------------------------------- execution
++
++LIVE_PROBE = ('set -e; echo "### exe_sha"; sha256sum /proc/1/exe; '
++              'echo "### exe_link"; readlink /proc/1/exe; '
++              'echo "### cmdline"; tr "\\0" "\\n" </proc/1/cmdline; echo; '
++              'echo "### stat"; cat /proc/1/stat; '
++              'echo "### maps"; awk \'{print $6}\' /proc/1/maps | sort -u; '
++              'echo "### param_sha"; sha256sum %s')
++
++
++def execute(run, plan, manifest, approval, git):
++    names = plan['names']
++    evidence = run / 'evidence'
++    hold_s = int(manifest['e1']['hold_s'])
++    window_s = int(manifest['e1']['heartbeat_window_s'])
++    criteria = {k: 'NOT TESTED' for k in (
++        'E1.1_admission', 'E1.2_isolation', 'E1.3_live_identity', 'E1.4_parameters_applied',
++        'E1.5_persistence_fresh', 'E1.6_disarmed_heartbeat', 'E1.7_zero_vision_ingress',
++        'E1.8_cleanup')}
++    criteria['E1.1_admission'] = 'PASS'
++    result = dict(profile=manifest['profile'], run_id=plan['run_id'], git=git,
++                  approval_sha256=approval['sha256'], approval_reference=approval['reference'],
++                  decision='HOLD', execution_allowed=False, forwarding_enabled=False,
++                  criteria=criteria, errors=[])
++    audit = (evidence / 'e1-commands.jsonl').open('x')
++
++    def call(cmd, label, timeout=30, check=True):
++        started = time.time()
++        with (evidence / (label + '.txt')).open('x') as out, (evidence / (label + '.stderr.txt')).open('x') as err:
++            try:
++                code = subprocess.run(cmd, stdout=out, stderr=err, timeout=timeout).returncode
++            except subprocess.TimeoutExpired:
++                code = 'timeout'
++        audit.write(json.dumps(dict(label=label, command=cmd, exit=code,
++                                    wall_start=started, wall_end=time.time())) + '\n')
++        audit.flush()
++        if check and code != 0:
++            raise Blocked('%s failed (exit %s); evidence retained' % (label, code))
++        return (evidence / (label + '.txt')).read_text()
++
++    for kind, name in list(names.items()) + [('network', plan['network'])]:
++        obj = 'network' if kind == 'network' else 'container'
++        if subprocess.run(['docker', obj, 'inspect', name], capture_output=True).returncode == 0:
++            raise Blocked('Pre-existing resource: ' + name)
++    images = json.loads(call(['docker', 'image', 'inspect', manifest['images']['physics'],
++                              manifest['images']['fcu']], 'images'))
++    if any((i['Os'], i['Architecture']) != ('linux', 'amd64') for i in images):
++        raise Blocked('Images must be linux/amd64')
++    if any((run / 'state/fcu').iterdir()):
++        raise Blocked('FCU state directory is not empty before start')
++    criteria['E1.5_persistence_fresh'] = 'PASS'
++
++    compose = compose_command(run)
++    call(compose + ['config'], 'resolved-compose')
++    initial = None
++    attempted = False
++    try:
++        attempted = True
++        call(compose + ['up', '-d', '--no-build', '--pull', 'never', *SERVICES], 'compose-up', 90)
++        initial = json.loads(call(['docker', 'inspect', *names.values()], 'owned-initial'))
++        network = json.loads(call(['docker', 'network', 'inspect', plan['network']], 'network'))[0]
++        violations = check_isolation(initial, network, plan, manifest, run)
++        criteria['E1.2_isolation'] = 'FAIL' if violations else 'PASS'
++        result['errors'] += violations
++        if violations:
++            raise RuntimeError('Isolation violation; stopping')
++        paths = ' '.join(p['path'] for p in manifest['parameters']['load_order'])
++        probe = ['docker', 'exec', names['fcu'], 'sh', '-c', LIVE_PROBE % paths]
++        first = parse_live_identity(call(probe, 'fcu-live-identity-start'))
++        for item in manifest['parameters']['load_order'][:2]:
++            call(['docker', 'exec', names['fcu'], 'cat', item['path']], 'param-' + Path(item['path']).stem)
++        errors = check_live_identity(first, manifest)
++        criteria['E1.3_live_identity'] = 'FAIL' if errors else 'PASS'
++        result['errors'] += errors
++        heartbeat, sockets = [], []
++        deadline = time.monotonic() + hold_s
++        index = 0
++        while time.monotonic() < deadline:
++            index += 1
++            label = 'heartbeat-%02d' % index
++            out = call(['docker', 'exec', names['physics'], 'bash', '-lc',
++                        'python3 -B /opt/integration/linux_gpu/verified_disarmed.py '
++                        '--expected-system %d --expected-component %d --duration %d '
++                        '--directory /run/integration/evidence/%s' % (
++                            manifest['e1']['expected_system'], manifest['e1']['expected_component'],
++                            window_s, label)], label, window_s + 20, check=False)
++            ok = '"status": "PASS"' in out
++            heartbeat.append(ok)
++            tcp = call(['docker', 'exec', names['fcu'], 'cat', '/proc/net/tcp', '/proc/net/tcp6'],
++                       'sockets-%02d' % index, 10, check=False)
++            sockets.append(established_on_fcu_ports(tcp))
++        result['heartbeat_windows'] = heartbeat
++        result['fcu_port_connections'] = sockets
++        criteria['E1.6_disarmed_heartbeat'] = 'PASS' if heartbeat and all(heartbeat) else 'FAIL'
++        last = parse_live_identity(call(probe, 'fcu-live-identity-end'))
++        if last['pid1_starttime'] != first['pid1_starttime'] or last['exe_sha256'] != first['exe_sha256']:
++            criteria['E1.3_live_identity'] = 'FAIL'
++            result['errors'].append('FCU process restarted or changed during the window')
++        foreign = [s for s in sockets if s[5762] or s[5763] or s[5760] > 1]
++        if foreign:
++            result['errors'].append('unexpected connections to FCU serial ports: %s' % foreign)
++            result['foreign_fcu_connections'] = foreign
++    except Blocked as exc:
++        result['errors'].append(str(exc))
++    except Exception as exc:  # observed violation or tool failure; evidence retained
++        result['errors'].append(type(exc).__name__ + ': ' + str(exc))
++    finally:
++        cleanup_errors = []
++        if attempted:
++            try:
++                from linux_gpu.run_source_runtime import stop_owned
++                cleanup_errors = stop_owned(list(names.values()), plan['project'], evidence,
++                                            lambda cmd, label, timeout=30: call(cmd, label, timeout),
++                                            initial)
++            except Exception as exc:
++                cleanup_errors.append('INCOMPLETE: ' + str(exc))
++        result['cleanup_errors'] = cleanup_errors
++        if attempted:
++            failed = any(e.startswith('FAIL:') for e in cleanup_errors)
++            criteria['E1.8_cleanup'] = 'FAIL' if failed else ('NOT TESTED' if cleanup_errors else 'PASS')
++        try:
++            residue = subprocess.run(['docker', 'ps', '-a', '--filter',
++                                      'label=com.docker.compose.project=' + plan['project'],
++                                      '--format', '{{.ID}} {{.Names}} {{.Status}}'],
++                                     capture_output=True, text=True, timeout=10)
++            result['owned_after_stop'] = residue.stdout.splitlines()
++            volumes = subprocess.run(['docker', 'volume', 'ls', '--filter',
++                                      'label=com.docker.compose.project=' + plan['project'],
++                                      '--format', '{{.Name}}'], capture_output=True, text=True, timeout=10)
++            result['owned_volumes_retained'] = volumes.stdout.splitlines()
++        except Exception as exc:
++            result['owned_after_stop_error'] = str(exc)
++        audit.close()
++    analyse_fcu_state(run, manifest, result, criteria)
++    status, code = verdict(criteria)
++    result['e1'] = status
++    (run / 'E1_RESULT.json').write_text(json.dumps(result, indent=2, default=str) + '\n')
++    return status, code
++
++
++def witness_last_boot_ms(raw):
++    """Newest FCU time_boot_ms seen by the read-only heartbeat witness, or None."""
++    try:
++        from linux_gpu.verified_disarmed import load_codec
++        parser = load_codec().MAVLink(None)
++        parser.robust_parsing = True
++        messages = parser.parse_buffer(raw) or []
++    except Exception:
++        return None
++    stamps = [m.time_boot_ms for m in messages if isinstance(getattr(m, 'time_boot_ms', None), int)]
++    return max(stamps) if stamps else None
++
++
++def analyse_fcu_state(run, manifest, result, criteria):
++    state = run / 'state/fcu'
++    inventory = {str(p.relative_to(state)): sha_file(p) for p in sorted(state.rglob('*')) if p.is_file()}
++    result['fcu_state_after'] = inventory
++    logs = sorted(state.glob('logs/*.BIN')) + sorted(state.glob('logs/*.bin'))
++    if len(logs) != 1:
++        result['errors'].append('expected exactly one DataFlash log, found %d' % len(logs))
++        return
++    evidence = run / 'evidence'
++    texts = [(evidence / ('param-' + Path(p['path']).stem + '.txt')) for p in manifest['parameters']['load_order'][:2]]
++    if not all(t.is_file() for t in texts):
++        result['errors'].append('default parameter files were not captured from the FCU namespace')
++        return
++    contents = [t.read_text() for t in texts] + [(run / 'artifacts/externalnav.parm').read_text()]
++    for text, item in zip(contents, manifest['parameters']['load_order']):
++        if sha(text.encode()) != item['sha256']:
++            result['errors'].append('captured parameter text differs: ' + item['path'])
++            criteria['E1.4_parameters_applied'] = 'FAIL'
++            return
++    expected, origin = dataflash.merge_parm_files(contents)
++    required = {manifest['parameters']['required_applied_file_index']}
++    report = dataflash.analyze_file(logs[0], expected, origin, required,
++                                    min_span_s=manifest['e1']['min_log_span_sim_s'])
++    windows = sorted((evidence).glob('heartbeat-*/tcp.bin'))
++    boot_ms = witness_last_boot_ms(windows[-1].read_bytes()) if windows else None
++    report['witness_last_boot_ms'] = boot_ms
++    if boot_ms is not None:
++        margin_us = manifest['e1']['witness_coverage_margin_s'] * 1_000_000
++        covered = report['last_time_us'] is not None and report['last_time_us'] >= boot_ms * 1000 - margin_us
++        report['checks']['log_covers_witness_window'] = 'PASS' if covered else 'FAIL'
++    else:
++        report['checks']['log_covers_witness_window'] = 'NOT TESTED'
++
++    (evidence / 'dataflash-e1.json').write_text(json.dumps(report, indent=2) + '\n')
++    result['dataflash'] = dict(file=str(logs[0].relative_to(run)), sha256=sha_file(logs[0]),
++                               checks=report['checks'])
++    c = report['checks']
++    # Witness coverage is an extra cross-check when SERIAL0 streams time_boot_ms;
++    # its absence leaves the sim-time span check as the coverage criterion.
++    integrity = (all(c[k] == 'PASS' for k in ('log_parsed', 'log_span', 'log_no_drops', 'parameters_logged'))
++                 and c['log_covers_witness_window'] != 'FAIL')
++    if not integrity:
++        return  # E1.4 and E1.7 stay NOT TESTED: the witness itself is incomplete.
++    criteria['E1.4_parameters_applied'] = c['applied_parameters_match']
++    if c['zero_vision_rows'] == 'FAIL' or c['never_armed'] == 'FAIL':
++        criteria['E1.7_zero_vision_ingress'] = 'FAIL'
++    elif c['vision_logging_sensitive'] == 'PASS' and not result.get('foreign_fcu_connections'):
++        criteria['E1.7_zero_vision_ingress'] = 'PASS'
++    if c['never_armed'] == 'FAIL':
++        criteria['E1.6_disarmed_heartbeat'] = 'FAIL'
++
++
++def main(argv=None):
++    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    p.add_argument('--run-id', required=True, type=validate_run_id)
++    p.add_argument('--manifest', type=Path, default=INTEGRATION / 'e1_gate/AMD64_R1_MANIFEST.json')
++    p.add_argument('--manifest-sha256', required=True)
++    p.add_argument('--runtime-candidate', type=Path, required=True)
++    p.add_argument('--approval', type=Path, help='Private admission record; required with --execute')
++    p.add_argument('--execute', action='store_true')
++    args = p.parse_args(argv)
++    try:
++        manifest = load_manifest(args.manifest, args.manifest_sha256)
++        git = git_identity()
++        approval = None
++        if args.execute:
++            if sys.platform != 'linux':
++                raise Blocked('Linux amd64 NVIDIA host required')
++            approval = check_approval(args.approval, commit=git['commit'], manifest_sha=args.manifest_sha256)
++            if runs_used(approval['sha256']) >= int(approval['max_runs']):
++                raise Blocked('Approval run budget exhausted')
++            from linux_gpu.run_source_runtime import check_host_egl_vendor
++            check_host_egl_vendor(manifest['host']['egl_vendor_file'])
++        from runtime_candidate import load_candidate
++        candidate = load_candidate(args.runtime_candidate)
++        run, plan = prepare(args.run_id, manifest, candidate, args.runtime_candidate.resolve(),
++                            approval['sha256'] if approval else None)
++    except (Blocked, ValueError, OSError, KeyError, subprocess.CalledProcessError) as exc:
++        print('E1 BLOCKED before start: ' + str(exc), file=sys.stderr)
++        return 2
++    print(run, flush=True)
++    if not args.execute:
++        print('PREPARED ONLY. E1 NOT TESTED; execution requires --approval and --execute.')
++        return 2
++    signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt('SIGTERM')))
++    try:
++        status, code = execute(run, plan, manifest, approval, git)
++    except Blocked as exc:
++        print('E1 BLOCKED: ' + str(exc), file=sys.stderr)
++        return 2
++    print('E1 ' + status + ': ' + str(run / 'E1_RESULT.json'))
++    return code
++
++
++if __name__ == '__main__':
++    sys.exit(main())
+diff --git a/integration/e1_gate/test_e1_gate.py b/integration/e1_gate/test_e1_gate.py
+new file mode 100644
+index 0000000..fcd5ce4
+--- /dev/null
++++ b/integration/e1_gate/test_e1_gate.py
+@@ -0,0 +1,371 @@
++"""Offline tests for the AMD64-R1 E1 gate. Never starts Docker, Gazebo or SITL.
++
++python3 -B -m unittest discover -s integration/e1_gate -p 'test_*.py'
++"""
++from datetime import date
++import copy
++import hashlib
++import json
++from pathlib import Path
++import struct
++import tempfile
++import unittest
++from unittest.mock import patch
++
++import dataflash
++import run_e1_gate as gate
++
++HERE = Path(__file__).resolve().parent
++MANIFEST = HERE / 'AMD64_R1_MANIFEST.json'
++
++
++# ----------------------------------------------------------------- synthetic DataFlash
++
++def fmt_row(mtype, name, fmt, columns):
++    length = 3 + struct.calcsize('<' + ''.join(dataflash.FORMAT_CHARS[c] for c in fmt))
++    body = struct.pack('<BB4s16s64s', mtype, length, name.encode(), fmt.encode(), columns.encode())
++    return b'\xa3\x95\x80' + body
++
++
++FORMATS = {
++    'PARM': (64, 'QNff', 'TimeUS,Name,Value,Default'),
++    'EV': (65, 'QB', 'TimeUS,Id'),
++    'VISP': (66, 'Qfff', 'TimeUS,PX,PY,PZ'),
++    'DSF': (67, 'QI', 'TimeUS,Dp'),
++    'MSG': (68, 'QZ', 'TimeUS,Message'),
++    'TICK': (69, 'Q', 'TimeUS'),
++    'ARM': (70, 'QB', 'TimeUS,ArmState'),
++}
++
++
++def row(name, *values):
++    mtype, fmt, _ = FORMATS[name]
++    packed = []
++    for char, value in zip(fmt, values):
++        packed.append(value.encode() if char in 'nNZ' else value)
++    return b'\xa3\x95' + bytes([mtype]) + struct.pack(
++        '<' + ''.join(dataflash.FORMAT_CHARS[c] for c in fmt), *packed)
++
++
++def build_log(params, *, extra=b'', span_s=60, dropped=0):
++    data = b''.join(fmt_row(t, n, f, c) for n, (t, f, c) in FORMATS.items())
++    data += row('MSG', 1000, 'ArduCopter V4.4.4')
++    for name, value in params.items():
++        data += row('PARM', 2000, name, float(value), 0.0)
++    for second in range(0, span_s + 1):
++        data += row('TICK', 3000 + second * 1_000_000)
++    data += row('DSF', 4000, dropped)
++    return data + extra
++
++
++EXPECTED_TEXTS = ['SERIAL0_PROTOCOL 2\nFRAME_CLASS 1\n', 'SIM_OPOS_LAT -35.3\n',
++                  'VISO_TYPE 1\nGPS_TYPE 0\nLOG_DISARMED 1\n']
++
++
++def expected():
++    return dataflash.merge_parm_files(EXPECTED_TEXTS)
++
++
++class DataflashTests(unittest.TestCase):
++    def analyze(self, data, **kw):
++        merged, origin = expected()
++        return dataflash.analyze(data, merged, origin, {2}, min_span_s=kw.get('min_span_s', 48))
++
++    def params(self, **override):
++        merged, _ = expected()
++        merged.update(override)
++        return merged
++
++    def test_clean_log_passes(self):
++        report = self.analyze(build_log(self.params()))
++        self.assertEqual(report['status'], 'PASS', report['checks'])
++        self.assertEqual(report['vision_rows'], 0)
++        self.assertEqual(report['viso_type'], 1)
++
++    def test_vision_row_fails(self):
++        report = self.analyze(build_log(self.params(), extra=row('VISP', 9_000_000, 1., 2., 3.)))
++        self.assertEqual(report['checks']['zero_vision_rows'], 'FAIL')
++
++    def test_vision_logging_disabled_is_not_a_negative(self):
++        report = self.analyze(build_log(self.params(VISO_TYPE=0)))
++        self.assertEqual(report['checks']['vision_logging_sensitive'], 'FAIL')
++        self.assertEqual(report['checks']['applied_parameters_match'], 'FAIL')
++
++    def test_armed_event_and_arm_state_fail(self):
++        for extra in (row('EV', 5_000_000, 10), row('ARM', 5_000_000, 1)):
++            self.assertEqual(self.analyze(build_log(self.params(), extra=extra))['checks']['never_armed'], 'FAIL')
++
++    def test_disarm_event_is_fine(self):
++        self.assertEqual(self.analyze(build_log(self.params(), extra=row('EV', 5_000_000, 11)))['status'], 'PASS')
++
++    def test_mismatch_and_missing_required(self):
++        bad = self.params(GPS_TYPE=1)
++        self.assertIn('GPS_TYPE', self.analyze(build_log(bad))['mismatched'])
++        missing = self.params()
++        del missing['LOG_DISARMED']
++        report = self.analyze(build_log(missing))
++        self.assertEqual(report['missing_required'], ['LOG_DISARMED'])
++        self.assertEqual(report['checks']['applied_parameters_match'], 'FAIL')
++
++    def test_missing_optional_default_is_reported_not_failed(self):
++        partial = self.params()
++        del partial['SIM_OPOS_LAT']
++        report = self.analyze(build_log(partial))
++        self.assertEqual(report['missing_optional'], ['SIM_OPOS_LAT'])
++        self.assertEqual(report['status'], 'PASS')
++
++    def test_short_span_drops_and_truncation(self):
++        self.assertEqual(self.analyze(build_log(self.params(), span_s=10))['checks']['log_span'], 'FAIL')
++        self.assertEqual(self.analyze(build_log(self.params(), dropped=3))['checks']['log_no_drops'], 'FAIL')
++        truncated = build_log(self.params()) + row('TICK', 99_000_000)[:5]
++        report = self.analyze(truncated)
++        self.assertTrue(report['stats']['truncated_tail'])
++        self.assertEqual(report['status'], 'PASS')
++
++    def test_garbage_bytes_fail_parse_integrity(self):
++        data = build_log(self.params())
++        report = self.analyze(data[:400] + b'\x00\x01\x02' + data[400:])
++        self.assertEqual(report['checks']['log_parsed'], 'FAIL')
++
++    def test_parm_syntax(self):
++        values = dataflash.parse_parm_file('# c\nA 1\nB,2.5 # tail\n\nA\t3\n')
++        self.assertEqual(values, {'A': 3.0, 'B': 2.5})
++        with self.assertRaises(ValueError):
++            dataflash.parse_parm_file('A 1 2\n')
++        with self.assertRaises(ValueError):
++            dataflash.parse_parm_file('A nan\n')
++
++
++# ----------------------------------------------------------------- admission
++
++class AdmissionTests(unittest.TestCase):
++    def setUp(self):
++        self.digest = hashlib.sha256(MANIFEST.read_bytes()).hexdigest()
++
++    def test_externalnav_matches_launcher_and_manifest(self):
++        source = (gate.INTEGRATION / 'launch_phase1.py').read_text()
++        self.assertIn("(INTEGRATION / 'ekf3_dry_run.parm').read_text() + '\\nSERIAL0_PROTOCOL 2\\nLOG_DISARMED 1\\n'", source)
++        manifest = gate.load_manifest(MANIFEST, self.digest)
++        self.assertEqual(hashlib.sha256(gate.externalnav_text().encode()).hexdigest(),
++                         manifest['parameters']['load_order'][-1]['sha256'])
++        self.assertEqual(gate.sha_file(gate.INTEGRATION / 'ekf3_dry_run.parm'),
++                         manifest['parameters']['template_sha256'])
++
++    def test_manifest_digest_required(self):
++        with self.assertRaises(gate.Blocked):
++            gate.load_manifest(MANIFEST, '0' * 64)
++        with self.assertRaises(gate.Blocked):
++            gate.load_manifest(MANIFEST, 'not-a-digest')
++
++    def test_manifest_values(self):
++        manifest = gate.load_manifest(MANIFEST, self.digest)
++        self.assertEqual(manifest['images']['fcu'],
++                         'sha256:9fd0c162fa51496d6456fb52001307e56030bf5ed325755a2797e5661435784a')
++        self.assertEqual(manifest['e1']['services'], list(gate.SERVICES))
++
++    def approval(self, tmp, **override):
++        record = dict(scope='E1', profile='AMD64-R1', commit='a' * 40, manifest_sha256=self.digest,
++                      approved_by='Owner', reviewed_by='Reviewer', reference='DEC-1',
++                      valid_until='2026-12-31', max_runs=3)
++        record.update(override)
++        path = Path(tmp) / 'approval.json'
++        path.write_text(json.dumps(record))
++        return path
++
++    def check(self, path):
++        return gate.check_approval(path, commit='a' * 40, manifest_sha=self.digest, today=date(2026, 12, 7))
++
++    def test_approval_binding(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            self.assertEqual(self.check(self.approval(tmp))['reference'], 'DEC-1')
++            for bad in (dict(commit='b' * 40), dict(manifest_sha256='0' * 64), dict(scope='E2'),
++                        dict(valid_until='2026-12-01'), dict(reviewed_by='Owner'), dict(reference=''),
++                        dict(max_runs=0), dict(valid_until='soon')):
++                with self.subTest(bad=bad), self.assertRaises(gate.Blocked):
++                    self.check(self.approval(tmp, **bad))
++        with self.assertRaises(gate.Blocked):
++            gate.check_approval(None, commit='a' * 40, manifest_sha=self.digest)
++
++    def test_run_budget(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            runs = Path(tmp)
++            for index, value in enumerate(('x', 'x', 'y')):
++                (runs / str(index)).mkdir()
++                (runs / str(index) / 'E1_PLAN.json').write_text(json.dumps(dict(approval_sha256=value)))
++            self.assertEqual(gate.runs_used('x', runs), 2)
++            self.assertEqual(gate.runs_used('z', runs), 0)
++
++    def test_dirty_tree_blocks(self):
++        def fake(cmd, **_):
++            return ' M integration/launch_phase1.py\n' if cmd[1] == 'status' else 'x\n'
++        with self.assertRaises(gate.Blocked):
++            gate.git_identity(fake)
++
++    def test_execute_without_approval_blocks_before_docker(self):
++        with patch.object(gate, 'git_identity', return_value=dict(commit='a' * 40, tree='t', branch='b')), \
++             patch.object(gate.sys, 'platform', 'linux'), \
++             patch.object(gate, 'prepare') as prepare, \
++             patch.object(gate.subprocess, 'run') as run:
++            code = gate.main(['--run-id', '20261207-e1a', '--manifest-sha256', self.digest,
++                              '--runtime-candidate', '/nonexistent.json', '--execute'])
++        self.assertEqual(code, 2)
++        prepare.assert_not_called()
++        run.assert_not_called()
++
++    def test_run_id(self):
++        self.assertEqual(gate.validate_run_id('20261207-e1a'), '20261207-e1a')
++        with self.assertRaises(ValueError):
++            gate.validate_run_id('20261207-check1')
++
++
++# ----------------------------------------------------------------- runtime evidence parsing
++
++RUN = Path('/srv/repo/integration/linux_gpu_runs/20261207-e1a')
++PLAN = dict(run_id='20261207-e1a', project='gnss-phase1-integrated-20261207-e1a',
++            network='gnss-p1-integrated-20261207-e1a',
++            names={'physics': 'gnss-p1-physics-20261207-e1a', 'fcu': 'gnss-p1-fcu-20261207-e1a'})
++
++
++def records(manifest):
++    def mounts(extra=()):
++        base = [dict(Type='bind', Source=str(gate.INTEGRATION), Destination='/opt/integration', RW=False),
++                dict(Type='bind', Source=str(RUN), Destination='/run/integration', RW=True),
++                dict(Type='bind', Source=str(RUN / 'artifacts/vio'), Destination='/opt/vio', RW=False)]
++        return base + list(extra)
++    egl = manifest['host']['egl_vendor_file']
++    physics = dict(Id='p' * 64, Name='/' + PLAN['names']['physics'], Image=manifest['images']['physics'],
++                   State=dict(Running=True), Config=dict(Labels={'com.docker.compose.project': PLAN['project']}),
++                   HostConfig=dict(RestartPolicy=dict(Name='no'), NetworkMode=PLAN['network'],
++                                   DeviceRequests=[dict(Count=-1, Capabilities=[['gpu']])]),
++                   NetworkSettings=dict(Networks={PLAN['network']: {}}),
++                   Mounts=mounts([dict(Type='bind', Source=egl, Destination=egl, RW=False)]))
++    fcu = dict(Id='f' * 64, Name='/' + PLAN['names']['fcu'], Image=manifest['images']['fcu'],
++               State=dict(Running=True), Config=dict(Labels={'com.docker.compose.project': PLAN['project']}),
++               HostConfig=dict(RestartPolicy=dict(Name='no'), NetworkMode='container:' + 'p' * 64),
++               NetworkSettings=dict(Networks={}), Mounts=mounts())
++    network = dict(Name=PLAN['network'], Internal=True, Containers={'p' * 64: {}})
++    return [physics, fcu], network
++
++
++class RuntimeParsingTests(unittest.TestCase):
++    def setUp(self):
++        self.manifest = gate.load_manifest(MANIFEST, hashlib.sha256(MANIFEST.read_bytes()).hexdigest())
++
++    def test_isolation_pass_and_violations(self):
++        rows, network = records(self.manifest)
++        self.assertEqual(gate.check_isolation(rows, network, PLAN, self.manifest, RUN), [])
++        cases = {
++            'ports': lambda r, n: r[0]['HostConfig'].update(PortBindings={'5760/tcp': [{}]}),
++            'image': lambda r, n: r[1].update(Image='sha256:' + '0' * 64),
++            'external': lambda r, n: n.update(Internal=False),
++            'foreign': lambda r, n: n['Containers'].update({'x' * 64: {}}),
++            'rw': lambda r, n: r[1]['Mounts'][0].update(RW=True),
++            'extra mount': lambda r, n: r[1]['Mounts'].append(dict(Type='bind', Source='/dev', Destination='/dev', RW=True)),
++            'privileged': lambda r, n: r[1]['HostConfig'].update(Privileged=True),
++            'gpu on fcu': lambda r, n: r[1]['HostConfig'].update(DeviceRequests=[dict(Count=1)]),
++            'netns': lambda r, n: r[1]['HostConfig'].update(NetworkMode='bridge'),
++            'restart': lambda r, n: r[0]['HostConfig'].update(RestartPolicy=dict(Name='always')),
++        }
++        for label, mutate in cases.items():
++            rows, network = records(self.manifest)
++            mutate(rows, network)
++            with self.subTest(label):
++                self.assertTrue(gate.check_isolation(rows, network, PLAN, self.manifest, RUN))
++
++    def live_text(self, order=None, exe=None):
++        order = order or [p['path'] for p in self.manifest['parameters']['load_order']]
++        lines = ['### exe_sha', (exe or self.manifest['firmware']['sha256']) + '  /proc/1/exe',
++                 '### exe_link', '/run/integration/artifacts/arducopter', '### cmdline',
++                 '/run/integration/artifacts/arducopter', '--model', 'JSON', '--defaults', ','.join(order),
++                 '--serial0', 'tcp:5760', '', '### stat',
++                 '1 (arducopter) S 0 1 1 0 -1 4194560 1 0 0 0 0 0 0 0 20 0 3 0 777 1 1',
++                 '### maps', '/run/integration/artifacts/arducopter', '/usr/lib/x86_64-linux-gnu/libc.so.6',
++                 '### param_sha']
++        lines += ['%s  %s' % (p['sha256'], p['path']) for p in self.manifest['parameters']['load_order']]
++        return '\n'.join(lines) + '\n'
++
++    def test_live_identity(self):
++        live = gate.parse_live_identity(self.live_text())
++        self.assertEqual(live['pid1_starttime'], '777')
++        self.assertEqual(gate.check_live_identity(live, self.manifest), [])
++        order = [p['path'] for p in self.manifest['parameters']['load_order']]
++        bad = gate.parse_live_identity(self.live_text(order=list(reversed(order))))
++        self.assertTrue(gate.check_live_identity(bad, self.manifest))
++        bad = gate.parse_live_identity(self.live_text(exe='0' * 64))
++        self.assertTrue(gate.check_live_identity(bad, self.manifest))
++
++    def test_socket_parse(self):
++        text = ('  sl  local_address rem_address   st\n'
++                '   0: 0100007F:1680 00000000:0000 0A\n'      # LISTEN 5760
++                '   1: 0100007F:1680 0100007F:9C40 01\n'      # ESTABLISHED 5760
++                '   2: 0100007F:1682 0100007F:9C41 01\n')     # ESTABLISHED 5762
++        self.assertEqual(gate.established_on_fcu_ports(text), {5760: 1, 5762: 1, 5763: 0})
++
++    def test_verdict(self):
++        self.assertEqual(gate.verdict(dict(a='PASS', b='PASS')), ('PASS', 0))
++        self.assertEqual(gate.verdict(dict(a='PASS', b='NOT TESTED')), ('NOT TESTED', 2))
++        self.assertEqual(gate.verdict(dict(a='FAIL', b='NOT TESTED')), ('FAIL', 1))
++
++
++class FcuStateTests(unittest.TestCase):
++    """analyse_fcu_state on a synthetic run directory."""
++
++    def run_dir(self, tmp, log):
++        manifest = copy.deepcopy(gate.load_manifest(MANIFEST, hashlib.sha256(MANIFEST.read_bytes()).hexdigest()))
++        run = Path(tmp)
++        (run / 'evidence').mkdir()
++        (run / 'artifacts').mkdir()
++        (run / 'state/fcu/logs').mkdir(parents=True)
++        for item, text in zip(manifest['parameters']['load_order'], EXPECTED_TEXTS):
++            item['sha256'] = hashlib.sha256(text.encode()).hexdigest()
++        for item, text in zip(manifest['parameters']['load_order'][:2], EXPECTED_TEXTS):
++            (run / 'evidence' / ('param-' + Path(item['path']).stem + '.txt')).write_text(text)
++        (run / 'artifacts/externalnav.parm').write_text(EXPECTED_TEXTS[2])
++        if log is not None:
++            (run / 'state/fcu/logs/00000001.BIN').write_bytes(log)
++        return run, manifest
++
++    def criteria(self):
++        return {'E1.4_parameters_applied': 'NOT TESTED', 'E1.6_disarmed_heartbeat': 'PASS',
++                'E1.7_zero_vision_ingress': 'NOT TESTED'}
++
++    def test_clean_state(self):
++        merged, _ = expected()
++        with tempfile.TemporaryDirectory() as tmp:
++            run, manifest = self.run_dir(tmp, build_log(merged))
++            result, criteria = dict(errors=[]), self.criteria()
++            gate.analyse_fcu_state(run, manifest, result, criteria)
++        self.assertEqual(criteria['E1.4_parameters_applied'], 'PASS')
++        self.assertEqual(criteria['E1.7_zero_vision_ingress'], 'PASS')
++        self.assertIn('logs/00000001.BIN', result['fcu_state_after'])
++
++    def test_vision_and_arming_fail(self):
++        merged, _ = expected()
++        with tempfile.TemporaryDirectory() as tmp:
++            run, manifest = self.run_dir(tmp, build_log(merged, extra=row('VISP', 9_000_000, 1., 2., 3.) +
++                                                         row('EV', 9_500_000, 10)))
++            result, criteria = dict(errors=[]), self.criteria()
++            gate.analyse_fcu_state(run, manifest, result, criteria)
++        self.assertEqual(criteria['E1.7_zero_vision_ingress'], 'FAIL')
++        self.assertEqual(criteria['E1.6_disarmed_heartbeat'], 'FAIL')
++
++    def test_incomplete_witness_stays_not_tested(self):
++        merged, _ = expected()
++        with tempfile.TemporaryDirectory() as tmp:
++            run, manifest = self.run_dir(tmp, build_log(merged, span_s=5))
++            result, criteria = dict(errors=[]), self.criteria()
++            gate.analyse_fcu_state(run, manifest, result, criteria)
++        self.assertEqual(criteria['E1.7_zero_vision_ingress'], 'NOT TESTED')
++        self.assertEqual(criteria['E1.4_parameters_applied'], 'NOT TESTED')
++
++    def test_missing_log(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            run, manifest = self.run_dir(tmp, None)
++            result, criteria = dict(errors=[]), self.criteria()
++            gate.analyse_fcu_state(run, manifest, result, criteria)
++        self.assertEqual(criteria['E1.7_zero_vision_ingress'], 'NOT TESTED')
++        self.assertTrue(result['errors'])
++
++
++if __name__ == '__main__':
++    unittest.main()

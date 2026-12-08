@@ -1,0 +1,32 @@
+test_approval_binding (test_e1_gate.AdmissionTests.test_approval_binding) ... ok
+test_dirty_tree_blocks (test_e1_gate.AdmissionTests.test_dirty_tree_blocks) ... ok
+test_execute_without_approval_blocks_before_docker (test_e1_gate.AdmissionTests.test_execute_without_approval_blocks_before_docker) ... E1 BLOCKED before start: --execute requires --approval (see E1_APPROVAL.template.json)
+ok
+test_externalnav_matches_launcher_and_manifest (test_e1_gate.AdmissionTests.test_externalnav_matches_launcher_and_manifest) ... ok
+test_manifest_digest_required (test_e1_gate.AdmissionTests.test_manifest_digest_required) ... ok
+test_manifest_values (test_e1_gate.AdmissionTests.test_manifest_values) ... ok
+test_run_budget (test_e1_gate.AdmissionTests.test_run_budget) ... ok
+test_run_id (test_e1_gate.AdmissionTests.test_run_id) ... ok
+test_armed_event_and_arm_state_fail (test_e1_gate.DataflashTests.test_armed_event_and_arm_state_fail) ... ok
+test_clean_log_passes (test_e1_gate.DataflashTests.test_clean_log_passes) ... ok
+test_disarm_event_is_fine (test_e1_gate.DataflashTests.test_disarm_event_is_fine) ... ok
+test_garbage_bytes_fail_parse_integrity (test_e1_gate.DataflashTests.test_garbage_bytes_fail_parse_integrity) ... ok
+test_mismatch_and_missing_required (test_e1_gate.DataflashTests.test_mismatch_and_missing_required) ... ok
+test_missing_optional_default_is_reported_not_failed (test_e1_gate.DataflashTests.test_missing_optional_default_is_reported_not_failed) ... ok
+test_parm_syntax (test_e1_gate.DataflashTests.test_parm_syntax) ... ok
+test_short_span_drops_and_truncation (test_e1_gate.DataflashTests.test_short_span_drops_and_truncation) ... ok
+test_vision_logging_disabled_is_not_a_negative (test_e1_gate.DataflashTests.test_vision_logging_disabled_is_not_a_negative) ... ok
+test_vision_row_fails (test_e1_gate.DataflashTests.test_vision_row_fails) ... ok
+test_clean_state (test_e1_gate.FcuStateTests.test_clean_state) ... ok
+test_incomplete_witness_stays_not_tested (test_e1_gate.FcuStateTests.test_incomplete_witness_stays_not_tested) ... ok
+test_missing_log (test_e1_gate.FcuStateTests.test_missing_log) ... ok
+test_vision_and_arming_fail (test_e1_gate.FcuStateTests.test_vision_and_arming_fail) ... ok
+test_isolation_pass_and_violations (test_e1_gate.RuntimeParsingTests.test_isolation_pass_and_violations) ... ok
+test_live_identity (test_e1_gate.RuntimeParsingTests.test_live_identity) ... ok
+test_socket_parse (test_e1_gate.RuntimeParsingTests.test_socket_parse) ... ok
+test_verdict (test_e1_gate.RuntimeParsingTests.test_verdict) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 0.023s
+
+OK

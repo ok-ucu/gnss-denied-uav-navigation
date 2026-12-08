@@ -1,0 +1,15 @@
+/home/solomiia/visual/phase1-recovery-699fb03.BuQxr8/runtime-candidate/candidate.json
+{'architecture': 'amd64', 'images': {'physics': 'sha256:1653eb3241db282628fab9a528328aede57d556c0f16bdaa3e0d7ef3c49faed9', 'fcu': 'sha256:8195bb92e1c8b997f046799ed862d154adb56e5733b2a2cdf859fe968dd987d0', 'transport': 'sha256:eeba41819880d63018915092d383c5fc6d0a327ec7d230ebe349669975685aaf'}, 'firmware_sha256': 'd8c8aa1126156c7c124fddb0dc0908704e0b9779a5b9fc5e40d24fa39b5f0d36', 'overlay_sha256': '0439624d0179d51e9f1996e9defafffd8790881d31057caf4ce2787450b77f83', 'runtime_admitted': False, 'execution_allowed': False, 'forwarding_enabled': False}
+arducopter amd64 d8c8aa1126156c7c124fddb0dc0908704e0b9779a5b9fc5e40d24fa39b5f0d36 digest_matches= True
+libgnss_mavros_time_patch.so amd64 0439624d0179d51e9f1996e9defafffd8790881d31057caf4ce2787450b77f83 digest_matches= True
+verify_builds PASS; artifact provenance only True True
+/home/solomiia/visual/phase1-linux-validated.vjmidm/source/integration/linux_gpu_runs/verified-linux-candidate/candidate.json
+{'architecture': 'amd64', 'images': {'physics': 'sha256:1653eb3241db282628fab9a528328aede57d556c0f16bdaa3e0d7ef3c49faed9', 'fcu': 'sha256:8195bb92e1c8b997f046799ed862d154adb56e5733b2a2cdf859fe968dd987d0', 'transport': 'sha256:eeba41819880d63018915092d383c5fc6d0a327ec7d230ebe349669975685aaf'}, 'firmware_sha256': 'd8c8aa1126156c7c124fddb0dc0908704e0b9779a5b9fc5e40d24fa39b5f0d36', 'overlay_sha256': '0439624d0179d51e9f1996e9defafffd8790881d31057caf4ce2787450b77f83', 'runtime_admitted': False, 'execution_allowed': False, 'forwarding_enabled': False}
+arducopter amd64 d8c8aa1126156c7c124fddb0dc0908704e0b9779a5b9fc5e40d24fa39b5f0d36 digest_matches= True
+libgnss_mavros_time_patch.so amd64 0439624d0179d51e9f1996e9defafffd8790881d31057caf4ce2787450b77f83 digest_matches= True
+verify_builds PASS; artifact provenance only True True
+/home/solomiia/visual/phase1-linux-validated.vjmidm/phase1-split-roots.eB1aIX/candidate-root/candidate.json
+{'architecture': 'amd64', 'images': {'physics': 'sha256:1653eb3241db282628fab9a528328aede57d556c0f16bdaa3e0d7ef3c49faed9', 'fcu': 'sha256:8195bb92e1c8b997f046799ed862d154adb56e5733b2a2cdf859fe968dd987d0', 'transport': 'sha256:eeba41819880d63018915092d383c5fc6d0a327ec7d230ebe349669975685aaf'}, 'firmware_sha256': 'd8c8aa1126156c7c124fddb0dc0908704e0b9779a5b9fc5e40d24fa39b5f0d36', 'overlay_sha256': '0439624d0179d51e9f1996e9defafffd8790881d31057caf4ce2787450b77f83', 'runtime_admitted': False, 'execution_allowed': False, 'forwarding_enabled': False}
+arducopter amd64 d8c8aa1126156c7c124fddb0dc0908704e0b9779a5b9fc5e40d24fa39b5f0d36 digest_matches= True
+libgnss_mavros_time_patch.so amd64 0439624d0179d51e9f1996e9defafffd8790881d31057caf4ce2787450b77f83 digest_matches= True
+verify_builds PASS; artifact provenance only True True

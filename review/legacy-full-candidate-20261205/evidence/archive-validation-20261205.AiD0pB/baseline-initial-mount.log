@@ -1,0 +1,130 @@
+Python 3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]
+1.26.4 4.6.0
+fatal: failed to stat '/tmp/tmp.hoKTvcgi89/baseline': Permission denied
+ABSENT test_runtime_gc
+test_isolated_imu (unittest.loader._FailedTest.test_isolated_imu) ... ERROR
+test_vio_backlog (unittest.loader._FailedTest.test_vio_backlog) ... ERROR
+test_vio_sensor_capture (unittest.loader._FailedTest.test_vio_sensor_capture) ... ERROR
+test_vio_source_probe (unittest.loader._FailedTest.test_vio_source_probe) ... ERROR
+test_source_runtime (unittest.loader._FailedTest.test_source_runtime) ... ERROR
+test_vio_quality_gate (unittest.loader._FailedTest.test_vio_quality_gate) ... ERROR
+test_stage_latency (unittest.loader._FailedTest.test_stage_latency) ... ERROR
+test_heartbeat_witness (unittest.loader._FailedTest.test_heartbeat_witness) ... ERROR
+test_ros_source_bootstrap (unittest.loader._FailedTest.test_ros_source_bootstrap) ... ERROR
+test_source_cleanup (unittest.loader._FailedTest.test_source_cleanup) ... ERROR
+
+======================================================================
+ERROR: test_isolated_imu (unittest.loader._FailedTest.test_isolated_imu)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_isolated_imu
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/unittest/loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'test_isolated_imu'
+
+
+======================================================================
+ERROR: test_vio_backlog (unittest.loader._FailedTest.test_vio_backlog)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_vio_backlog
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/unittest/loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'test_vio_backlog'
+
+
+======================================================================
+ERROR: test_vio_sensor_capture (unittest.loader._FailedTest.test_vio_sensor_capture)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_vio_sensor_capture
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/unittest/loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'test_vio_sensor_capture'
+
+
+======================================================================
+ERROR: test_vio_source_probe (unittest.loader._FailedTest.test_vio_source_probe)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_vio_source_probe
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/unittest/loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'test_vio_source_probe'
+
+
+======================================================================
+ERROR: test_source_runtime (unittest.loader._FailedTest.test_source_runtime)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_source_runtime
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/unittest/loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'test_source_runtime'
+
+
+======================================================================
+ERROR: test_vio_quality_gate (unittest.loader._FailedTest.test_vio_quality_gate)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_vio_quality_gate
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/unittest/loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'test_vio_quality_gate'
+
+
+======================================================================
+ERROR: test_stage_latency (unittest.loader._FailedTest.test_stage_latency)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_stage_latency
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/unittest/loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'test_stage_latency'
+
+
+======================================================================
+ERROR: test_heartbeat_witness (unittest.loader._FailedTest.test_heartbeat_witness)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_heartbeat_witness
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/unittest/loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'test_heartbeat_witness'
+
+
+======================================================================
+ERROR: test_ros_source_bootstrap (unittest.loader._FailedTest.test_ros_source_bootstrap)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_ros_source_bootstrap
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/unittest/loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'test_ros_source_bootstrap'
+
+
+======================================================================
+ERROR: test_source_cleanup (unittest.loader._FailedTest.test_source_cleanup)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_source_cleanup
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/unittest/loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'test_source_cleanup'
+
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.001s
+
+FAILED (errors=10)
+exit=1

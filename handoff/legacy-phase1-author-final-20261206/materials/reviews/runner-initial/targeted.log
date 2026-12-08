@@ -1,0 +1,12 @@
+test_lost_create_reply_removes_verified_resource (test_run_isolated.RunnerTests.test_lost_create_reply_removes_verified_resource) ... ok
+test_readiness_timeout_still_cleans_up (test_run_isolated.RunnerTests.test_readiness_timeout_still_cleans_up) ... ok
+test_source_mismatch_precedes_docker (test_run_isolated.RunnerTests.test_source_mismatch_precedes_docker) ... ok
+test_stop_timeout_can_remove_owned_resource_but_cleanup_fails (test_run_isolated.RunnerTests.test_stop_timeout_can_remove_owned_resource_but_cleanup_fails) ... ok
+test_timeout_and_streams_preserved (test_run_isolated.RunnerTests.test_timeout_and_streams_preserved) ... ok
+test_unconfirmed_create_is_not_pass (test_run_isolated.RunnerTests.test_unconfirmed_create_is_not_pass) ... ok
+test_unknown_ownership_never_removes_resource (test_run_isolated.RunnerTests.test_unknown_ownership_never_removes_resource) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.508s
+
+OK

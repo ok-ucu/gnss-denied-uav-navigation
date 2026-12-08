@@ -1,0 +1,45 @@
++++ hostname
+++ docker run -d --init --pull=never --network none --name legacy-gui-demo-20261205-visual --hostname solomiia-HP-ZBook-Studio-G7-Mobile-Workstation --gpus all -e NVIDIA_DRIVER_CAPABILITIES=graphics,utility,display -e DISPLAY -e XAUTHORITY=/tmp/demo.xauth -e QT_QPA_PLATFORM=xcb -e QT_X11_NO_MITSHM=1 -e GZ_PARTITION=legacy-gui-demo-20261205-visual --mount type=bind,src=/tmp/.X11-unix,dst=/tmp/.X11-unix,readonly --mount type=bind,src=<XAUTH_TMP>/client,dst=/tmp/demo.xauth,readonly --mount type=bind,src=<OPERATOR_HOME>/visual/legacy-gazebo-gui-demo-20261205.LGDers/visual-retry/camera_world.sdf,dst=/demo/camera_world.sdf,readonly --entrypoint /bin/bash sha256:1653eb3241db282628fab9a528328aede57d556c0f16bdaa3e0d7ef3c49faed9 -lc 'set -e; source /opt/ros/jazzy/setup.bash; unset LIBGL_ALWAYS_SOFTWARE; exec gz sim -r -v 4 /demo/camera_world.sdf'
++ cid=9f4ca27eb1316c5c19e3094a5f06d59beaaa0e370b881ba3d3c9a954a53df513
++ printf '%s\n' 9f4ca27eb1316c5c19e3094a5f06d59beaaa0e370b881ba3d3c9a954a53df513
++ (( i=0 ))
++ (( i<25 ))
++ xwininfo -root -tree
+++ awk '/"Gazebo Sim".*gz-sim-gui/ {print $1;exit}' <OPERATOR_HOME>/visual/legacy-gazebo-gui-demo-20261205.LGDers/visual-retry/windows.log
++ wid=
++ [[ -n '' ]]
+++ docker inspect --format '{{.State.Running}}' 9f4ca27eb1316c5c19e3094a5f06d59beaaa0e370b881ba3d3c9a954a53df513
++ test true = true
++ sleep 1
++ (( i++ ))
++ (( i<25 ))
++ xwininfo -root -tree
+++ awk '/"Gazebo Sim".*gz-sim-gui/ {print $1;exit}' <OPERATOR_HOME>/visual/legacy-gazebo-gui-demo-20261205.LGDers/visual-retry/windows.log
++ wid=0x1200012
++ [[ -n 0x1200012 ]]
++ xwininfo -id 0x1200012
++ python3 - 0x1200012 <OPERATOR_HOME>/visual/legacy-gazebo-gui-demo-20261205.LGDers/visual-retry/gazebo-window.png
+compositor doesn't support wlr-screencopy-unstable-v1
+Traceback (most recent call last):
+  File "/usr/lib/python3/dist-packages/PIL/ImageGrab.py", line 115, in grab
+    size, data = Image.core.grabscreen_x11(display_name)
+                 ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+OSError: X get_image failed: error 8 (73, 0, 1024)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+  File "/usr/lib/python3/dist-packages/PIL/ImageGrab.py", line 129, in grab
+    im = Image.open(filepath)
+  File "/usr/lib/python3/dist-packages/PIL/Image.py", line 3585, in open
+    raise UnidentifiedImageError(msg)
+PIL.UnidentifiedImageError: cannot identify image file '/tmp/tmpybjnmz_b.png'
++ :
++ break
++ docker inspect --format 'id={{.Id}} image={{.Image}} network={{.HostConfig.NetworkMode}} state={{json .State}} ports={{json .HostConfig.PortBindings}}' 9f4ca27eb1316c5c19e3094a5f06d59beaaa0e370b881ba3d3c9a954a53df513
++ docker logs --timestamps 9f4ca27eb1316c5c19e3094a5f06d59beaaa0e370b881ba3d3c9a954a53df513
++ docker exec 9f4ca27eb1316c5c19e3094a5f06d59beaaa0e370b881ba3d3c9a954a53df513 bash -lc 'source /opt/ros/jazzy/setup.bash; timeout 8 gz model --list'
++ docker exec 9f4ca27eb1316c5c19e3094a5f06d59beaaa0e370b881ba3d3c9a954a53df513 bash -lc 'source /opt/ros/jazzy/setup.bash; timeout 8 gz topic -l'
++ rm -f -- <XAUTH_TMP>/client
++ rmdir -- <XAUTH_TMP>

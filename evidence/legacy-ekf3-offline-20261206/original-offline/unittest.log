@@ -1,0 +1,132 @@
++ git -C /home/solomiia/visual/mavros-jazzy-bootstrap-review-20261206.JFWtYdwL/checkout show -s '--format=%H %T'
+53af62d2ab18964b43306c181766287ddccef1ec a85f34b895d3fd2968d2bae0a87ffa97f2bfc53c
++ python3 -VV
+Python 3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]
++ python3 -B -c 'import importlib.metadata as m; print({n:m.version(n) for n in ("pymavlink","numpy")})'
+{'pymavlink': '2.4.50', 'numpy': '2.5.3'}
++ export PYTHONPATH=/home/solomiia/visual/mavros-jazzy-bootstrap-review-20261206.JFWtYdwL/checkout/integration:/home/solomiia/visual/mavros-jazzy-bootstrap-review-20261206.JFWtYdwL/checkout/integration/tests:/home/solomiia/visual/mavros-jazzy-bootstrap-review-20261206.JFWtYdwL/checkout/integration/../vio:/home/solomiia/visual/mavros-jazzy-bootstrap-review-20261206.JFWtYdwL/checkout/integration/person1_phase2
++ PYTHONPATH=/home/solomiia/visual/mavros-jazzy-bootstrap-review-20261206.JFWtYdwL/checkout/integration:/home/solomiia/visual/mavros-jazzy-bootstrap-review-20261206.JFWtYdwL/checkout/integration/tests:/home/solomiia/visual/mavros-jazzy-bootstrap-review-20261206.JFWtYdwL/checkout/integration/../vio:/home/solomiia/visual/mavros-jazzy-bootstrap-review-20261206.JFWtYdwL/checkout/integration/person1_phase2
++ timeout 120 python3 -B -m unittest -v test_ardupilot_log_parser test_ekf3_bench_analysis test_ekf3_readiness test_live_ekf_analysis test_covariance_experiment test_dataflash_time_adapter test_dataflash_export test_adapter test_vio_frame_bridge test_external_nav test_mavros_contract test_mavros_wire test_permission_deadlines test_fcu_receipt_guard test_reset_safety test_navigation_preflight test_physical_analysis
+test_timestamp_mismatch_and_nonfinite_covariance_are_visible (test_ekf3_bench_analysis.BenchAnalysisTests.test_timestamp_mismatch_and_nonfinite_covariance_are_visible) ... ok
+test_covariance_conservative_diagnostic (test_ekf3_readiness.ReadinessTests.test_covariance_conservative_diagnostic) ... ok
+test_dry_run_cannot_enable_forwarding (test_ekf3_readiness.ReadinessTests.test_dry_run_cannot_enable_forwarding) ... ok
+test_duplicate_nonfinite_and_port_collision (test_ekf3_readiness.ReadinessTests.test_duplicate_nonfinite_and_port_collision) ... ok
+test_negative_timesync_offset_is_not_false_pass (test_ekf3_readiness.ReadinessTests.test_negative_timesync_offset_is_not_false_pass) ... ok
+test_profile_and_version_mismatch (test_ekf3_readiness.ReadinessTests.test_profile_and_version_mismatch) ... ok
+test_rms_and_empty_samples (test_live_ekf_analysis.LiveAnalysisTests.test_rms_and_empty_samples) ... ok
+test_same_error_sequence_in_normal_and_inflated (test_live_ekf_analysis.LiveAnalysisTests.test_same_error_sequence_in_normal_and_inflated) ... ok
+test_velocity_is_position_error_derivative (test_live_ekf_analysis.LiveAnalysisTests.test_velocity_is_position_error_derivative) ... ok
+test_bad_variance_and_duration (test_covariance_experiment.CovarianceTests.test_bad_variance_and_duration) ... ok
+test_layout_and_values (test_covariance_experiment.CovarianceTests.test_layout_and_values) ... ok
+test_wire_v2_roundtrip_when_available (test_covariance_experiment.CovarianceTests.test_wire_v2_roundtrip_when_available) ... ok
+test_four_phases_covariance_counts_and_dropout (test_covariance_experiment.ExperimentTests.test_four_phases_covariance_counts_and_dropout) ... ok
+test_no_duplicate_timestamp_replay (test_covariance_experiment.ExperimentTests.test_no_duplicate_timestamp_replay) ... ok
+test_no_source_or_invalid_source_is_not_success (test_covariance_experiment.ExperimentTests.test_no_source_or_invalid_source_is_not_success) ... ok
+test_partial_send_error_counts_and_flush (test_covariance_experiment.ExperimentTests.test_partial_send_error_counts_and_flush) ... ok
+test_connection_uses_explicit_v2_encoder (test_covariance_experiment.LifecycleTests.test_connection_uses_explicit_v2_encoder) ... ok
+test_main_closes_on_timeout_or_transport_error (test_covariance_experiment.LifecycleTests.test_main_closes_on_timeout_or_transport_error) ... ok
+test_timeout_and_gcs_filter (test_covariance_experiment.LifecycleTests.test_timeout_and_gcs_filter) ... ok
+test_csv_selection_stamp_staleness_and_bad_order (test_covariance_experiment.SourceTests.test_csv_selection_stamp_staleness_and_bad_order) ... ok
+test_telemetry_frames_source_skew_and_age (test_covariance_experiment.SourceTests.test_telemetry_frames_source_skew_and_age) ... ok
+test_dataflash_time_adapter (unittest.loader._FailedTest.test_dataflash_time_adapter) ... ERROR
+test_existing_output_protected (test_dataflash_export.TestDataFlashExport.test_existing_output_protected) ... ok
+test_export_values_and_timestamps (test_dataflash_export.TestDataFlashExport.test_export_values_and_timestamps) ... ok
+test_interrupted_export_cleanup (test_dataflash_export.TestDataFlashExport.test_interrupted_export_cleanup) ... ok
+test_missing_source (test_dataflash_export.TestDataFlashExport.test_missing_source) ... ok
+test_no_gps (test_dataflash_export.TestDataFlashExport.test_no_gps) ... ok
+test_invalid_matrices (test_adapter.CovarianceTests.test_invalid_matrices) ... ok
+test_singular_psd_and_scale_invariance (test_adapter.CovarianceTests.test_singular_psd_and_scale_invariance) ... ok
+test_node_launch_arguments_and_speed_not_denied (test_adapter.LaunchStaticTests.test_node_launch_arguments_and_speed_not_denied) ... ok
+test_body_to_enu_rotation_covariance_and_timestamp (test_adapter.SpeedTests.test_body_to_enu_rotation_covariance_and_timestamp) ... ok
+test_no_invented_velocity_or_covariance (test_adapter.SpeedTests.test_no_invented_velocity_or_covariance) ... ok
+test_normal_inflated_dropout_recovery_scenario (test_adapter.SpeedTests.test_normal_inflated_dropout_recovery_scenario) ... ok
+test_bad_payload_rejected (test_vio_frame_bridge.FrameBridgeTests.test_bad_payload_rejected) ... ok
+test_full_covariance_with_cross_members (test_vio_frame_bridge.FrameBridgeTests.test_full_covariance_with_cross_members) ... ok
+test_guard_duplicates_reset_stale_clock_and_restart (test_vio_frame_bridge.FrameBridgeTests.test_guard_duplicates_reset_stale_clock_and_restart) ... ok
+test_identity_ned_frd_becomes_enu_yaw90 (test_vio_frame_bridge.FrameBridgeTests.test_identity_ned_frd_becomes_enu_yaw90) ... ok
+test_orientation_geometric_invariant_arbitrary_rotations (test_vio_frame_bridge.FrameBridgeTests.test_orientation_geometric_invariant_arbitrary_rotations) ... ok
+test_unknown_angular_legacy_is_explicit_approximation (test_vio_frame_bridge.FrameBridgeTests.test_unknown_angular_legacy_is_explicit_approximation) ... ok
+test_vectors_frames_stamp_and_source_unchanged (test_vio_frame_bridge.FrameBridgeTests.test_vectors_frames_stamp_and_source_unchanged) ... ok
+test_bad_covariance_on_wire (test_external_nav.ExternalNavTests.test_bad_covariance_on_wire) ... ok
+test_capture_clock_reset_and_bad_settings (test_external_nav.ExternalNavTests.test_capture_clock_reset_and_bad_settings) ... ok
+test_covariance_shape_symmetry_psd_and_policy (test_external_nav.ExternalNavTests.test_covariance_shape_symmetry_psd_and_policy) ... ok
+test_dropout_recovery_and_terminal_loss (test_external_nav.ExternalNavTests.test_dropout_recovery_and_terminal_loss) ... ok
+test_irregular_gap_despite_high_average (test_external_nav.ExternalNavTests.test_irregular_gap_despite_high_average) ... ok
+test_low_rate (test_external_nav.ExternalNavTests.test_low_rate) ... ok
+test_mavlink1_and_multiple_sources (test_external_nav.ExternalNavTests.test_mavlink1_and_multiple_sources) ... ok
+test_missing_velocity (test_external_nav.ExternalNavTests.test_missing_velocity) ... ok
+test_raw_no_receiver_timing (test_external_nav.ExternalNavTests.test_raw_no_receiver_timing) ... ok
+test_sender_resets_duplicates_separate_from_arrival (test_external_nav.ExternalNavTests.test_sender_resets_duplicates_separate_from_arrival) ... ok
+test_tlog_and_raw_roundtrip_truncation_crc_and_cli (test_external_nav.ExternalNavTests.test_tlog_and_raw_roundtrip_truncation_crc_and_cli) ... ok
+test_valid_wire_stream (test_external_nav.ExternalNavTests.test_valid_wire_stream) ... ok
+test_bad_age_frames_covariance_and_duplicates (test_mavros_contract.MavrosContractTests.test_bad_age_frames_covariance_and_duplicates) ... ok
+test_bounded_missing_tokens_and_singular_covariance (test_mavros_contract.MavrosContractTests.test_bounded_missing_tokens_and_singular_covariance) ... ok
+test_epoch_exact_join_initial_approval_and_reset_latch (test_mavros_contract.MavrosContractTests.test_epoch_exact_join_initial_approval_and_reset_latch) ... ok
+test_new_session_and_unready_tokens_fail_closed (test_mavros_contract.MavrosContractTests.test_new_session_and_unready_tokens_fail_closed) ... ok
+test_world_speed_covariance_and_same_stamp (test_mavros_contract.MavrosContractTests.test_world_speed_covariance_and_same_stamp) ... ok
+test_bad_relay_data (test_mavros_wire.WireContractTests.test_bad_relay_data) ... ok
+test_pose_ned_frd_and_full_upper_triangle (test_mavros_wire.WireContractTests.test_pose_ned_frd_and_full_upper_triangle) ... ok
+test_speed_world_ned_covariance (test_mavros_wire.WireContractTests.test_speed_world_ned_covariance) ... ok
+test_conversion_expiration_has_no_downstream_measurement (test_permission_deadlines.PermissionDeadlineTests.test_conversion_expiration_has_no_downstream_measurement) ... ok
+test_missing_enqueue_is_not_replaced_by_mapping_log (test_permission_deadlines.PermissionDeadlineTests.test_missing_enqueue_is_not_replaced_by_mapping_log) ... ok
+test_recorded_expiration_does_not_identify_socket_delay (test_permission_deadlines.PermissionDeadlineTests.test_recorded_expiration_does_not_identify_socket_delay) ... ok
+test_unaligned_host_clocks_fail_analysis (test_permission_deadlines.PermissionDeadlineTests.test_unaligned_host_clocks_fail_analysis) ... ok
+test_faults_latch_and_restart (test_fcu_receipt_guard.ReceiptTests.test_faults_latch_and_restart) ... ok
+test_bad_epoch_duplicate_and_corrupt_store (test_reset_safety.ResetSafetyTests.test_bad_epoch_duplicate_and_corrupt_store) ... ok
+test_fcu_plan_requires_full_suite_and_no_reset_leaks (test_reset_safety.ResetSafetyTests.test_fcu_plan_requires_full_suite_and_no_reset_leaks) ... ok
+test_mixed_clock_domain_is_rejected_before_publication (test_reset_safety.ResetSafetyTests.test_mixed_clock_domain_is_rejected_before_publication) ... ok
+test_offset_math_both_signs_and_epoch (test_reset_safety.ResetSafetyTests.test_offset_math_both_signs_and_epoch) ... ok
+test_rate_is_not_a_minimum10_rule (test_reset_safety.ResetSafetyTests.test_rate_is_not_a_minimum10_rule) ... ok
+test_reset_restart_and_explicit_new_reference (test_reset_safety.ResetSafetyTests.test_reset_restart_and_explicit_new_reference) ... ok
+test_restart_without_reset_also_blocks (test_reset_safety.ResetSafetyTests.test_restart_without_reset_also_blocks) ... ok
+test_affine_mapping_and_original_stamp_metadata (test_navigation_preflight.ClockMappingTests.test_affine_mapping_and_original_stamp_metadata) ... ok
+test_drift_jitter_and_large_epoch_numeric_precision (test_navigation_preflight.ClockMappingTests.test_drift_jitter_and_large_epoch_numeric_precision) ... ok
+test_regression_without_time_bound_cannot_authorize (test_navigation_preflight.ClockMappingTests.test_regression_without_time_bound_cannot_authorize) ... ok
+test_reset_pause_stale_future_and_epoch_rejected (test_navigation_preflight.ClockMappingTests.test_reset_pause_stale_future_and_epoch_rejected) ... ok
+test_expiry_and_unapproved_reset_counter_fail_closed (test_navigation_preflight.EgressTests.test_expiry_and_unapproved_reset_counter_fail_closed) ... ok
+test_queued_mavros_packet_revoked_on_latch_and_egress_restart (test_navigation_preflight.EgressTests.test_queued_mavros_packet_revoked_on_latch_and_egress_restart) ... ok
+test_missing_or_fixture_evidence_never_passes_live_preflight (test_navigation_preflight.EvidenceTests.test_missing_or_fixture_evidence_never_passes_live_preflight) ... ok
+test_actual_process_restart_stays_closed (test_navigation_preflight.LifecycleTests.test_actual_process_restart_stays_closed) ... ok
+test_faults_latch_even_after_clock_or_quality_recovers (test_navigation_preflight.LifecycleTests.test_faults_latch_even_after_clock_or_quality_recovers) ... ok
+test_hold_preflight_or_unverified_mapping_cannot_initialize (test_navigation_preflight.LifecycleTests.test_hold_preflight_or_unverified_mapping_cannot_initialize) ... ok
+test_real_conversion_composition_preserves_input_and_maps_pair_once (test_navigation_preflight.LifecycleTests.test_real_conversion_composition_preserves_input_and_maps_pair_once) ... ok
+test_second_writer_is_rejected (test_navigation_preflight.StoreOwnershipTests.test_second_writer_is_rejected) ... ok
+test_dataflash_adapter_and_aiding_not_acceptance_proof (test_physical_analysis.PhysicalAnalysisTests.test_dataflash_adapter_and_aiding_not_acceptance_proof) ... ok
+test_drift_and_rpe_with_known_scale_error (test_physical_analysis.PhysicalAnalysisTests.test_drift_and_rpe_with_known_scale_error) ... ok
+test_dropouts_reported_not_silently_interpolated (test_physical_analysis.PhysicalAnalysisTests.test_dropouts_reported_not_silently_interpolated) ... ok
+test_end_to_end_orientation_proof_is_bound_to_sources_and_exact_times (test_physical_analysis.PhysicalAnalysisTests.test_end_to_end_orientation_proof_is_bound_to_sources_and_exact_times) ... ok
+test_full_reference_path_21_m_not_1_m_and_gaps_are_explicit (test_physical_analysis.PhysicalAnalysisTests.test_full_reference_path_21_m_not_1_m_and_gaps_are_explicit) ... ok
+test_gps_requires_datum_and_is_not_automatically_gt (test_physical_analysis.PhysicalAnalysisTests.test_gps_requires_datum_and_is_not_automatically_gt) ... ok
+test_integer_nanoseconds_preserved_in_validation_alignment_and_iso (test_physical_analysis.PhysicalAnalysisTests.test_integer_nanoseconds_preserved_in_validation_alignment_and_iso) ... ok
+test_json_csv_outputs_and_portable_input_proof (test_physical_analysis.PhysicalAnalysisTests.test_json_csv_outputs_and_portable_input_proof) ... ok
+test_known_ate_and_translation_rpe_no_hidden_alignment (test_physical_analysis.PhysicalAnalysisTests.test_known_ate_and_translation_rpe_no_hidden_alignment) ... ok
+test_latency_exact_boundaries_no_fcu_or_wire_inference (test_physical_analysis.PhysicalAnalysisTests.test_latency_exact_boundaries_no_fcu_or_wire_inference) ... ok
+test_latency_file_requires_hashed_clock_proof (test_physical_analysis.PhysicalAnalysisTests.test_latency_file_requires_hashed_clock_proof) ... ok
+test_missing_unreviewed_or_corrupt_clock_proof_never_passes (test_physical_analysis.PhysicalAnalysisTests.test_missing_unreviewed_or_corrupt_clock_proof_never_passes) ... ok
+test_origin_mismatch_refuses_no_yaw_or_scale_fitting (test_physical_analysis.PhysicalAnalysisTests.test_origin_mismatch_refuses_no_yaw_or_scale_fitting) ... ok
+test_partial_json_and_missing_files_fail (test_physical_analysis.PhysicalAnalysisTests.test_partial_json_and_missing_files_fail) ... ok
+test_plot_uses_only_supplied_data_if_matplotlib_available (test_physical_analysis.PhysicalAnalysisTests.test_plot_uses_only_supplied_data_if_matplotlib_available) ... /home/solomiia/.config/matplotlib is not a writable directory
+Matplotlib created a temporary cache directory at /tmp/matplotlib-7hrwskq0 because there was an issue with the default path (/home/solomiia/.config/matplotlib); it is highly recommended to set the MPLCONFIGDIR environment variable to a writable directory, in particular to speed up the import of Matplotlib and to better support multiprocessing.
+ok
+test_raw_order_resets_duplicate_nan_and_wrong_time_unit (test_physical_analysis.PhysicalAnalysisTests.test_raw_order_resets_duplicate_nan_and_wrong_time_unit) ... ok
+test_raw_pi_logs_preserve_session_stamps_and_no_unready_publications (test_physical_analysis.PhysicalAnalysisTests.test_raw_pi_logs_preserve_session_stamps_and_no_unready_publications) ... ok
+test_reused_legacy_rmse_finite_settings_and_no_clock_assumptions (test_physical_analysis.PhysicalAnalysisTests.test_reused_legacy_rmse_finite_settings_and_no_clock_assumptions) ... ok
+test_standard_rpe_detects_constant_90_degree_orientation_error (test_physical_analysis.PhysicalAnalysisTests.test_standard_rpe_detects_constant_90_degree_orientation_error) ... ok
+
+======================================================================
+ERROR: test_dataflash_time_adapter (unittest.loader._FailedTest.test_dataflash_time_adapter)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_dataflash_time_adapter
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/unittest/loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+  File "/home/solomiia/visual/mavros-jazzy-bootstrap-review-20261206.JFWtYdwL/checkout/integration/tests/test_dataflash_time_adapter.py", line 5, in <module>
+    import pytest
+ModuleNotFoundError: No module named 'pytest'
+
+
+----------------------------------------------------------------------
+Ran 103 tests in 2.145s
+
+FAILED (errors=1)
+exit=1

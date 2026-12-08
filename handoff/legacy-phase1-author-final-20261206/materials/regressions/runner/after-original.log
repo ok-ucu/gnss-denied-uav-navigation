@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/home/solomiia/visual/e1-runner-review-fixes.jR8uzz1m/reproduce.py", line 85, in <module>
+    create_options()
+    ~~~~~~~~~~~~~~^^
+  File "/home/solomiia/visual/e1-runner-review-fixes.jR8uzz1m/reproduce.py", line 30, in create_options
+    assert create[:2] == ('docker', 'create') and '--no-healthcheck' not in create
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+original_reproducer_exit=1

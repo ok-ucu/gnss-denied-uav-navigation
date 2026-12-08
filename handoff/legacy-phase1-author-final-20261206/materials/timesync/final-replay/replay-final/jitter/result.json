@@ -1,0 +1,774 @@
+{
+  "header_only_offset_ns": 0,
+  "clock_domain_status": "PASS",
+  "patched_overlay": true,
+  "domain_offset_ns": 0,
+  "jitter_ms": 6.0,
+  "drift_ppm": 0,
+  "offset_errors_ns": [
+    -5000000,
+    0,
+    -5000000,
+    0,
+    0,
+    -5000000,
+    -5000000,
+    0,
+    0,
+    0,
+    -5000000,
+    0,
+    0,
+    -5000000,
+    0,
+    0,
+    0,
+    0,
+    -5000000,
+    0,
+    0,
+    0,
+    -5000000,
+    0,
+    0,
+    -5000000,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    -5000000,
+    0,
+    0,
+    0,
+    -5000000,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "reset_events": [],
+  "mode": "MAVLINK",
+  "scope": "RECORDED ROS replay, artificial TIMESYNC peer clock; NOT FCU synchronization proof",
+  "sent_counts": {
+    "pose": 20,
+    "speed": 20
+  },
+  "wire_counts": {
+    "pose": 20,
+    "speed": 20
+  },
+  "timestamps_unchanged": true,
+  "reset_counters": [
+    0
+  ],
+  "timesync_responses": 54,
+  "timesync_statuses": [
+    {
+      "header": {
+        "stamp": {
+          "sec": 19247,
+          "nanosec": 971000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19248971000000,
+      "observed_offset_ns": -1005000000,
+      "estimated_offset_ns": -19248831000000,
+      "round_trip_time_ms": 10.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19248,
+          "nanosec": 91000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19249091000000,
+      "observed_offset_ns": -1000000000,
+      "estimated_offset_ns": -18392738392731,
+      "round_trip_time_ms": 0.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19248,
+          "nanosec": 161000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19249161000000,
+      "observed_offset_ns": -1005000000,
+      "estimated_offset_ns": -18392738392731,
+      "round_trip_time_ms": 10.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19248,
+          "nanosec": 211000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19249211000000,
+      "observed_offset_ns": -1000000000,
+      "estimated_offset_ns": -17681504903146,
+      "round_trip_time_ms": 0.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19248,
+          "nanosec": 281000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19249281000000,
+      "observed_offset_ns": -1000000000,
+      "estimated_offset_ns": -17174750237772,
+      "round_trip_time_ms": 0.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19248,
+          "nanosec": 341000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19249341000000,
+      "observed_offset_ns": -1005000000,
+      "estimated_offset_ns": -17174750237772,
+      "round_trip_time_ms": 10.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19248,
+          "nanosec": 401000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19249401000000,
+      "observed_offset_ns": -1005000000,
+      "estimated_offset_ns": -17174750237772,
+      "round_trip_time_ms": 10.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19248,
+          "nanosec": 471000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19249471000000,
+      "observed_offset_ns": -1000000000,
+      "estimated_offset_ns": -16940728057601,
+      "round_trip_time_ms": 0.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19248,
+          "nanosec": 531000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19249531000000,
+      "observed_offset_ns": -1000000000,
+      "estimated_offset_ns": -16940728057601,
+      "round_trip_time_ms": 0.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19248,
+          "nanosec": 591000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19249591000000,
+      "observed_offset_ns": -1000000000,
+      "estimated_offset_ns": -16940728057601,
+      "round_trip_time_ms": 0.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19248,
+          "nanosec": 661000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19249661000000,
+      "observed_offset_ns": -1005000000,
+      "estimated_offset_ns": -16940728057601,
+      "round_trip_time_ms": 10.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19248,
+          "nanosec": 711000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19249711000000,
+      "observed_offset_ns": -1000000000,
+      "estimated_offset_ns": -16940728057601,
+      "round_trip_time_ms": 0.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19248,
+          "nanosec": 781000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19249781000000,
+      "observed_offset_ns": -1000000000,
+      "estimated_offset_ns": -16940728057601,
+      "round_trip_time_ms": 0.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19248,
+          "nanosec": 851000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19249851000000,
+      "observed_offset_ns": -1005000000,
+      "estimated_offset_ns": -16940728057601,
+      "round_trip_time_ms": 10.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19248,
+          "nanosec": 901000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19249901000000,
+      "observed_offset_ns": -1000000000,
+      "estimated_offset_ns": -16940728057601,
+      "round_trip_time_ms": 0.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19248,
+          "nanosec": 971000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19249971000000,
+      "observed_offset_ns": -1000000000,
+      "estimated_offset_ns": -16940728057601,
+      "round_trip_time_ms": 0.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19249,
+          "nanosec": 41000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19250041000000,
+      "observed_offset_ns": -1000000000,
+      "estimated_offset_ns": -16940728057601,
+      "round_trip_time_ms": 0.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19249,
+          "nanosec": 91000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19250091000000,
+      "observed_offset_ns": -1000000000,
+      "estimated_offset_ns": -16940728057601,
+      "round_trip_time_ms": 0.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19249,
+          "nanosec": 171000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19250171000000,
+      "observed_offset_ns": -1005000000,
+      "estimated_offset_ns": -16940728057601,
+      "round_trip_time_ms": 10.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19249,
+          "nanosec": 231000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19250231000000,
+      "observed_offset_ns": -1000000000,
+      "estimated_offset_ns": -16940728057601,
+      "round_trip_time_ms": 0.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19249,
+          "nanosec": 291000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19250291000000,
+      "observed_offset_ns": -1000000000,
+      "estimated_offset_ns": -16940728057601,
+      "round_trip_time_ms": 0.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19249,
+          "nanosec": 361000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19250361000000,
+      "observed_offset_ns": -1000000000,
+      "estimated_offset_ns": 0,
+      "round_trip_time_ms": 0.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19249,
+          "nanosec": 431000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19250431000000,
+      "observed_offset_ns": -1005000000,
+      "estimated_offset_ns": 0,
+      "round_trip_time_ms": 10.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19249,
+          "nanosec": 491000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19250491000000,
+      "observed_offset_ns": -1000000000,
+      "estimated_offset_ns": -1000000000,
+      "round_trip_time_ms": 0.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19249,
+          "nanosec": 561000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19250561000000,
+      "observed_offset_ns": -1000000000,
+      "estimated_offset_ns": -1000000000,
+      "round_trip_time_ms": 0.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19249,
+          "nanosec": 621000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19250621000000,
+      "observed_offset_ns": -1005000000,
+      "estimated_offset_ns": -1000000000,
+      "round_trip_time_ms": 10.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19249,
+          "nanosec": 681000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19250681000000,
+      "observed_offset_ns": -1000000000,
+      "estimated_offset_ns": -1000000000,
+      "round_trip_time_ms": 0.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19249,
+          "nanosec": 741000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19250741000000,
+      "observed_offset_ns": -1000000000,
+      "estimated_offset_ns": -1000000000,
+      "round_trip_time_ms": 0.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19249,
+          "nanosec": 801000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19250801000000,
+      "observed_offset_ns": -1000000000,
+      "estimated_offset_ns": -1000000000,
+      "round_trip_time_ms": 0.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19249,
+          "nanosec": 871000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19250871000000,
+      "observed_offset_ns": -1000000000,
+      "estimated_offset_ns": -1000000000,
+      "round_trip_time_ms": 0.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19249,
+          "nanosec": 931000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19250931000000,
+      "observed_offset_ns": -1000000000,
+      "estimated_offset_ns": -1000000000,
+      "round_trip_time_ms": 0.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19249,
+          "nanosec": 991000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19250991000000,
+      "observed_offset_ns": -1000000000,
+      "estimated_offset_ns": -1000000000,
+      "round_trip_time_ms": 0.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19250,
+          "nanosec": 61000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19251061000000,
+      "observed_offset_ns": -1000000000,
+      "estimated_offset_ns": -1000000000,
+      "round_trip_time_ms": 0.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19250,
+          "nanosec": 121000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19251121000000,
+      "observed_offset_ns": -1000000000,
+      "estimated_offset_ns": -1000000000,
+      "round_trip_time_ms": 0.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19250,
+          "nanosec": 191000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19251191000000,
+      "observed_offset_ns": -1000000000,
+      "estimated_offset_ns": -1000000000,
+      "round_trip_time_ms": 0.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19250,
+          "nanosec": 231000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19251231000000,
+      "observed_offset_ns": -1000000000,
+      "estimated_offset_ns": -1000000000,
+      "round_trip_time_ms": 0.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19250,
+          "nanosec": 291000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19251291000000,
+      "observed_offset_ns": -1000000000,
+      "estimated_offset_ns": -1000000000,
+      "round_trip_time_ms": 0.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19250,
+          "nanosec": 351000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19251351000000,
+      "observed_offset_ns": -1000000000,
+      "estimated_offset_ns": -1000000000,
+      "round_trip_time_ms": 0.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19250,
+          "nanosec": 421000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19251421000000,
+      "observed_offset_ns": -1005000000,
+      "estimated_offset_ns": -1000000000,
+      "round_trip_time_ms": 10.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19250,
+          "nanosec": 471000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19251471000000,
+      "observed_offset_ns": -1000000000,
+      "estimated_offset_ns": -1000000000,
+      "round_trip_time_ms": 0.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19250,
+          "nanosec": 531000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19251531000000,
+      "observed_offset_ns": -1000000000,
+      "estimated_offset_ns": -1000000000,
+      "round_trip_time_ms": 0.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19250,
+          "nanosec": 581000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19251581000000,
+      "observed_offset_ns": -1000000000,
+      "estimated_offset_ns": -1000000000,
+      "round_trip_time_ms": 0.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19250,
+          "nanosec": 641000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19251641000000,
+      "observed_offset_ns": -1005000000,
+      "estimated_offset_ns": -1000000000,
+      "round_trip_time_ms": 10.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19250,
+          "nanosec": 691000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19251691000000,
+      "observed_offset_ns": -1000000000,
+      "estimated_offset_ns": -1000000000,
+      "round_trip_time_ms": 0.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19250,
+          "nanosec": 691000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19251691000000,
+      "observed_offset_ns": -1000000000,
+      "estimated_offset_ns": -1000000000,
+      "round_trip_time_ms": 0.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19250,
+          "nanosec": 691000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19251691000000,
+      "observed_offset_ns": -1000000000,
+      "estimated_offset_ns": -1000000000,
+      "round_trip_time_ms": 0.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19250,
+          "nanosec": 691000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19251691000000,
+      "observed_offset_ns": -1000000000,
+      "estimated_offset_ns": -1000000000,
+      "round_trip_time_ms": 0.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19250,
+          "nanosec": 691000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19251691000000,
+      "observed_offset_ns": -1000000000,
+      "estimated_offset_ns": -1000000000,
+      "round_trip_time_ms": 0.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19250,
+          "nanosec": 691000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19251691000000,
+      "observed_offset_ns": -1000000000,
+      "estimated_offset_ns": -1000000000,
+      "round_trip_time_ms": 0.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19250,
+          "nanosec": 691000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19251691000000,
+      "observed_offset_ns": -1000000000,
+      "estimated_offset_ns": -1000000000,
+      "round_trip_time_ms": 0.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19250,
+          "nanosec": 691000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19251691000000,
+      "observed_offset_ns": -1000000000,
+      "estimated_offset_ns": -1000000000,
+      "round_trip_time_ms": 0.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19250,
+          "nanosec": 691000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19251691000000,
+      "observed_offset_ns": -1000000000,
+      "estimated_offset_ns": -1000000000,
+      "round_trip_time_ms": 0.0
+    },
+    {
+      "header": {
+        "stamp": {
+          "sec": 19250,
+          "nanosec": 691000000
+        },
+        "frame_id": ""
+      },
+      "remote_timestamp_ns": 19251691000000,
+      "observed_offset_ns": -1000000000,
+      "estimated_offset_ns": -1000000000,
+      "round_trip_time_ms": 0.0
+    }
+  ],
+  "child_exit": 0,
+  "peer_offset_ns": 1000000000,
+  "expected_offset_ns": -1000000000,
+  "offset_check": "PASS"
+}

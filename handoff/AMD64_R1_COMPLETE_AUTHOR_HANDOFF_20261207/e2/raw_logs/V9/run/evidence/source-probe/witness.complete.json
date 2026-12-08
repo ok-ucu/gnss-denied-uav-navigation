@@ -1,0 +1,8 @@
+{
+  "run_directory": "/tmp/gnss-vio-source-20261206-v9disarmed1",
+  "files": {
+    "native.jsonl": 10688190,
+    "resources.json": 357305,
+    "witness.json": 318
+  }
+}

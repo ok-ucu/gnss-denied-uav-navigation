@@ -1,0 +1,27 @@
+Couldn't find a preferred IP via the getifaddrs() call; I'm assuming that your IP address is 127.0.0.1.  This should work for local processes, but will almost certainly not work if you have remote processes.Report to the disc-zmq development team to seek a fix.
+Couldn't find a preferred IP via the getifaddrs() call; I'm assuming that your IP address is 127.0.0.1.  This should work for local processes, but will almost certainly not work if you have remote processes.Report to the disc-zmq development team to seek a fix.
+Couldn't find a preferred IP via the getifaddrs() call; I'm assuming that your IP address is 127.0.0.1.  This should work for local processes, but will almost certainly not work if you have remote processes.Report to the disc-zmq development team to seek a fix.
+Couldn't find a preferred IP via the getifaddrs() call; I'm assuming that your IP address is 127.0.0.1.  This should work for local processes, but will almost certainly not work if you have remote processes.Report to the disc-zmq development team to seek a fix.
+/camera/camera_info
+/camera/image_raw
+/clock
+/gazebo/resource_paths
+/gui/camera/pose
+/gui/currently_tracked
+/gui/track
+/imu
+/model/camera_drone/odometry
+/model/camera_drone/odometry_with_covariance
+/model/camera_drone/pose
+/sensors/marker
+/stats
+/world/camera_world/clock
+/world/camera_world/dynamic_pose/info
+/world/camera_world/pose/info
+/world/camera_world/scene/deletion
+/world/camera_world/scene/info
+/world/camera_world/state
+/world/camera_world/stats
+/model/camera_drone/cmd_vel
+/world/camera_world/light_config
+/world/camera_world/material_color

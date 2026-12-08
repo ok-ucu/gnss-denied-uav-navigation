@@ -1,0 +1,2 @@
+expired pending at t=102; send= True fault= None delivered= {'sent_monotonic_s': 100.0, 'sequence': 0}
+diagnostic read timeout 2 stdout b'event_set True\n'

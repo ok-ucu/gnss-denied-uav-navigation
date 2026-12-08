@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/home/solomiia/visual/e1-independent-review.5AJ6yZHJ/evidence/legacy-e1-passive-identity-review-20261206/reproduce.py", line 18, in <module>
+    sock.bind(str(root/'socket'))
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 1] Operation not permitted
