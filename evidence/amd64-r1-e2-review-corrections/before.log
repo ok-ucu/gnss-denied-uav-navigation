@@ -1,0 +1,2 @@
+repeated criterion ('PASS', '62/62')
+null checks ('TypeError', "'NoneType' object is not iterable")

@@ -6,6 +6,7 @@ This module imports ROS only inside the real worker; offline tests need no ROS.
 """
 import math
 import multiprocessing
+import os
 import queue
 import threading
 import time
@@ -20,44 +21,116 @@ FLUSH_TARGET_S = .003
 MAX_BACKLOG_S = 1.0
 
 
-class FaultLatch:
-    """Event-compatible fault latch that keeps the FIRST writer for diagnostics.
+class SharedFlag:
+    """Cross-process flag with no shared lock (one byte, written as a whole).
 
-    Several paths (queue.Full, worker exception/exit, IPC validation, drain)
-    raise the same symptom; this records which one fired first, when (host
-    CLOCK_MONOTONIC, comparable across processes) and at which IPC sequence.
-    Later set() calls keep the latch set but never overwrite the first record.
+    multiprocessing.Event takes a shared lock in set() and is_set(); a worker
+    killed (SIGKILL/OOM) while holding it blocks every later caller, including
+    close(). Here a dead process can leave nothing held.
     """
     def __init__(self, context):
-        self.event = context.Event()
-        self.source = context.Array('c', 96)
-        self.monotonic_s = context.Value('d', -1.)
-        self.sequence = context.Value('q', -1)
-        self.backlog_peak_batches = context.Value('Q', 0)
-        self.backlog_peak_age_s = context.Value('d', 0.)
-        self.backlog_unsent_batches = context.Value('Q', 0)
+        self._value = context.RawValue('b', 0)
 
-    def note_backlog(self, batches, age_s):
-        with self.backlog_peak_batches.get_lock():
-            self.backlog_peak_batches.value = max(self.backlog_peak_batches.value, batches)
-            self.backlog_peak_age_s.value = max(self.backlog_peak_age_s.value, age_s)
-
-    def set(self, source='unspecified', sequence=-1):
-        # Bounded wait: a worker killed while holding this lock must never hang
-        # the source. The latch itself (event) is always set.
-        lock = self.source.get_lock()
-        if lock.acquire(timeout=.1):
-            try:
-                if not self.source.value:
-                    self.source.value = str(source).encode('ascii', 'replace')[:95]
-                    self.monotonic_s.value = time.monotonic()
-                    self.sequence.value = -1 if sequence is None else int(sequence)
-            finally:
-                lock.release()
-        self.event.set()
+    def set(self):
+        self._value.value = 1
 
     def is_set(self):
-        return self.event.is_set()
+        return self._value.value == 1
+
+    def wait(self, timeout=None):
+        deadline = None if timeout is None else time.monotonic()+timeout
+        while not self.is_set():
+            if deadline is not None and time.monotonic() >= deadline:
+                return False
+            time.sleep(.005)
+        return True
+
+
+class SharedCounter:
+    """Counter with ONE writer process and lock-free readers (aligned 64-bit)."""
+    def __init__(self, context):
+        self._value = context.RawValue('Q', 0)
+
+    @property
+    def value(self):
+        return self._value.value
+
+    def increment(self):
+        self._value.value += 1
+
+
+class FaultRecord:
+    """First fault seen by ONE writer process; written fields before `written`."""
+    def __init__(self, context):
+        self.written = context.RawValue('b', 0)
+        self.source = context.RawArray('c', 96)
+        self.monotonic_s = context.RawValue('d', -1.)
+        self.sequence = context.RawValue('q', -1)
+
+    def write(self, source, sequence):
+        if self.written.value:
+            return
+        self.source.value = str(source).encode('ascii', 'replace')[:95]
+        self.monotonic_s.value = time.monotonic()
+        self.sequence.value = -1 if sequence is None else int(sequence)
+        self.written.value = 1
+
+    def read(self, writer):
+        if not self.written.value:
+            return None
+        return dict(source=self.source.value.decode('ascii', 'replace'),
+                    monotonic_s=self.monotonic_s.value, sequence=self.sequence.value, writer=writer)
+
+
+class FaultLatch:
+    """Event-compatible fault latch that keeps the FIRST fault for diagnostics.
+
+    Several paths (queue.Full, backlog expiry, worker exception/exit, IPC
+    validation, drain, health check) raise the same symptom; this records which
+    fired first, when (host CLOCK_MONOTONIC, comparable across processes) and
+    at which IPC sequence. Later set() calls never overwrite the first record.
+
+    No cross-process lock (reviewer repro 2026-12-05: first() blocked after the
+    lock owner died). The receiver process and the worker each own one record,
+    so every shared field has a single writer; threads of one process serialize
+    on a process-local lock. first() returns the earlier of the two records.
+    Fields are read after the worker has exited (diagnostics), so a record is
+    never observed half written; a record of a writer that died mid-write is
+    ignored (`written` is stored last).
+    """
+    def __init__(self, context):
+        self.flag = SharedFlag(context)
+        self.receiver_pid = os.getpid()
+        self.records = dict(receiver=FaultRecord(context), worker=FaultRecord(context))
+        # Written only by the worker.
+        self.backlog_peak_batches = context.RawValue('Q', 0)
+        self.backlog_peak_age_s = context.RawValue('d', 0.)
+        self.backlog_unsent_batches = context.RawValue('Q', 0)
+        self._local = threading.Lock()
+
+    def __getstate__(self):
+        state = dict(self.__dict__)
+        state.pop('_local')
+        return state
+
+    def __setstate__(self, state):
+        self.__dict__.update(state)
+        self._local = threading.Lock()   # process-local; never shared or inherited held
+
+    def note_backlog(self, batches, age_s):
+        self.backlog_peak_batches.value = max(self.backlog_peak_batches.value, batches)
+        self.backlog_peak_age_s.value = max(self.backlog_peak_age_s.value, age_s)
+
+    def set(self, source='unspecified', sequence=-1):
+        writer = 'receiver' if os.getpid() == self.receiver_pid else 'worker'
+        try:
+            with self._local:
+                self.records[writer].write(source, sequence)
+        finally:
+            self.flag.set()   # the latch never fails open, even if recording raised
+
+    def is_set(self):
+        return self.flag.is_set()
 
     def backlog(self):
         return dict(peak_batches=self.backlog_peak_batches.value,
@@ -65,10 +138,14 @@ class FaultLatch:
                     unsent_batches_at_exit=self.backlog_unsent_batches.value)
 
     def first(self):
-        if not self.source.value:
+        records = [r for r in (record.read(writer) for writer, record in self.records.items()) if r]
+        if not records:
             return None
-        return dict(source=self.source.value.decode('ascii', 'replace'),
-                    monotonic_s=self.monotonic_s.value, sequence=self.sequence.value)
+        records.sort(key=lambda r: r['monotonic_s'])
+        first = dict(records[0])
+        if len(records) > 1:
+            first['later'] = records[1:]
+        return first
 
 
 def isolated_imu_args(enabled):
@@ -82,8 +159,7 @@ def put_batch(output, fault, produced, packet):
     except queue.Full:
         fault.set('queue_full', packet.get('sequence') if isinstance(packet, dict) else None)
         return False
-    with produced.get_lock():
-        produced.value += 1
+    produced.increment()
     return True
 
 
@@ -102,25 +178,29 @@ class Outbox:
         self.waiting = deque()
 
     def send(self, packet=None, now=None):
+        """Queue packet (if any) and deliver waiting packets in order.
+
+        The age of EVERY packet is checked before it is handed to the IPC queue
+        (reviewer repro 2026-12-05: a 2 s old packet was delivered once the queue
+        freed). An expired packet is never delivered: fault, return False.
+        """
         if packet is not None:
             self.waiting.append(packet)
-        while self.waiting:
-            try:
-                self.output.put_nowait(self.waiting[0])
-            except queue.Full:
-                break
-            self.waiting.popleft()
-            with self.produced.get_lock():
-                self.produced.value += 1
-        if not self.waiting:
-            return True
         now = time.monotonic() if now is None else now
-        oldest = self.waiting[0]
-        age = now-oldest['sent_monotonic_s']
-        self.fault.note_backlog(len(self.waiting), age)
-        if age > self.max_age_s:
-            self.fault.set('queue_full_backlog_expired', oldest['sequence'])
-            return False
+        while self.waiting:
+            head = self.waiting[0]
+            age = now-head['sent_monotonic_s']
+            if age > self.max_age_s:
+                self.fault.note_backlog(len(self.waiting), age)
+                self.fault.set('queue_full_backlog_expired', head['sequence'])
+                return False
+            try:
+                self.output.put_nowait(head)
+            except queue.Full:
+                self.fault.note_backlog(len(self.waiting), age)
+                return True
+            self.waiting.popleft()
+            self.produced.increment()
         return True
 
 
@@ -216,9 +296,9 @@ class IsolatedImuReceiver:
         self.row_counts = dict(imu=0, clocks=0)
         self.context = multiprocessing.get_context('spawn')
         self.output = self.context.Queue(maxsize=QUEUE_BATCHES)
-        self.stop = self.context.Event()
+        self.stop = SharedFlag(self.context)
         self.fault = FaultLatch(self.context)
-        self.produced = self.context.Value('Q', 0)
+        self.produced = SharedCounter(self.context)
         self.process = self.context.Process(target=target, args=(self.output, self.stop, self.fault,
             self.produced, self.session, imu_topic, profile), daemon=True)
         self.thread = None
@@ -230,6 +310,10 @@ class IsolatedImuReceiver:
         self.thread.start()
 
     def check(self):
+        if (not self.closed and not self.stop.is_set() and self.process.pid is not None
+                and not self.process.is_alive()):
+            # Recorded here too: the drain thread may be unable to (blocked on a torn message).
+            self.fault.set('check_saw_worker_exit', self.sequence)
         if self.reason or self.closed or self.fault.is_set() or not self.process.is_alive():
             self.reason = self.reason or 'isolated IMU worker failed/exited/overflowed'
             raise ValueError(self.reason)
@@ -238,12 +322,18 @@ class IsolatedImuReceiver:
         if self.reason or self.fault.is_set() or self.closed:
             raise ValueError(self.reason or 'isolated IMU receiver closed/failed')
         received = time.monotonic() if received is None else received
+        expired = False
         try:
             if packet['session'] != self.session or packet['sequence'] != self.sequence:
                 raise ValueError('isolated IMU IPC sequence/session mismatch')
             sent = packet['sent_monotonic_s']
             if not all(math.isfinite(v) for v in (sent,received)) or min(sent,received)<0 or sent > received:
                 raise ValueError('isolated IMU IPC receipt clock mismatch')
+            # The age bound holds end to end: packets also wait INSIDE the IPC queue
+            # while the consumer is stalled (independent review 2026-12-06).
+            if received-sent > MAX_BACKLOG_S:
+                expired = True
+                raise ValueError('isolated IMU IPC packet older than %.1f s' % MAX_BACKLOG_S)
             if not 0 < len(packet['imu'])+len(packet['clocks']) <= MAX_BATCH_ROWS:
                 raise ValueError('isolated IMU malformed/oversize batch')
             latest = dict(self.last)
@@ -276,7 +366,7 @@ class IsolatedImuReceiver:
             self.sequence += 1
         except (KeyError, TypeError, ValueError) as exc:
             self.reason = 'isolated IMU IPC invalid: '+str(exc)
-            self.fault.set('receiver_invalid', self.sequence)
+            self.fault.set('receiver_packet_expired' if expired else 'receiver_invalid', self.sequence)
             raise ValueError(self.reason) from exc
 
     def _drain(self):
@@ -302,7 +392,12 @@ class IsolatedImuReceiver:
                 return
 
     def diagnostics(self):
-        """First-fault record and worker exit status; readable after close()."""
+        """First-fault record and worker exit status. Never blocks.
+
+        Read it after close(): the worker's record is only guaranteed complete
+        once the worker has exited (exit and reaping order the memory writes,
+        which matters on weakly ordered CPUs such as the Pi 5's aarch64).
+        """
         return dict(first_fault=self.fault.first(), worker_exitcode=self.process.exitcode,
                     worker_backlog=self.fault.backlog(), backlog_max_age_s=MAX_BACKLOG_S,
                     last_drain_get_monotonic_s=self.last_drain_get_monotonic_s)
@@ -310,6 +405,9 @@ class IsolatedImuReceiver:
     def close(self):
         if self.closed:
             return
+        if self.process.pid is not None and not self.process.is_alive() and not self.stop.is_set():
+            # The worker ended before close() asked it to (e.g. killed < 1 drain iteration ago).
+            self.fault.set('close_saw_worker_exit', self.sequence)
         self.closed = True
         self.stop.set()
         if self.process.pid is not None:

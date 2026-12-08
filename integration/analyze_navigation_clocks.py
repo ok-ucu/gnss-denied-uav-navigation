@@ -4,15 +4,63 @@ import bisect
 import json
 from pathlib import Path
 import statistics
-from navigation_clock import ClockMapping
+from navigation_clock import ClockMapping, integer
+
+
+def load_clock_rows(path):
+    def unique_fields(pairs):
+        row = {}
+        for key, value in pairs:
+            if key in row:
+                raise ValueError('Duplicate JSON field: ' + key)
+            row[key] = value
+        return row
+
+    rows = []
+    for number, line in enumerate(path.read_text().splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line, object_pairs_hook=unique_fields)
+            if not isinstance(row, dict):
+                raise ValueError('Expected JSON object')
+        except ValueError as exc:
+            raise ValueError(f'{path.name}:{number}: {exc}') from exc
+        rows.append(row)
+    return rows
+
+
+def validate_clock_samples(rows, *fields):
+    for row in rows:
+        for field in ('host_ns', *fields):
+            if not integer(row.get(field)):
+                raise ValueError('Expected nonnegative integer field: ' + field)
+    if any(b['host_ns'] <= a['host_ns'] for a, b in zip(rows, rows[1:])):
+        raise ValueError('Duplicate or nonincreasing host_ns')
 
 
 def analyze(directory, topology=None, anchors_output=None):
     p=Path(directory)
-    topology=topology or {}
-    load=lambda name:[json.loads(s) for s in (p/name).read_text().splitlines()]
-    gz=load('gazebo_clock.jsonl');fcu_all=load('fcu_clock.jsonl')
-    fcu=[r for r in fcu_all if r.get('kind')=='timesync']
+    base=dict(decision='HOLD', clock_mapping='HOLD', pairs=0, execution_allowed=False,
+              forwarding_enabled=False, uncertainty_bound_verified=False, independent_physics=None,
+              pause_resume='NOT ASSESSED: requires separate event-window evidence')
+    try:
+        if topology is None:
+            topology = {}
+        if not isinstance(topology, dict):
+            raise ValueError('Topology must be a JSON object')
+        gz=load_clock_rows(p/'gazebo_clock.jsonl')
+        fcu_all=load_clock_rows(p/'fcu_clock.jsonl')
+        if any(not isinstance(row.get('kind'), str) for row in fcu_all):
+            raise ValueError('FCU records require a kind')
+        fcu=[r for r in fcu_all if r['kind']=='timesync']
+        hb=[r for r in fcu_all if r['kind']=='heartbeat']
+        validate_clock_samples(gz, 'source_ns')
+        validate_clock_samples(fcu, 'source_ns', 'rtt_ns')
+        if any(not integer(row.get('base_mode')) for row in hb):
+            raise ValueError('Heartbeat requires an integer base_mode')
+    except (OSError, ValueError) as error:
+        return dict(base, evidence_status='NOT TESTED', reason=str(error))
     hosts=[r['host_ns'] for r in gz];pairs=[]
     for row in fcu:
         index=bisect.bisect_left(hosts,row['host_ns'])
@@ -21,7 +69,7 @@ def analyze(directory, topology=None, anchors_output=None):
         if b['host_ns']-a['host_ns']>50_000_000:continue
         source=a['source_ns']+round((b['source_ns']-a['source_ns'])*(row['host_ns']-a['host_ns'])/(b['host_ns']-a['host_ns']))
         pairs.append(dict(source_ns=source,target_ns=row['source_ns'],host_ns=row['host_ns']))
-    base=dict(decision='HOLD',clock_mapping='HOLD',pairs=len(pairs),execution_allowed=False,forwarding_enabled=False,uncertainty_bound_verified=False,independent_physics=None,pause_resume='NOT ASSESSED: requires separate event-window evidence')
+    base['pairs']=len(pairs)
     if len(pairs)<6:
         return dict(base,reason='Insufficient bracketed pairs for fit and held-out check')
     try:
@@ -31,7 +79,6 @@ def analyze(directory, topology=None, anchors_output=None):
         return dict(base,reason=str(error))
     heldout_error=max(abs(row['target_ns']-training.estimate(row['source_ns'])) for row in pairs[len(pairs)//2:])
     differences=[b['source_ns']-a['source_ns'] for a,b in zip(gz,gz[1:])]
-    hb=[r for r in fcu_all if r.get('kind')=='heartbeat']
     result=dict(decision='HOLD',clock_mapping='HOLD',execution_allowed=False,forwarding_enabled=False,pairs=len(pairs),fit_slope_fcu_per_gazebo=model.slope,
                 fit_max_residual_ms=model.residual_ns/1e6,heldout_max_error_ms=heldout_error/1e6,
                 first_raw_fcu_minus_gazebo_ns=pairs[0]['target_ns']-pairs[0]['source_ns'],

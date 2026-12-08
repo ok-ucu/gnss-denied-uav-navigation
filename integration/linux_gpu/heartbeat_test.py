@@ -20,7 +20,7 @@ class RecoveryRegistration:
 
 
 class ManagerRecovery:
-    """Required HOST backend; implementations must be independently reviewed.
+    """Required HOST backend; implementations must pass verify() below.
 
     register(): persist root-controlled recovery authority and absolute deadline;
       manager timer/recovery must survive SIGKILL of launcher AND watchdog.

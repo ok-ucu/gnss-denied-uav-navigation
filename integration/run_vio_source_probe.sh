@@ -58,7 +58,15 @@ cleanup() {
         sleep .1
       done
     fi
-    if kill -0 -- "-$pid" 2>/dev/null || kill -0 "$pid" 2>/dev/null; then
+    # kill -0 also succeeds on a leader that has exited but is not yet reaped by
+    # this shell (zombie, ps state Z): that leader is stopped, and wait reaps it.
+    # Any other state (or ps unavailable) still counts as alive.
+    local leader=gone
+    if kill -0 "$pid" 2>/dev/null; then
+      leader=$(ps -o stat= -p "$pid" 2>/dev/null) || leader=unknown
+      [[ "$leader" != unknown ]] || kill -0 "$pid" 2>/dev/null || leader=gone   # reaped meanwhile
+    fi
+    if kill -0 -- "-$pid" 2>/dev/null || [[ "$leader" != gone && "${leader// /}" != Z* ]]; then
       echo "Owned group $pid not confirmed stopped; skipping unbounded wait" >> "$run/cleanup.log"
       status=1
       continue

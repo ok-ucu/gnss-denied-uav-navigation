@@ -53,6 +53,45 @@ def clock_status(stamp, clock, now=None, limit=.2):
         ipc_delivery_s=None if 'ipc_received_monotonic_s' not in clock else clock['ipc_received_monotonic_s']-clock['arrival_monotonic_s'])
 
 
+# Clock deferral. Under host load (fixB1: 127 frames) a camera frame arrives
+# 1-7 ms sim ahead of /clock and fails 'simulation clock behind frame'. Each
+# such rejection restarts readiness (>=500 ms host). This is a delivery race,
+# not a stale frame, so wait (bounded) for /clock to reach the frame stamp.
+# Nothing is relaxed: every check then runs on a fresh snapshot.
+CLOCK_DEFERRAL_MAX_BEHIND_S = .02   # sim; a larger lag is not a delivery race
+CLOCK_DEFERRAL_MAX_WAIT_S = .05     # host; half the 10 Hz frame period
+
+
+# The height aid needs a pose at most this old (sim) before the frame (the
+# frame path's 50 ms 'height timestamp unavailable' window); the
+# same delivery race (fixC2: 'height timestamp unavailable' at 78.0 s and
+# 83.3 s restarted readiness) is deferred under the same bounded wait.
+POSE_WINDOW_S = .05
+
+
+def wait_for_clock(clocks, stamp, poses=None, max_behind=CLOCK_DEFERRAL_MAX_BEHIND_S,
+                   max_wait=CLOCK_DEFERRAL_MAX_WAIT_S, now=time.monotonic, sleep=time.sleep):
+    """Host seconds waited for /clock (and the pose stream) to reach stamp, or None when not deferred."""
+    def lags():
+        clock = clocks.latest()
+        pose = None if poses is None else poses.latest()
+        if clock is None or (poses is not None and pose is None):
+            return None
+        late = [stamp-clock['t']] if clock['t'] < stamp else []
+        if pose is not None and pose['t'] < stamp-POSE_WINDOW_S:
+            late.append(stamp-POSE_WINDOW_S-pose['t'])
+        return late
+    late = lags()
+    if not late or max(late) > max_behind:
+        return None
+    start = now()
+    while now()-start < max_wait:
+        sleep(.001)
+        if not lags():
+            break
+    return now()-start
+
+
 def downstream_status(matches_ready, previously_matched):
     """Describe observed DDS counts without inferring why they fell."""
     if matches_ready:
@@ -371,6 +410,10 @@ def main():
             if state['previous_t'] is not None and t <= state['previous_t']:
                 block('camera timestamp reset', t, reset=True)
                 raise ValueError('camera timestamp reset')
+            # Ported from the owner's tree (safety owner approval 2026-11-25): bounded
+            # wait for the /clock and pose delivery race; every check still decides.
+            with critical_stage('source_clock_deferral'):
+                row['clock_deferred_s'] = wait_for_clock(buffers['clocks'], t, buffers['poses'])
             with critical_stage('source_snapshot'):
                 imu_base, imu = buffers['imu'].window()
                 poses = buffers['poses'].snapshot()
@@ -485,8 +528,7 @@ def main():
                 def timed_measure(previous, gray, dt, scale):
                     begin=time.monotonic()
                     with critical_stage('source_spatial_audit'):
-                        # Same pair-mean gyro the frontend subtracts (derotation, see vio_quality_gate.derotate).
-                        measured=measure_distributed_flow(previous, gray, dt, scale, gyro, 205.4696)
+                        measured=measure_distributed_flow(previous, gray, dt, scale)
                     with critical_stage('source_texture_periods'):
                         # Image-only, on the audit worker, off the frame thread.
                         periods=vio_flow_consistency.texture_periods(previous)

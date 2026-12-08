@@ -1,0 +1,12 @@
+{
+  "scope": "E2",
+  "profile": "AMD64-R1",
+  "commit": "<40-hex HEAD commit that contains integration/e1_gate/run_e2_r1.py>",
+  "manifest_sha256": "<sha256sum integration/e1_gate/AMD64_R1_MANIFEST.json>",
+  "approved_by": "<runtime admission owner>",
+  "reviewed_by": "<optional: independent reviewer only if the team requested a review; not the approver; leave empty otherwise>",
+  "reference": "<link or ID of the written decision>",
+  "valid_until": "YYYY-MM-DD",
+  "max_runs": 6,
+  "limits": "V9 source-only harness with externalnav.parm only; physics+FCU+local ROS receiver; DISARMED; no transport/MAVROS/FCU vision route; owned stop only"
+}

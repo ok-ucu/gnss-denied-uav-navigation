@@ -362,7 +362,7 @@ def capture(camera, imu_topic, duration, output_dir, frame_handler=None, tick_ha
                 # Still stop the owned ROS/bridge resources below. The failed
                 # worker session remains unhealthy and cannot publish again.
                 isolated.reason=str(exc)
-                isolated.fault.set()
+                isolated.fault.set('close_error:'+type(exc).__name__)
                 shutdown_error=exc
             finally:
                 # Capture has finished: evidence export only.
@@ -374,8 +374,11 @@ def capture(camera, imu_topic, duration, output_dir, frame_handler=None, tick_ha
         if source:source.close()
         stop_sensor_bridge(bridge,probe_owned=probe_owned_bridge);bridge_log.close()
         if shutdown_error is not None:
+            import json
             with (output_dir/'isolated_shutdown_error.txt').open('x') as error:
                 error.write(str(shutdown_error)+'\n')
+                # diagnostics() never blocks: keep the first fault and exit status.
+                error.write(json.dumps(dict(isolated.diagnostics(),worker_fault=isolated.fault.is_set()),default=str)+'\n')
             raise shutdown_error
     import json
     (output_dir/'process_load.json').write_text(json.dumps(load_records,indent=2)+'\n')

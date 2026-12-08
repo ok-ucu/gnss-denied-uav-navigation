@@ -321,6 +321,43 @@ echo OBSERVATION_CONTINUED >> "$run/actions.log"
         self.assertEqual((self.root/'collection.exit').read_text().strip(),'1')
         self.assertEqual((self.root/'launcher.exit').read_text().strip(),'1')
 
+    def cleanup_leader_state(self, ps_state):
+        """Real cleanup(): group gone, leader still answers kill -0 with the given ps state."""
+        text=(Path(probe.ROOT)/'run_vio_source_probe.sh').read_text()
+        cleanup=re.search(r'^cleanup\(\) \{\n.*?^\}',text,re.M|re.S).group(0)
+        run=self.root/('leader-'+ps_state);run.mkdir()
+        harness='''set -euo pipefail
+run="$1"; here=/fixture-only; helper="$here/vio_source_probe.py"
+source_pid=404; observer_pid=; camera_pid=; witness_pid=; fixture_owned=0; state="$2"
+kill() {
+  if [[ "$1" == -0 && "$2" == -- ]]; then return 1; fi   # process group: gone
+  if [[ "$1" == -0 ]]; then return 0; fi                 # leader PID still answers
+  return 0
+}
+ps() { printf ' %s\\n' "$state"; }
+wait() { return 0; }
+sleep() { :; }
+python3() { :; }
+disarmed() { :; }
+'''+cleanup+'''
+cleanup
+'''
+        result=subprocess.run(['bash','-c',harness,'fixture',str(run),ps_state],capture_output=True,text=True,timeout=10)
+        return result.returncode,(run/'cleanup.log').read_text()
+
+    def test_cleanup_treats_an_unreaped_leader_as_stopped(self):
+        # macOS race (flaky test_source_cleanup, 1 of 10 on origin/main too): the group
+        # is gone but kill -0 still succeeds on the exited, not yet reaped leader (zombie).
+        code,log=self.cleanup_leader_state('Z')
+        self.assertEqual(code,0,log)
+        self.assertIn('pid=404 exit=0',log)
+        self.assertNotIn('not confirmed stopped',log)
+
+    def test_cleanup_still_fails_for_a_live_leader_outside_its_group(self):
+        code,log=self.cleanup_leader_state('S')
+        self.assertEqual(code,1)
+        self.assertIn('Owned group 404 not confirmed stopped',log)
+
     def test_post_ready_silence_fails_on_monotonic_timeout_and_triggers_cleanup(self):
         now,marker,summary=self.run_witness({1,2,3})
         ready=json.loads((self.root/'witness.ready.json').read_text())

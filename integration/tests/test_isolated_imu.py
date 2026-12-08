@@ -1,12 +1,14 @@
 """Offline synthetic IPC/spawn regressions, NOT ROS or live VIO acceptance."""
+import os
 import queue
+import signal
 import subprocess
 import sys
 import time
 import unittest
 from pathlib import Path
 
-from isolated_imu import IsolatedImuReceiver, Outbox, put_batch, isolated_imu_args, FLUSH_TARGET_S
+from isolated_imu import IsolatedImuReceiver, Outbox, put_batch, isolated_imu_args, FLUSH_TARGET_S, MAX_BACKLOG_S
 from vio_sensor_capture import BoundedRecords
 from run_vio_stream import clock_status
 
@@ -66,6 +68,37 @@ def raising_fixture(output, stop, fault, produced, session, topic, profile):
         raise
 
 
+def shared_locks(objects):
+    """Every cross-process Lock/RLock reachable from objects (Event, Value, ...)."""
+    from multiprocessing import synchronize
+    found, seen = [], set()
+    def visit(value, depth):
+        if id(value) in seen or depth > 4:
+            return
+        seen.add(id(value))
+        if isinstance(value, (synchronize.Lock, synchronize.RLock)):
+            found.append(value)
+            return
+        children = value.values() if isinstance(value, dict) else getattr(value, '__dict__', {}).values()
+        for child in list(children):
+            visit(child, depth+1)
+    for value in objects:
+        visit(value, 0)
+    return found
+
+
+def die_holding_shared_locks(objects):
+    # As a worker killed (SIGKILL/OOM) inside set()/is_set(): locks never released.
+    for lock in shared_locks(objects):
+        lock.acquire()
+    os._exit(0)
+
+
+def fault_then_sigkill_fixture(output, stop, fault, produced, session, topic, profile):
+    fault.set('fixture_fault_before_kill', 3)
+    os.kill(os.getpid(), signal.SIGKILL)
+
+
 class IsolatedImuTests(unittest.TestCase):
     def receiver(self, target=ordered_fixture, profile=False):
         buffers={name:BoundedRecords(100) for name in ('imu','clocks')}
@@ -103,13 +136,14 @@ class IsolatedImuTests(unittest.TestCase):
     def test_original_callback_age_is_not_refreshed_by_ipc(self):
         receiver,buffers=self.receiver(profile=True)
         packet=self.packet(receiver)
-        receiver.accept(packet,received=10.)
+        # Delivered 0.9 s after sending (within MAX_BACKLOG_S; 8 s is now a fault).
+        receiver.accept(packet,received=2.9)
         row=buffers['imu'].latest()
         self.assertEqual(row['arrival_monotonic_s'],1.5)
-        self.assertEqual(row['ipc_received_monotonic_s'],10.)
+        self.assertEqual(row['ipc_received_monotonic_s'],2.9)
         self.assertEqual(row['stamp_ns'],10**9)
-        self.assertEqual(receiver.metrics[0]['ipc_delivery_s'],8.)
-        self.assertEqual(receiver.metrics[0]['oldest_callback_age_s'],8.5)
+        self.assertAlmostEqual(receiver.metrics[0]['ipc_delivery_s'],.9)
+        self.assertAlmostEqual(receiver.metrics[0]['oldest_callback_age_s'],1.4)
 
     def test_sequence_session_reset_nonfinite_and_bad_batch_latch(self):
         for change in ('sequence','session','clock_reset','imu_duplicate','nonfinite','oversize','future'):
@@ -234,21 +268,123 @@ class IsolatedImuTests(unittest.TestCase):
         self.assertEqual((first['source'],first['sequence']),('queue_full',8))
         self.assertGreaterEqual(first['monotonic_s'],before)
 
-    def test_fault_latch_never_hangs_on_an_abandoned_lock(self):
+    def bounded(self, call, limit=2.):
+        """Run call in a thread; fail if it does not return within limit seconds."""
         import threading
+        box={}
+        def run():
+            try:box['value']=call()
+            except BaseException as exc:box['error']=exc
+        thread=threading.Thread(target=run,daemon=True);thread.start();thread.join(limit)
+        self.assertFalse(thread.is_alive(),'blocked > %s s: %s'%(limit,call))
+        if 'error' in box:raise box['error']
+        return box.get('value')
+
+    def test_fault_state_has_no_cross_process_lock(self):
+        # A process that dies holding a shared lock blocks every later user of it.
         receiver,_=self.receiver()
-        held,release=threading.Event(),threading.Event()
-        def holder():   # another owner, as if a killed worker held it (the lock is an RLock)
-            with receiver.fault.source.get_lock():
-                held.set();release.wait(5)
-        thread=threading.Thread(target=holder);thread.start()
-        self.addCleanup(thread.join,5);self.addCleanup(release.set)
-        self.assertTrue(held.wait(5))
-        begin=time.monotonic()
-        receiver.fault.set('drain_error:OSError')
-        self.assertLess(time.monotonic()-begin,1.)
+        self.assertEqual(shared_locks([receiver.fault,receiver.stop,receiver.produced]),[])
+
+    def test_fault_state_never_blocks_after_a_lock_holder_dies(self):
+        # Reviewer repro (2026-12-05): owner exits holding the shared lock; first()
+        # did not return within 2 s. Every call must stay bounded.
+        import multiprocessing
+        receiver,_=self.receiver()
+        shared=[receiver.fault,receiver.stop,receiver.produced]
+        holder=multiprocessing.get_context('spawn').Process(target=die_holding_shared_locks,args=(shared,))
+        holder.start();holder.join(10)
+        self.assertEqual(holder.exitcode,0)
+        self.bounded(lambda:receiver.fault.set('after_holder_death',7))
+        self.assertTrue(self.bounded(receiver.fault.is_set))
+        first=self.bounded(receiver.fault.first)
+        self.assertEqual((first['source'],first['sequence']),('after_holder_death',7))
+        self.bounded(receiver.fault.backlog)
+        self.bounded(lambda:receiver.produced.value)
+        self.bounded(receiver.stop.is_set)
+        self.bounded(receiver.stop.set)
+        self.bounded(receiver.diagnostics)
+
+    def test_worker_killed_after_fault_keeps_first_fault_and_exit_status(self):
+        receiver,_=self.receiver(target=fault_then_sigkill_fixture)
+        receiver.start()
+        self.wait_for(lambda:not receiver.process.is_alive())
+        with self.assertRaises(ValueError):receiver.check()
+        self.bounded(receiver.close,10.)
+        diagnostics=self.bounded(receiver.diagnostics)
+        self.assertEqual((diagnostics['first_fault']['source'],diagnostics['first_fault']['sequence']),
+                         ('fixture_fault_before_kill',3))
+        self.assertEqual(diagnostics['worker_exitcode'],-signal.SIGKILL)
+
+    def test_health_check_records_a_silent_worker_exit(self):
+        # If the drain thread cannot report (e.g. blocked on a torn IPC message),
+        # the health check itself records the first fault.
+        receiver,_=self.receiver(target=exited_fixture)
+        receiver.process.start()          # no drain thread
+        self.wait_for(lambda:not receiver.process.is_alive())
+        with self.assertRaises(ValueError):receiver.check()
+        self.assertEqual(receiver.diagnostics()['first_fault']['source'],'check_saw_worker_exit')
+
+    def test_outbox_never_delivers_a_packet_older_than_the_limit(self):
+        # Reviewer repro (2026-12-05): the queue freed after 2 s and a 2 s old
+        # packet was delivered with a 1 s limit and no fault.
+        receiver,_=self.receiver()
+        output=queue.Queue(maxsize=1);output.put('consumer stalled')
+        outbox=Outbox(output,receiver.fault,receiver.produced,max_age_s=1.)
+        self.assertTrue(outbox.send(self.outbox_packet(0,0.),now=0.))
+        output.get_nowait()               # consumer resumes after 2 s
+        self.assertFalse(outbox.send(now=2.))
+        self.assertEqual(output.qsize(),0)
+        self.assertEqual(receiver.produced.value,0)
+        first=receiver.fault.first()
+        self.assertEqual((first['source'],first['sequence']),('queue_full_backlog_expired',0))
+
+    def test_receiver_never_accepts_a_packet_older_than_the_limit(self):
+        # Independent review (2026-12-06): packets also age INSIDE the 32-slot IPC
+        # queue while the consumer is stalled; the 1 s bound must hold end to end.
+        receiver,buffers=self.receiver()
+        receiver.accept(self.packet(receiver,0,1.),received=2.+MAX_BACKLOG_S)   # exactly at the limit
+        late=self.packet(receiver,1,1.001)
+        with self.assertRaises(ValueError):receiver.accept(late,received=2.+MAX_BACKLOG_S+.01)
+        self.assertEqual(len(buffers['imu'].snapshot()),1)
+        first=receiver.fault.first()
+        self.assertEqual((first['source'],first['sequence']),('receiver_packet_expired',1))
+
+    def test_spawned_consumer_stall_just_over_the_limit_is_a_fault(self):
+        receiver,_=self.stalled_receiver(1.05)   # Outbox head < 1 s; packets in the IPC queue itself > 1 s
+        receiver.start()
+        self.wait_for(lambda:receiver.fault.is_set())
+        self.assertIn(receiver.diagnostics()['first_fault']['source'],
+                      ('receiver_packet_expired','queue_full_backlog_expired'))
+
+    def test_fault_flag_is_set_even_if_recording_fails(self):
+        receiver,_=self.receiver()
+        with self.assertRaises(ValueError):receiver.fault.set('bad_sequence','not-a-number')
         self.assertTrue(receiver.fault.is_set())
-        self.assertIsNone(receiver.fault.first())   # record skipped, latch still set
+
+    def test_close_records_a_worker_that_already_exited(self):
+        # Killed less than one drain iteration before close(): still latched.
+        receiver,_=self.receiver(target=exited_fixture)
+        receiver.process.start()
+        self.wait_for(lambda:not receiver.process.is_alive())
+        receiver.close()
+        self.assertEqual(receiver.diagnostics()['first_fault']['source'],'close_saw_worker_exit')
+
+    def test_outbox_checks_age_before_every_delivery(self):
+        receiver,_=self.receiver()
+        output=queue.Queue(maxsize=1);output.put('consumer stalled')
+        outbox=Outbox(output,receiver.fault,receiver.produced,max_age_s=1.)
+        self.assertTrue(outbox.send(self.outbox_packet(0,0.),now=0.))
+        output.get_nowait()
+        self.assertTrue(outbox.send(now=1.))        # exactly at the limit: delivered
+        self.assertEqual(output.get_nowait()['sequence'],0)
+        output.put('consumer stalled')
+        self.assertTrue(outbox.send(self.outbox_packet(1,1.),now=1.))
+        output.get_nowait()
+        # A new packet arrives while the older one has expired: neither is sent.
+        self.assertFalse(outbox.send(self.outbox_packet(2,2.5),now=2.5))
+        self.assertEqual(output.qsize(),0)
+        self.assertEqual(receiver.fault.first()['sequence'],1)
+        self.assertGreaterEqual(receiver.fault.backlog()['peak_age_s'],1.5)
 
     def test_flush_target_keeps_clock_level_with_frames(self):
         # The source rejects a frame whose newest received /clock is behind its
@@ -334,4 +470,48 @@ class IsolatedImuTests(unittest.TestCase):
         self.assertFalse(clock_status(1.,dict(t=1.181,arrival_monotonic_s=9.99),10.,limit=.18)['valid'])
         self.assertTrue(clock_status(1.,dict(t=1.181,arrival_monotonic_s=9.99),10.,limit=.2)['valid'])
 
-if __name__=='__main__':unittest.main()
+
+
+class ClockDeferralTests(unittest.TestCase):
+    """fixB1: frames 1 ms sim ahead of /clock were rejected and restarted readiness."""
+    class Clocks:
+        def __init__(self, values): self.values = list(values)
+        def latest(self):
+            value = self.values.pop(0) if len(self.values) > 1 else self.values[0]
+            return None if value is None else dict(t=value)
+
+    def run_wait(self, values, stamp=1., poses=None):
+        from run_vio_stream import wait_for_clock
+        clock = [0.]
+        def sleep(s): clock[0] += s
+        return wait_for_clock(self.Clocks(values), stamp, None if poses is None else self.Clocks(poses),
+                              now=lambda: clock[0], sleep=sleep)
+
+    def test_waits_for_late_pose_within_window(self):
+        # fixC2 78.0 s: clock in time, newest pose older than the 50 ms height window.
+        waited = self.run_wait([1.01], poses=[.94, .94, .96])
+        self.assertAlmostEqual(waited, .002)
+        self.assertIsNone(self.run_wait([1.01], poses=[.96]))   # pose already fresh enough
+        self.assertIsNone(self.run_wait([1.01], poses=[.9]))    # 50 ms beyond window: not a race
+        self.assertIsNone(self.run_wait([1.01], poses=[None]))
+
+    def test_waits_until_clock_reaches_frame(self):
+        waited = self.run_wait([.999, .999, .999, 1.])
+        self.assertAlmostEqual(waited, .003)
+
+    def test_wait_is_bounded_and_checks_still_decide(self):
+        waited = self.run_wait([.999])
+        self.assertGreaterEqual(waited, .05)
+        self.assertLess(waited, .052)
+        self.assertEqual(clock_status(1., dict(t=.999, arrival_monotonic_s=9.99), 10.)['reasons'],
+                         ['simulation clock behind frame'])
+
+    def test_no_deferral_when_clock_ahead_missing_or_far_behind(self):
+        self.assertIsNone(self.run_wait([1.]))
+        self.assertIsNone(self.run_wait([1.05]))
+        self.assertIsNone(self.run_wait([None]))
+        self.assertIsNone(self.run_wait([.97]))   # 30 ms lag: not a delivery race
+
+
+if __name__=='__main__':
+    unittest.main()

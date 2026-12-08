@@ -1,0 +1,2 @@
+{'com.docker.compose.project': 'gnss-gpu-20261206-v9disarmed1', 'com.docker.compose.service': 'fcu'}
+{'Pid': 0, 'Running': False, 'Paused': False, 'Restarting': False}

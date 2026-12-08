@@ -1,0 +1,6 @@
+repeated criterion ('NOT TESTED', 'Duplicate criterion: capture_bounds')
+Traceback (most recent call last):
+  File "/home/solomiia/visual/amd64-r1-e2-corrections.L1wbM9hS/checkout/evidence/amd64-r1-e2-review-corrections/reproduce-original.py", line 21, in <module>
+    assert result[0] == ('PASS' if label == 'repeated criterion' else 'TypeError')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

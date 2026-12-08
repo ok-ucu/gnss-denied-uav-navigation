@@ -1,0 +1,207 @@
+"""Offline tests for the AMD64-R1 E3 clock-only gate. Never starts Docker."""
+import hashlib
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import run_e1_gate as gate
+import run_e3_r1 as e3
+
+HERE = Path(__file__).resolve().parent
+MANIFEST = HERE / 'AMD64_R1_MANIFEST.json'
+DIGEST = hashlib.sha256(MANIFEST.read_bytes()).hexdigest()
+RUN = Path('/srv/repo/integration/linux_gpu_runs/20261208-e3a')
+PLAN = dict(run_id='20261208-e3a', overlay='/srv/repo/integration/linux_gpu_runs/cand/overlay',
+            names={k: 'gnss-p1-%s-20261208-e3a' % k for k in e3.SERVICES},
+            volumes={'/var/lib/phase1-guard': 'gnss-p1-guard-20261208-e3a',
+                     '/var/lib/phase1-control': 'gnss-p1-control-20261208-e3a'})
+
+
+def manifest():
+    return gate.load_manifest(MANIFEST, DIGEST)
+
+
+def transport_row(m):
+    return dict(Image=m['images']['transport'], State=dict(Running=True),
+                HostConfig=dict(NetworkMode='container:' + 'p' * 64, RestartPolicy=dict(Name='no')),
+                Mounts=[dict(Type='bind', Source=str(gate.INTEGRATION), Destination='/opt/integration', RW=False),
+                        dict(Type='bind', Source=str(RUN), Destination='/run/integration', RW=True),
+                        dict(Type='bind', Source=PLAN['overlay'], Destination='/tmp/patch_install', RW=False),
+                        dict(Type='volume', Name='gnss-p1-guard-20261208-e3a', Destination='/var/lib/phase1-guard', RW=True),
+                        dict(Type='volume', Name='gnss-p1-control-20261208-e3a', Destination='/var/lib/phase1-control', RW=True)])
+
+
+def clock_result(**override):
+    result = dict(clock_mapping_verified=True, clock_latched=False, mapping_reason='ok', anchors_validated=3000,
+                  fcu_brackets=290, probe=dict(labels=600, accepted=590, stale=2, refused=0,
+                                               max_uncertainty_ns=11_000_000, max_anchor_age_ns=80_000_000),
+                  fcu_egress=dict(TIMESYNC_PROBE=600, PARAM_REQUEST_READ=16, REQUEST_MESSAGE_SYSTEM_TIME=300,
+                                  MAVROS_TIMESYNC=600),
+                  vision_received=0, vision_sent_to_fcu=0, heartbeat=60, armed_samples=0)
+    result.update(override)
+    return result
+
+
+class TransportIsolationTests(unittest.TestCase):
+    def test_clean_transport(self):
+        self.assertEqual(e3.check_transport(transport_row(manifest()), 'p' * 64, PLAN, manifest(), RUN), [])
+
+    def test_violations(self):
+        cases = {
+            'image': lambda r: r.update(Image='sha256:' + '0' * 64),
+            'netns': lambda r: r['HostConfig'].update(NetworkMode='bridge'),
+            'ports': lambda r: r['HostConfig'].update(PortBindings={'14890/udp': [{}]}),
+            'gpu': lambda r: r['HostConfig'].update(DeviceRequests=[dict(Count=1)]),
+            'overlay rw': lambda r: r['Mounts'][2].update(RW=True),
+            'foreign volume': lambda r: r['Mounts'][3].update(Name='shared-guard'),
+            'extra mount': lambda r: r['Mounts'].append(dict(Type='bind', Source='/var/run/docker.sock',
+                                                             Destination='/var/run/docker.sock', RW=True)),
+        }
+        for label, mutate in cases.items():
+            row = transport_row(manifest())
+            mutate(row)
+            with self.subTest(label):
+                self.assertTrue(e3.check_transport(row, 'p' * 64, PLAN, manifest(), RUN))
+
+
+class OverlayTests(unittest.TestCase):
+    LIB = '/tmp/patch_install/gnss_mavros_time_patch/lib/libgnss_mavros_time_patch.so'
+
+    def text(self, sha=None, inode='42', maps=True):
+        sha = sha or manifest()['overlay']['binary_sha256']
+        lines = ['MAP 42 ' + self.LIB] if maps else []
+        return '\n'.join(lines + ['FILE %s %s %s' % (sha, inode, self.LIB)]) + '\n'
+
+    def test_overlay(self):
+        expected = manifest()['overlay']['binary_sha256']
+        self.assertEqual(e3.check_overlay(self.text(), expected), [])
+        self.assertTrue(e3.check_overlay(self.text(sha='0' * 64), expected))
+        self.assertTrue(e3.check_overlay(self.text(inode='43'), expected))
+        self.assertTrue(e3.check_overlay(self.text(maps=False), expected))
+        self.assertTrue(e3.check_overlay('MAP 42 ' + self.LIB + '\n', expected))
+
+    def test_probe_command_targets_mavros_maps(self):
+        self.assertIn('/proc/$pid/maps', e3.OVERLAY_PROBE)
+        self.assertIn('libgnss_mavros_time_patch\\.so', e3.OVERLAY_PROBE)
+
+
+class ClockCriteriaTests(unittest.TestCase):
+    def test_main_window(self):
+        self.assertEqual(e3.clock_window_status(clock_result(), 60)[0], 'PASS')
+        for override in (dict(clock_mapping_verified=False), dict(clock_latched=True), dict(anchors_validated=2),
+                         dict(fcu_brackets=9),
+                         dict(probe=dict(labels=600, accepted=50, stale=0, refused=0,
+                                         max_uncertainty_ns=1, max_anchor_age_ns=1)),
+                         dict(probe=dict(labels=600, accepted=500, stale=30, refused=0,
+                                         max_uncertainty_ns=1, max_anchor_age_ns=1)),
+                         dict(probe=dict(labels=600, accepted=590, stale=0, refused=0,
+                                         max_uncertainty_ns=21_000_000, max_anchor_age_ns=1)),
+                         dict(probe=dict(labels=600, accepted=590, stale=0, refused=0,
+                                         max_uncertainty_ns=1, max_anchor_age_ns=None))):
+            with self.subTest(override=override):
+                self.assertEqual(e3.clock_window_status(clock_result(**override), 60)[0], 'FAIL')
+        self.assertEqual(e3.clock_window_status(None, 60)[0], 'NOT TESTED')
+
+    def sockets(self, n=6, override=None):
+        row = {5760: 1, 5762: 0, 5763: 0}
+        row.update(override or {})
+        return [dict(row) for _ in range(n)]
+
+    def test_interlock(self):
+        results = dict(main=clock_result(), reset=clock_result(), post=clock_result())
+        self.assertEqual(e3.interlock_status(results, self.sockets(), 50)[0], 'PASS')
+        bad = dict(results, reset=clock_result(fcu_egress=dict(MAVROS_VISION_POSITION_ESTIMATE=1)))
+        self.assertEqual(e3.interlock_status(bad, self.sockets(), 50)[0], 'FAIL')
+        bad = dict(results, main=clock_result(vision_received=2))
+        self.assertEqual(e3.interlock_status(bad, self.sockets(), 50)[0], 'FAIL')
+        bad = dict(results, main=clock_result(fcu_egress=dict(TIMESYNC_PROBE=1)))
+        self.assertEqual(e3.interlock_status(bad, self.sockets(), 50)[0], 'FAIL')
+        self.assertEqual(e3.interlock_status(results, self.sockets(), 3)[0], 'FAIL')
+        self.assertEqual(e3.interlock_status(results, self.sockets(override={5762: 1}), 50)[0], 'FAIL')
+        self.assertEqual(e3.interlock_status(results, self.sockets(override={5760: 2}), 50)[0], 'FAIL')
+        self.assertEqual(e3.interlock_status(results, [], 50)[0], 'NOT TESTED')
+        self.assertEqual(e3.interlock_status(dict(results, post=None), self.sockets(), 50)[0], 'NOT TESTED')
+
+    def test_reset(self):
+        latched = clock_result(clock_latched=True, mapping_reason='physics clock reset or unordered applied anchors')
+        self.assertEqual(e3.reset_status(latched, clock_result())[0], 'PASS')
+        self.assertEqual(e3.reset_status(clock_result(), clock_result())[0], 'FAIL')
+        self.assertEqual(e3.reset_status(latched, clock_result(clock_mapping_verified=False))[0], 'FAIL')
+        self.assertEqual(e3.reset_status(latched, None)[0], 'NOT TESTED')
+
+    def test_disarmed(self):
+        ok = dict(main=clock_result(), reset=clock_result(), post=clock_result())
+        self.assertEqual(e3.disarmed_status(ok), 'PASS')
+        self.assertEqual(e3.disarmed_status(dict(ok, post=clock_result(armed_samples=1))), 'FAIL')
+        self.assertEqual(e3.disarmed_status(dict(ok, post=clock_result(heartbeat=0))), 'NOT TESTED')
+        self.assertEqual(e3.disarmed_status(dict(ok, post=None)), 'NOT TESTED')
+
+    def test_line_boundary(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'applied.csv'
+            path.write_bytes(b'a\nb\npartial')
+            self.assertEqual(e3.line_boundary(path), 4)
+            path.write_bytes(b'')
+            self.assertEqual(e3.line_boundary(path), 0)
+
+
+class AdmissionTests(unittest.TestCase):
+    ARGS = ['--run-id', '20261208-e3a', '--manifest-sha256', DIGEST, '--runtime-candidate', '/nonexistent.json']
+
+    def test_execute_without_approval_blocks_before_docker(self):
+        with patch.object(gate, 'git_identity', return_value=dict(commit='a' * 40, tree='t', branch='b')), \
+             patch.object(e3.sys, 'platform', 'linux'), \
+             patch.object(e3, 'prepare') as prepare, \
+             patch.object(e3.subprocess, 'run') as run:
+            self.assertEqual(e3.main(self.ARGS + ['--execute']), 2)
+        prepare.assert_not_called()
+        run.assert_not_called()
+
+    def approval(self, tmp, **override):
+        record = dict(scope='E3', profile='AMD64-R1', commit='a' * 40, manifest_sha256=DIGEST,
+                      approved_by='Owner', reviewed_by='Reviewer', reference='DEC-3', valid_until='2099-12-31',
+                      max_runs=6, e1_reference='E1 PASS run', e2_reference='E2 PASS series')
+        record.update(override)
+        path = Path(tmp) / 'a.json'
+        path.write_text(json.dumps(record))
+        return gate.check_approval(path, commit='a' * 40, manifest_sha=DIGEST, scope='E3')
+
+    def test_prerequisites(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            e3.check_prerequisites(self.approval(tmp))
+            for missing in ('e1_reference', 'e2_reference'):
+                with self.subTest(missing), self.assertRaises(gate.Blocked):
+                    e3.check_prerequisites(self.approval(tmp, **{missing: ''}))
+            with self.assertRaises(gate.Blocked):
+                self.approval(tmp, scope='E2')
+
+    def test_run_id_and_hold(self):
+        self.assertEqual(e3.validate_run_id('20261208-e3a'), '20261208-e3a')
+        with self.assertRaises(ValueError):
+            e3.validate_run_id('20261208-e2a')
+        with self.assertRaises(SystemExit):
+            e3.main(self.ARGS + ['--hold-s', '30'])
+
+    def test_prepare_adds_clock_epoch_and_transport(self):
+        m = manifest()
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp) / '20261208-e3a'
+            (run / 'artifacts').mkdir(parents=True)
+
+            def fake_prepare(run_id, manifest, candidate, path, approval_sha):
+                (run / 'artifacts/run_identity.json').write_text(json.dumps(dict(run_id=run_id)))
+                (run / 'E1_PLAN.json').write_text('{}')
+                return run, dict(run_id=run_id, names={})
+            with patch.object(gate, 'prepare', side_effect=fake_prepare):
+                _, plan = e3.prepare('20261208-e3a', m, dict(overlay='/o'), Path('/c.json'), 'sha')
+            identity = json.loads((run / 'artifacts/run_identity.json').read_text())
+            self.assertIn('clock_epoch', identity)
+            self.assertFalse((run / 'E1_PLAN.json').exists())
+            self.assertEqual(set(plan['names']), set(e3.SERVICES))
+            self.assertEqual(json.loads((run / 'E3_PLAN.json').read_text())['stage'], 'E3')
+
+
+if __name__ == '__main__':
+    unittest.main()
