@@ -210,15 +210,19 @@ class AdmissionTests(unittest.TestCase):
         with self.assertRaises(gate.Blocked):
             gate.git_identity(fake)
 
-    def test_execute_without_approval_blocks_before_docker(self):
+    def test_execute_without_approval_is_not_blocked_by_admission(self):
+        # Team decision 2026-12-08: no approval file is required to run.
         with patch.object(gate, 'git_identity', return_value=dict(commit='a' * 40, tree='t', branch='b')), \
              patch.object(gate.sys, 'platform', 'linux'), \
-             patch.object(gate, 'prepare') as prepare, \
+             patch('linux_gpu.run_source_runtime.check_host_egl_vendor'), \
+             patch('runtime_candidate.load_candidate', return_value={}), \
+             patch.object(gate, 'prepare', side_effect=gate.Blocked('stop after admission')) as prepare, \
              patch.object(gate.subprocess, 'run') as run:
             code = gate.main(['--run-id', '20261207-e1a', '--manifest-sha256', self.digest,
                               '--runtime-candidate', '/nonexistent.json', '--execute'])
         self.assertEqual(code, 2)
-        prepare.assert_not_called()
+        prepare.assert_called_once()
+        self.assertIsNone(prepare.call_args.args[-1])
         run.assert_not_called()
 
     def test_run_id(self):

@@ -150,13 +150,17 @@ class ClockCriteriaTests(unittest.TestCase):
 class AdmissionTests(unittest.TestCase):
     ARGS = ['--run-id', '20261208-e3a', '--manifest-sha256', DIGEST, '--runtime-candidate', '/nonexistent.json']
 
-    def test_execute_without_approval_blocks_before_docker(self):
+    def test_execute_without_approval_is_not_blocked_by_admission(self):
+        # Team decision 2026-12-08: no approval file is required to run.
         with patch.object(gate, 'git_identity', return_value=dict(commit='a' * 40, tree='t', branch='b')), \
              patch.object(e3.sys, 'platform', 'linux'), \
-             patch.object(e3, 'prepare') as prepare, \
+             patch('linux_gpu.run_source_runtime.check_host_egl_vendor'), \
+             patch('runtime_candidate.load_candidate', return_value={}), \
+             patch.object(e3, 'prepare', side_effect=gate.Blocked('stop after admission')) as prepare, \
              patch.object(e3.subprocess, 'run') as run:
             self.assertEqual(e3.main(self.ARGS + ['--execute']), 2)
-        prepare.assert_not_called()
+        prepare.assert_called_once()
+        self.assertIsNone(prepare.call_args.args[-1])
         run.assert_not_called()
 
     def approval(self, tmp, **override):

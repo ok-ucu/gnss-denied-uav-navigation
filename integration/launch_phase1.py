@@ -38,8 +38,9 @@ def validate_vio_dir(directory):
 
 
 def validate_branch(branch):
-    if branch not in ('gazebo-sitl-integration', 'phase1-integration-merge'):
-        raise ValueError('Unexpected branch; no switching performed')
+    """Team decision 2026-12-08: any branch or detached HEAD may run (main
+    included). The launcher never switches branches; it only reads the name."""
+    return branch
 
 
 def validate_run_id(value):

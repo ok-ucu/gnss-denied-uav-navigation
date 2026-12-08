@@ -172,12 +172,9 @@ class RuntimeCandidateTests(unittest.TestCase):
 
 
 class LauncherDependencyTests(unittest.TestCase):
-    def test_only_integration_branches_are_allowed(self):
-        for branch in ('gazebo-sitl-integration','phase1-integration-merge'):
-            launch_phase1.validate_branch(branch)
-        for branch in ('main','master','vio-setup','other'):
-            with self.subTest(branch=branch),self.assertRaisesRegex(ValueError,'Unexpected branch'):
-                launch_phase1.validate_branch(branch)
+    def test_any_branch_is_allowed(self):
+        for branch in ('gazebo-sitl-integration','phase1-integration-merge','main','vio-setup',''):
+            self.assertEqual(launch_phase1.validate_branch(branch),branch)
 
     def test_external_vio_export_is_hash_checked_without_rewriting_it(self):
         with tempfile.TemporaryDirectory() as temp:

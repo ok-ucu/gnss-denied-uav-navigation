@@ -314,7 +314,7 @@ def main(argv=None):
     p.add_argument('--fcu-image', required=True, help='Manifest FCU image ID')
     p.add_argument('--ros-domain', type=int, default=123)
     p.add_argument('--probe-duration-s', type=int, default=60, choices=(60, 300))
-    p.add_argument('--approval', type=Path, help='Private E2 admission record; required with --execute')
+    p.add_argument('--approval', type=Path, help='Optional private E2 admission record; not required')
     p.add_argument('--execute', action='store_true')
     args = p.parse_args(argv)
     try:
@@ -324,12 +324,13 @@ def main(argv=None):
         if args.execute:
             if sys.platform != 'linux':
                 raise gate.Blocked('Linux amd64 NVIDIA host required')
-            approval = gate.check_approval(args.approval, commit=git['commit'],
-                                           manifest_sha=args.manifest_sha256, scope='E2')
-            used = sum(1 for f in gate.RUNS.glob('*/E2_PLAN.json')
-                       if json.loads(f.read_text()).get('approval_sha256') == approval['sha256'])
-            if used >= int(approval['max_runs']):
-                raise gate.Blocked('Approval run budget exhausted')
+            if args.approval is not None:
+                approval = gate.check_approval(args.approval, commit=git['commit'],
+                                               manifest_sha=args.manifest_sha256, scope='E2')
+                used = sum(1 for f in gate.RUNS.glob('*/E2_PLAN.json')
+                           if json.loads(f.read_text()).get('approval_sha256') == approval['sha256'])
+                if used >= int(approval['max_runs']):
+                    raise gate.Blocked('Approval run budget exhausted')
         run, plan, compose = prepare(args, manifest, approval['sha256'] if approval else None)
         with (run / 'artifacts/source-resolved-compose.yaml').open('x') as out:
             subprocess.run(compose + ['config'], stdout=out, check=True)
@@ -341,7 +342,7 @@ def main(argv=None):
         return 2
     print(run, flush=True)
     if not args.execute:
-        print('PREPARED ONLY. E2 NOT TESTED; execution requires --approval and --execute.')
+        print('PREPARED ONLY. E2 NOT TESTED; add --execute to run.')
         return 2
     from linux_gpu import run_source_runtime as runtime
     signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt('SIGTERM')))
@@ -361,7 +362,8 @@ def main(argv=None):
     criteria.update(params)
     status, code = gate.verdict(criteria)
     result = dict(profile=manifest['profile'], stage='E2', run_id=args.run_id, git=git,
-                  approval_sha256=approval['sha256'], approval_reference=approval['reference'],
+                  approval_sha256=(approval or {}).get('sha256'),
+                  approval_reference=(approval or {}).get('reference'),
                   probe_duration_s=args.probe_duration_s, criteria=criteria, e2_run=status,
                   runtime=runtime_detail, source=source_detail, notes=notes, error=error,
                   series_required=SERIES, decision='HOLD', execution_allowed=False, forwarding_enabled=False)
