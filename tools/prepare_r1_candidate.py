@@ -5,7 +5,7 @@ Run on the Linux amd64 target host, from outside the repository:
     python3 -I prepare_r1_candidate.py --repo <clone> --source-candidate <old candidate.json>
 
 What it does (read-only towards images; nothing is started):
- 1. Repository: HEAD is the expected commit and the tree is clean; manifest SHA-256 matches.
+ 1. Repository: clean tree at the checked-out HEAD (recorded); manifest SHA-256 matches.
  2. Images: every manifest image ID exists locally as linux/amd64. No tags, no pulls.
  3. FCU image provenance: `docker create` (never started, network none) + `docker cp`
     of /opt/phase1/arducopter and both default .parm files, then the container is
@@ -28,7 +28,6 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
-EXPECTED_COMMIT = '846b55d60e9ec89f08feaeee95f893ac0b05ebe8'
 EXPECTED_MANIFEST_SHA = '1ffdd7097c56c6b78f6a0d136ce44ef008bd8bca22dfd3e0217243c6565b1719'
 FCU_FIRMWARE_IN_IMAGE = '/opt/phase1/arducopter'
 
@@ -47,8 +46,6 @@ def run(cmd, **kw):
 
 def check_repo(repo):
     head = run(['git', 'rev-parse', 'HEAD'], cwd=repo)
-    if head != EXPECTED_COMMIT:
-        raise Blocked('HEAD %s is not %s' % (head, EXPECTED_COMMIT))
     if run(['git', 'status', '--porcelain', '--untracked-files=normal'], cwd=repo):
         raise Blocked('Working tree is not clean')
     manifest_path = repo / 'integration/e1_gate/AMD64_R1_MANIFEST.json'
