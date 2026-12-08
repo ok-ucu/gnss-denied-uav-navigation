@@ -128,6 +128,8 @@ def analyze(data, expected, origin, required_files, *, min_span_s):
     first_us = last_us = None
     dropped = 0
     drop_samples = 0
+    previous_drop_count = 0
+    drop_counter_decreases = 0
     parse_error = None
     stats = dict(bytes=len(data), skipped_bytes=None, truncated_tail=None)
     reader = read(data)
@@ -165,7 +167,15 @@ def analyze(data, expected, origin, required_files, *, min_span_s):
                 parse_error = 'DSF record lacks a valid Dp count'
                 break
             drop_samples += 1
-            dropped += count
+            # DSF reports a cumulative count for the current log. Across a
+            # decrease, the last observed value and the new value provide
+            # a lower bound, since the old counter could have risen unseen.
+            if count < previous_drop_count:
+                drop_counter_decreases += 1
+                dropped += count
+            else:
+                dropped += count - previous_drop_count
+            previous_drop_count = count
         elif name == 'MSG' and len(texts) < 64:
             texts.append(row.get('Message'))
     mismatched, missing_required, missing_optional = {}, [], []
@@ -176,8 +186,10 @@ def analyze(data, expected, origin, required_files, *, min_span_s):
             mismatched[key] = dict(expected=value, applied=params[key])
     span_s = None if first_us is None else (last_us - first_us) / 1e6
     viso_type = params.get('VISO_TYPE')
+    framing_complete = (parse_error is None and bool(counts) and
+                        stats['skipped_bytes'] == 0 and not stats['truncated_tail'])
     checks = dict(
-        log_parsed=bool(counts) and stats['skipped_bytes'] == 0,
+        log_parsed=framing_complete,
         log_span=span_s is not None and span_s >= min_span_s,
         log_no_drops=dropped == 0,
         parameters_logged=bool(params),
@@ -187,17 +199,31 @@ def analyze(data, expected, origin, required_files, *, min_span_s):
         never_armed=not armed_events,
     )
     checks = {key: 'PASS' if value else 'FAIL' for key, value in checks.items()}
-    if not drop_samples and not parse_error:
+    if not dropped and (not drop_samples or not framing_complete):
         checks['log_no_drops'] = 'NOT TESTED'
+    # Positive observations still count, but absence in incomplete evidence
+    # cannot establish that an event did not occur.
+    if checks['log_parsed'] != 'PASS' or checks['log_no_drops'] != 'PASS':
+        for key in ('zero_vision_rows', 'never_armed'):
+            if checks[key] == 'PASS':
+                checks[key] = 'NOT TESTED'
     if parse_error:
-        checks = dict.fromkeys(checks, 'NOT TESTED')
-        checks['log_parsed'] = 'FAIL'
+        for key in ('log_span', 'parameters_logged', 'applied_parameters_match',
+                    'vision_logging_sensitive'):
+            checks[key] = 'NOT TESTED'
     status = 'FAIL' if 'FAIL' in checks.values() else (
         'NOT TESTED' if 'NOT TESTED' in checks.values() else 'PASS')
     return dict(
         status=status, checks=checks, parse_error=parse_error, drop_samples=drop_samples,
         stats=stats, counts=counts, span_s=span_s, first_time_us=first_us, last_time_us=last_us,
-        dropped_blocks=dropped, vision_rows=vision_rows, armed_events=armed_events,
+        # This is the observed lower bound. A valid final record cannot
+        # prove that no additional writes were lost after the final DSF.
+        dropped_blocks=dropped if drop_samples else None,
+        drop_count_is_lower_bound=True if drop_samples else None,
+        drop_counter_decreases=drop_counter_decreases,
+        last_dsf_drop_count=previous_drop_count if drop_samples else None,
+        records_decoded=sum(counts.values()), framing_complete=framing_complete,
+        vision_rows=vision_rows, armed_events=armed_events,
         viso_type=viso_type, parameter_count=len(params), mismatched=mismatched,
         missing_required=missing_required, missing_optional=missing_optional, messages=texts)
 

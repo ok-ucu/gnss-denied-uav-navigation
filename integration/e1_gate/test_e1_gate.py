@@ -120,7 +120,49 @@ class DataflashTests(unittest.TestCase):
         truncated = build_log(self.params()) + row('TICK', 99_000_000)[:5]
         report = self.analyze(truncated)
         self.assertTrue(report['stats']['truncated_tail'])
-        self.assertEqual(report['status'], 'PASS')
+        self.assertFalse(report['framing_complete'])
+        self.assertGreater(report['records_decoded'], 0)
+        self.assertEqual(report['checks']['log_parsed'], 'FAIL')
+        self.assertEqual(report['checks']['log_no_drops'], 'NOT TESTED')
+        self.assertEqual(report['checks']['zero_vision_rows'], 'NOT TESTED')
+        self.assertEqual(report['checks']['never_armed'], 'NOT TESTED')
+        self.assertEqual(report['status'], 'FAIL')
+
+    def test_cumulative_drop_counter(self):
+        for samples, count, decreases in (
+            ((0, 0), 0, 0),
+            ((1, 1, 1), 1, 0),
+            ((0, 2, 2, 5), 5, 0),
+            ((2, 5, 0, 3), 8, 1),
+            ((4, 1, 1), 5, 1),
+        ):
+            with self.subTest(samples=samples):
+                extra = b''.join(row('DSF', 61_000_000 + i, value)
+                                 for i, value in enumerate(samples))
+                report = self.analyze(build_log(self.params(), extra=extra))
+                self.assertEqual(report['dropped_blocks'], count)
+                self.assertIs(report['drop_count_is_lower_bound'], True)
+                self.assertEqual(report['drop_counter_decreases'], decreases)
+                self.assertEqual(report['last_dsf_drop_count'], samples[-1])
+                self.assertEqual(report['checks']['log_no_drops'],
+                                 'FAIL' if count else 'PASS')
+
+    def test_missing_dsf_reports_unknown(self):
+        data = build_log(self.params())[:-len(row('DSF', 4000, 0))]
+        report = self.analyze(data)
+        self.assertIsNone(report['dropped_blocks'])
+        self.assertIsNone(report['drop_count_is_lower_bound'])
+        self.assertIsNone(report['last_dsf_drop_count'])
+        self.assertTrue(report['framing_complete'])
+        self.assertEqual(report['checks']['log_no_drops'], 'NOT TESTED')
+
+    def test_incomplete_log_preserves_positive_observations(self):
+        extra = row('VISP', 61_000_000, 1., 2., 3.) + row('TICK', 62_000_000)[:5]
+        report = self.analyze(build_log(self.params(), dropped=1, extra=extra))
+        self.assertEqual(report['dropped_blocks'], 1)
+        self.assertEqual(report['checks']['log_parsed'], 'FAIL')
+        self.assertEqual(report['checks']['log_no_drops'], 'FAIL')
+        self.assertEqual(report['checks']['zero_vision_rows'], 'FAIL')
 
     def test_garbage_bytes_fail_parse_integrity(self):
         data = build_log(self.params())
