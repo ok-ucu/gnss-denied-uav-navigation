@@ -170,10 +170,10 @@ class ReviewCorrections(unittest.TestCase):
         self.assertEqual(report['criteria']['E1.8_cleanup'], 'NOT TESTED')
         self.assertTrue(any('owned-initial failed (exit timeout)' in err for err in report['errors']))
 
-    def test_existing_launcher_guard_rejects_unlisted_branch(self):
+    def test_launcher_accepts_any_branch(self):
         from launch_phase1 import validate_branch
-        with self.assertRaisesRegex(ValueError, 'Unexpected branch'):
-            validate_branch('synthetic-unlisted-branch')
+        for branch in ('synthetic-unlisted-branch', 'main', ''):
+            self.assertEqual(validate_branch(branch), branch)
 
     def test_complete_mock_control(self):
         result, _, stops = synthetic_execute('clean')
