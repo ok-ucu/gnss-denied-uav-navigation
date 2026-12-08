@@ -289,6 +289,7 @@ class MainTests(unittest.TestCase):
                 stdout.write(e2.R1_PARAM)
 
             with patch.object(gate, 'git_identity', return_value={'commit': 'synthetic'}), \
+                 patch.object(e2.sys, 'platform', 'linux'), \
                  patch.object(gate, 'check_approval', return_value={
                      'sha256': 'synthetic', 'reference': 'fixture', 'max_runs': 1}), \
                  patch.object(gate, 'RUNS', run), \
@@ -318,6 +319,7 @@ class MainTests(unittest.TestCase):
 
             analyse = e2.analyse_parameters
             with patch.object(gate, 'load_manifest', return_value=manifest), \
+                 patch.object(e2.sys, 'platform', 'linux'), \
                  patch.object(gate, 'git_identity', return_value={'commit': 'synthetic'}), \
                  patch.object(gate, 'check_approval', return_value={
                      'sha256': 'synthetic', 'reference': 'fixture', 'max_runs': 1}), \
