@@ -256,13 +256,15 @@ class MainTests(unittest.TestCase):
     ARGS = ['--run-id', '20261207-e2a', '--manifest-sha256', DIGEST,
             '--camera-image', manifest()['images']['physics'], '--fcu-image', manifest()['images']['fcu']]
 
-    def test_execute_without_approval_blocks_before_docker(self):
+    def test_execute_without_approval_is_not_blocked_by_admission(self):
+        # Team decision 2026-12-08: no approval file is required to run.
         with patch.object(gate, 'git_identity', return_value=dict(commit='a' * 40, tree='t', branch='b')), \
              patch.object(e2.sys, 'platform', 'linux'), \
-             patch.object(e2, 'prepare') as prepare, \
+             patch.object(e2, 'prepare', side_effect=gate.Blocked('stop after admission')) as prepare, \
              patch.object(e2.subprocess, 'run') as run:
             self.assertEqual(e2.main(self.ARGS + ['--execute']), 2)
-        prepare.assert_not_called()
+        prepare.assert_called_once()
+        self.assertIsNone(prepare.call_args.args[-1])
         run.assert_not_called()
 
     def test_e1_approval_is_not_an_e2_approval(self):

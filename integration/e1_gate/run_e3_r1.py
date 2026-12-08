@@ -225,7 +225,8 @@ def execute(run, plan, manifest, approval, git, hold_s):
     criteria = {k: 'NOT TESTED' for k in CRITERIA}
     criteria['E3.1_admission'] = 'PASS'
     result = dict(profile=manifest['profile'], stage='E3', run_id=plan['run_id'], git=git, hold_s=hold_s,
-                  approval_sha256=approval['sha256'], approval_reference=approval['reference'],
+                  approval_sha256=(approval or {}).get('sha256'),
+                  approval_reference=(approval or {}).get('reference'),
                   decision='HOLD', execution_allowed=False, forwarding_enabled=False,
                   criteria=criteria, errors=[], series_required=SERIES)
     audit = (evidence / 'e3-commands.jsonl').open('x')
@@ -332,7 +333,7 @@ def execute(run, plan, manifest, approval, git, hold_s):
         permit = dict(scope=PERMIT_SCOPE, run_id=plan['run_id'], firmware_sha256=manifest['firmware']['sha256'],
                       fcu_exe_sha256=first['exe_sha256'], fcu_container_id=by_kind['fcu']['Id'],
                       fcu_pid1_starttime=first['pid1_starttime'], live_identity='PASS',
-                      vision_egress=False, forwarding_enabled=False, approval_sha256=approval['sha256'])
+                      vision_egress=False, forwarding_enabled=False, approval_sha256=(approval or {}).get('sha256'))
         with (run / 'artifacts' / PERMIT_NAME).open('x') as f:
             json.dump(permit, f, indent=2)
 
@@ -445,7 +446,7 @@ def main(argv=None):
     p.add_argument('--runtime-candidate', type=Path, required=True)
     p.add_argument('--hold-s', type=int, default=SERIES['short_hold_s'],
                    choices=(SERIES['short_hold_s'], SERIES['long_hold_s']))
-    p.add_argument('--approval', type=Path, help='Private E3 admission record; required with --execute')
+    p.add_argument('--approval', type=Path, help='Optional private E3 admission record; not required')
     p.add_argument('--execute', action='store_true')
     args = p.parse_args(argv)
     try:
@@ -455,13 +456,14 @@ def main(argv=None):
         if args.execute:
             if sys.platform != 'linux':
                 raise gate.Blocked('Linux amd64 NVIDIA host required')
-            approval = gate.check_approval(args.approval, commit=git['commit'],
-                                           manifest_sha=args.manifest_sha256, scope='E3')
-            check_prerequisites(approval)
-            used = sum(1 for f in gate.RUNS.glob('*/E3_PLAN.json')
-                       if json.loads(f.read_text()).get('approval_sha256') == approval['sha256'])
-            if used >= int(approval['max_runs']):
-                raise gate.Blocked('Approval run budget exhausted')
+            if args.approval is not None:
+                approval = gate.check_approval(args.approval, commit=git['commit'],
+                                               manifest_sha=args.manifest_sha256, scope='E3')
+                check_prerequisites(approval)
+                used = sum(1 for f in gate.RUNS.glob('*/E3_PLAN.json')
+                           if json.loads(f.read_text()).get('approval_sha256') == approval['sha256'])
+                if used >= int(approval['max_runs']):
+                    raise gate.Blocked('Approval run budget exhausted')
             from linux_gpu.run_source_runtime import check_host_egl_vendor
             check_host_egl_vendor(manifest['host']['egl_vendor_file'])
         from runtime_candidate import load_candidate
@@ -473,7 +475,7 @@ def main(argv=None):
         return 2
     print(run, flush=True)
     if not args.execute:
-        print('PREPARED ONLY. E3 NOT TESTED; execution requires --approval and --execute.')
+        print('PREPARED ONLY. E3 NOT TESTED; add --execute to run.')
         return 2
     signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt('SIGTERM')))
     try:

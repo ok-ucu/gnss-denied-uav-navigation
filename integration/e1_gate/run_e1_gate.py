@@ -85,9 +85,10 @@ def git_identity(run=subprocess.check_output):
 
 
 def check_approval(path, *, commit, manifest_sha, today=None, scope='E1'):
-    """Human admission record. The gate checks binding; it never creates one."""
+    """Optional admission record (team decision 2026-12-08: no approval is required
+    to run). When a record is supplied, its binding is still checked."""
     if path is None:
-        raise Blocked('--execute requires --approval (see %s_APPROVAL.template.json)' % scope)
+        raise Blocked('no approval file given (see %s_APPROVAL.template.json)' % scope)
     data = Path(path).read_bytes()
     record = json.loads(data)
     today = today or date.today()
@@ -448,7 +449,8 @@ def execute(run, plan, manifest, approval, git):
         'E1.8_cleanup')}
     criteria['E1.1_admission'] = 'PASS'
     result = dict(profile=manifest['profile'], run_id=plan['run_id'], git=git,
-                  approval_sha256=approval['sha256'], approval_reference=approval['reference'],
+                  approval_sha256=(approval or {}).get('sha256'),
+                  approval_reference=(approval or {}).get('reference'),
                   decision='HOLD', execution_allowed=False, forwarding_enabled=False,
                   criteria=criteria, errors=[])
     audit = (evidence / 'e1-commands.jsonl').open('x')
@@ -669,7 +671,7 @@ def main(argv=None):
     p.add_argument('--manifest', type=Path, default=INTEGRATION / 'e1_gate/AMD64_R1_MANIFEST.json')
     p.add_argument('--manifest-sha256', required=True)
     p.add_argument('--runtime-candidate', type=Path, required=True)
-    p.add_argument('--approval', type=Path, help='Private admission record; required with --execute')
+    p.add_argument('--approval', type=Path, help='Optional private admission record; not required')
     p.add_argument('--execute', action='store_true')
     args = p.parse_args(argv)
     try:
@@ -679,9 +681,10 @@ def main(argv=None):
         if args.execute:
             if sys.platform != 'linux':
                 raise Blocked('Linux amd64 NVIDIA host required')
-            approval = check_approval(args.approval, commit=git['commit'], manifest_sha=args.manifest_sha256)
-            if runs_used(approval['sha256']) >= int(approval['max_runs']):
-                raise Blocked('Approval run budget exhausted')
+            if args.approval is not None:
+                approval = check_approval(args.approval, commit=git['commit'], manifest_sha=args.manifest_sha256)
+                if runs_used(approval['sha256']) >= int(approval['max_runs']):
+                    raise Blocked('Approval run budget exhausted')
             from linux_gpu.run_source_runtime import check_host_egl_vendor
             check_host_egl_vendor(manifest['host']['egl_vendor_file'])
         from runtime_candidate import load_candidate
@@ -693,7 +696,7 @@ def main(argv=None):
         return 2
     print(run, flush=True)
     if not args.execute:
-        print('PREPARED ONLY. E1 NOT TESTED; execution requires --approval and --execute.')
+        print('PREPARED ONLY. E1 NOT TESTED; add --execute to run.')
         return 2
     signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt('SIGTERM')))
     try:
