@@ -82,6 +82,39 @@ class DataflashTests(unittest.TestCase):
         self.assertEqual(report['vision_rows'], 0)
         self.assertEqual(report['viso_type'], 1)
 
+    def test_contradictory_stop_cannot_validate_log_coverage(self):
+        merged, origin = expected()
+        complete = build_log(merged, extra=row('DSF', 61_000_000, 0))
+        cut = complete + row('TICK', 62_000_000)[:5]
+        proof = dict(stop='GRACEFUL', coverage='PASS', target_time_us=50_000_000)
+        for data, exit_code, parsed, covered in (
+            (cut, 137, 'FAIL', 'NOT TESTED'),
+            (cut, 0, 'FAIL', 'NOT TESTED'),
+            (complete, 137, 'PASS', 'NOT TESTED'),
+            (complete, 0, 'PASS', 'PASS'),
+        ):
+            with self.subTest(parsed=parsed, exit_code=exit_code):
+                report = dataflash.analyze(data, merged, origin, {2}, min_span_s=48,
+                                           stop_attestation=dict(proof, exit_code=exit_code))
+                self.assertEqual(report['checks']['log_parsed'], parsed)
+                self.assertEqual(report['checks']['log_covers_checks'], covered)
+                self.assertEqual(report['status'] == 'PASS', covered == 'PASS')
+
+    def test_complete_sim2_log_with_nonzero_drops_fails(self):
+        merged, origin = expected()
+        sim2_fmt = fmt_row(71, 'SIM2', 'Q', 'TimeUS')
+        sim2 = b'\xa3\x95\x47' + struct.pack('<Q', 3000)
+        data = sim2_fmt + build_log(merged, dropped=1, extra=sim2 + row('DSF', 61_000_000, 1))
+        proof = dict(stop='GRACEFUL', coverage='PASS', target_time_us=50_000_000, exit_code=0)
+        for attestation in (None, proof):
+            with self.subTest(attestation=attestation):
+                report = dataflash.analyze(data, merged, origin, {2}, min_span_s=48,
+                                           stop_attestation=attestation)
+                self.assertEqual(report['checks']['log_parsed'], 'PASS')
+                self.assertEqual(report['dropped_blocks'], 1)
+                self.assertEqual(report['checks']['log_no_drops'], 'FAIL')
+                self.assertEqual(report['status'], 'FAIL')
+
     def test_vision_row_fails(self):
         report = self.analyze(build_log(self.params(), extra=row('VISP', 9_000_000, 1., 2., 3.)))
         self.assertEqual(report['checks']['zero_vision_rows'], 'FAIL')

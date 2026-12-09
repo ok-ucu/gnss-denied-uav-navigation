@@ -120,12 +120,25 @@ def same_float32(a, b):
     return fa == fb or math.isclose(fa, fb, rel_tol=1e-6, abs_tol=1e-6)
 
 
-def analyze(data, expected, origin, required_files, *, min_span_s):
+def attested_coverage(last_us, last_dsf_us, attestation):
+    """Check that a consistent stop report and the BIN cover the checks."""
+    if not isinstance(attestation, dict):
+        return False
+    target = attestation.get('target_time_us')
+    exit_code = attestation.get('exit_code')
+    return (attestation.get('stop') == 'GRACEFUL' and attestation.get('coverage') == 'PASS' and
+            type(exit_code) is int and exit_code == 0 and
+            type(target) is int and target > 0 and
+            last_us is not None and last_us >= target and
+            last_dsf_us is not None and last_dsf_us >= target)
+
+
+def analyze(data, expected, origin, required_files, *, min_span_s, stop_attestation=None):
     """FCU-side E1 witness. `required_files` are indices in `origin` that must all be present."""
     counts, params, texts = {}, {}, []
     armed_events = []
     vision_rows = 0
-    first_us = last_us = None
+    first_us = last_us = last_dsf_us = None
     dropped = 0
     drop_samples = 0
     previous_drop_count = 0
@@ -167,6 +180,8 @@ def analyze(data, expected, origin, required_files, *, min_span_s):
                 parse_error = 'DSF record lacks a valid Dp count'
                 break
             drop_samples += 1
+            if isinstance(stamp, int):
+                last_dsf_us = stamp if last_dsf_us is None else max(last_dsf_us, stamp)
             # DSF reports a cumulative count for the current log. Across a
             # decrease, the last observed value and the new value provide
             # a lower bound, since the old counter could have risen unseen.
@@ -199,11 +214,15 @@ def analyze(data, expected, origin, required_files, *, min_span_s):
         never_armed=not armed_events,
     )
     checks = {key: 'PASS' if value else 'FAIL' for key, value in checks.items()}
+    if stop_attestation is not None:
+        covered = framing_complete and attested_coverage(last_us, last_dsf_us, stop_attestation)
+        checks['log_covers_checks'] = 'PASS' if covered else 'NOT TESTED'
     if not dropped and (not drop_samples or not framing_complete):
         checks['log_no_drops'] = 'NOT TESTED'
     # Positive observations still count, but absence in incomplete evidence
     # cannot establish that an event did not occur.
-    if checks['log_parsed'] != 'PASS' or checks['log_no_drops'] != 'PASS':
+    if (checks['log_parsed'] != 'PASS' or checks['log_no_drops'] != 'PASS' or
+            checks.get('log_covers_checks', 'PASS') != 'PASS'):
         for key in ('zero_vision_rows', 'never_armed'):
             if checks[key] == 'PASS':
                 checks[key] = 'NOT TESTED'
@@ -228,5 +247,6 @@ def analyze(data, expected, origin, required_files, *, min_span_s):
         missing_required=missing_required, missing_optional=missing_optional, messages=texts)
 
 
-def analyze_file(path, expected, origin, required_files, *, min_span_s):
-    return analyze(Path(path).read_bytes(), expected, origin, required_files, min_span_s=min_span_s)
+def analyze_file(path, expected, origin, required_files, *, min_span_s, stop_attestation=None):
+    return analyze(Path(path).read_bytes(), expected, origin, required_files, min_span_s=min_span_s,
+                   stop_attestation=stop_attestation)
