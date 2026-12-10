@@ -30,6 +30,8 @@ sys.path.insert(0, str(INTEGRATION))
 sys.path.insert(0, str(INTEGRATION / 'e1_gate'))
 
 import dataflash  # noqa: E402
+import sitl_evidence  # noqa: E402
+import sitl_stop  # noqa: E402
 
 RUNS = INTEGRATION / 'linux_gpu_runs'
 SERVICES = ('physics', 'fcu')
@@ -231,6 +233,12 @@ def owned_record(row, kind, plan, manifest, run, token):
         )
     except (KeyError, TypeError):
         return False
+
+
+def sitl_before_stop(run, evidence):
+    """Hook for stop_owned: drain the FCU log (only if drain), stop the FCU first and attest (sitl_stop.py)."""
+    return lambda records, drain=True: sitl_stop.stop_sitl(sitl_stop.fcu_from_records(records), run, evidence,
+                                                           drain=drain)
 
 
 def recover_owned(call, plan, manifest, run, token):
@@ -486,7 +494,8 @@ def execute(run, plan, manifest, approval, git):
     compose = compose_command(run) + ['-f', str(ownership_override(run, owner))]
     call(compose + ['config'], 'resolved-compose')
     initial = None
-    attempted = False
+    attempted = completed = False
+    pending = []
     try:
         attempted = True
         call(compose + ['up', '-d', '--no-build', '--pull', 'never', *SERVICES], 'compose-up', 90)
@@ -497,6 +506,7 @@ def execute(run, plan, manifest, approval, git):
                     for kind in names) or len({row['Id'] for row in observed}) != len(names)):
             raise Blocked('Initial container ownership evidence missing or contradictory')
         initial = observed
+        result['expected_fcu_id'] = sitl_stop.fcu_from_records(initial)
         network = json.loads(call(['docker', 'network', 'inspect', plan['network']], 'network'))[0]
         violations = check_isolation(initial, network, plan, manifest, run)
         criteria['E1.2_isolation'] = 'FAIL' if violations else 'PASS'
@@ -548,6 +558,9 @@ def execute(run, plan, manifest, approval, git):
             final_errors.append('FCU PID 1 start time changed during the window')
         criteria['E1.3_live_identity'] = 'FAIL' if errors or final_errors else 'PASS'
         result['errors'].extend(final_errors)
+        completed = (not foreign and result.get('tcp_evidence_complete') is True and
+                     criteria['E1.6_disarmed_heartbeat'] == 'PASS' and
+                     criteria['E1.3_live_identity'] == 'PASS')
     except Blocked as exc:
         result['errors'].append(str(exc))
     except Exception as exc:  # observed violation or tool failure; evidence retained
@@ -564,7 +577,8 @@ def execute(run, plan, manifest, approval, git):
                     from linux_gpu.run_source_runtime import stop_owned
                     cleanup_errors.extend(stop_owned(
                         [row['Name'].lstrip('/') for row in records], plan['project'], evidence,
-                        lambda cmd, label, timeout=30: call(cmd, label, timeout), records))
+                        lambda cmd, label, timeout=30: call(cmd, label, timeout), records,
+                        before_stop=sitl_before_stop(run, evidence), drain=completed, interrupts=pending))
             except Exception as exc:
                 cleanup_errors.append('INCOMPLETE: ' + str(exc))
         result['cleanup_errors'] = cleanup_errors
@@ -585,6 +599,8 @@ def execute(run, plan, manifest, approval, git):
         except Exception as exc:
             result['owned_after_stop_error'] = str(exc)
         audit.close()
+        if pending:
+            raise pending[0]
     try:
         analyse_fcu_state(run, manifest, result, criteria)
     except (OSError, ValueError, OverflowError) as exc:
@@ -633,8 +649,11 @@ def analyse_fcu_state(run, manifest, result, criteria):
             return
     expected, origin = dataflash.merge_parm_files(contents)
     required = {manifest['parameters']['required_applied_file_index']}
+    # {} when absent: log_covers_checks is then always evaluated (NOT TESTED), never skipped.
     report = dataflash.analyze_file(logs[0], expected, origin, required,
-                                    min_span_s=manifest['e1']['min_log_span_sim_s'])
+                                    min_span_s=manifest['e1']['min_log_span_sim_s'],
+                                    stop_attestation=sitl_evidence.load_attestation(evidence) or {},
+                                    expected_fcu_id=result.get('expected_fcu_id'))
     windows = sorted((evidence).glob('heartbeat-*/tcp.bin'))
     boot_ms = witness_last_boot_ms(windows[-1].read_bytes()) if windows else None
     report['witness_last_boot_ms'] = boot_ms
@@ -651,7 +670,8 @@ def analyse_fcu_state(run, manifest, result, criteria):
     c = report['checks']
     # Witness coverage is an extra cross-check when SERIAL0 streams time_boot_ms;
     # its absence leaves the sim-time span check as the coverage criterion.
-    integrity = (all(c[k] == 'PASS' for k in ('log_parsed', 'log_span', 'log_no_drops', 'parameters_logged'))
+    integrity = (all(c[k] == 'PASS' for k in ('log_parsed', 'log_span', 'log_no_drops', 'parameters_logged',
+                                              'log_covers_checks'))
                  and c['log_covers_witness_window'] != 'FAIL')
     if not integrity:
         result['errors'].append('DataFlash integrity incomplete: ' + str(report.get('parse_error') or c))

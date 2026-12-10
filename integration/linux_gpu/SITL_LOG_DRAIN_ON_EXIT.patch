@@ -1,0 +1,141 @@
+diff --git a/libraries/AP_HAL_SITL/HAL_SITL_Class.cpp b/libraries/AP_HAL_SITL/HAL_SITL_Class.cpp
+index d9a6c71..770358a 100644
+--- a/libraries/AP_HAL_SITL/HAL_SITL_Class.cpp
++++ b/libraries/AP_HAL_SITL/HAL_SITL_Class.cpp
+@@ -266,6 +266,19 @@ void HAL_SITL::run(int argc, char * const argv[], Callbacks* callbacks) const
+ 
+     while (true) {
+         if (HALSITL::Scheduler::_should_exit) {
++#if HAL_LOGGING_ENABLED
++            // GNSS experiment: complete the DataFlash log before exit(0)
++            AP_Logger *logger = AP_Logger::get_singleton();
++            if (logger != nullptr) {
++                const int64_t drained = logger->drain_on_exit();
++                if (drained < 0) {
++                    ::fprintf(stderr, "Logger drain failed on exit\n");
++                    exit(1);
++                }
++                ::fprintf(stderr, "Logger drained on exit: %llu bytes\n",
++                          static_cast<unsigned long long>(drained));
++            }
++#endif
+             ::fprintf(stderr, "Exitting\n");
+             exit(0);
+         }
+diff --git a/libraries/AP_Logger/AP_Logger.cpp b/libraries/AP_Logger/AP_Logger.cpp
+index 06c27e6..29a919c 100644
+--- a/libraries/AP_Logger/AP_Logger.cpp
++++ b/libraries/AP_Logger/AP_Logger.cpp
+@@ -858,6 +858,20 @@ void AP_Logger::periodic_tasks() {
+ void AP_Logger::flush(void) {
+      FOR_EACH_BACKEND(flush());
+ }
++
++int64_t AP_Logger::drain_on_exit(void) {
++    int64_t written = 0;
++    bool complete = _next_backend > 0;
++    for (uint8_t i=0; i<_next_backend; i++) {
++        const int64_t result = backends[i]->drain_on_exit();
++        if (result < 0) {
++            complete = false;
++        } else {
++            written += result;
++        }
++    }
++    return complete ? written : -1;
++}
+ #endif
+ 
+ 
+diff --git a/libraries/AP_Logger/AP_Logger.h b/libraries/AP_Logger/AP_Logger.h
+index 75c68e5..0da970a 100644
+--- a/libraries/AP_Logger/AP_Logger.h
++++ b/libraries/AP_Logger/AP_Logger.h
+@@ -295,6 +295,8 @@ public:
+ #if CONFIG_HAL_BOARD == HAL_BOARD_SITL || CONFIG_HAL_BOARD == HAL_BOARD_LINUX
+     // currently only AP_Logger_File support this:
+     void flush(void);
++    // GNSS experiment: complete the log before a SITL exit (SIGTERM)
++    int64_t drain_on_exit(void);
+ #endif
+ 
+     void handle_mavlink_msg(class GCS_MAVLINK &, const mavlink_message_t &msg);
+diff --git a/libraries/AP_Logger/AP_Logger_Backend.h b/libraries/AP_Logger/AP_Logger_Backend.h
+index 5e5113a..068a28a 100644
+--- a/libraries/AP_Logger/AP_Logger_Backend.h
++++ b/libraries/AP_Logger/AP_Logger_Backend.h
+@@ -100,6 +100,9 @@ public:
+ #if CONFIG_HAL_BOARD == HAL_BOARD_SITL || CONFIG_HAL_BOARD == HAL_BOARD_LINUX
+     // currently only AP_Logger_File support this:
+     virtual void flush(void) { }
++    // GNSS experiment: write every buffered byte and close the log before a
++    // SITL process exit. Returns bytes written, or -1 on failure.
++    virtual int64_t drain_on_exit(void) { return -1; }
+ #endif
+ 
+      // for Logger_MAVlink
+diff --git a/libraries/AP_Logger/AP_Logger_File.cpp b/libraries/AP_Logger/AP_Logger_File.cpp
+index 77324c5..52e33da 100644
+--- a/libraries/AP_Logger/AP_Logger_File.cpp
++++ b/libraries/AP_Logger/AP_Logger_File.cpp
+@@ -921,6 +921,48 @@ void AP_Logger_File::flush(void)
+     // flush is for replay and examples only
+ }
+ #endif // APM_BUILD_TYPE(APM_BUILD_Replay) || APM_BUILD_TYPE(APM_BUILD_UNKNOWN)
++
++/*
++  GNSS experiment: called from the SITL main loop when it exits on SIGTERM.
++  The buffer holds whole records only, so writing all of it (without the
++  512-byte alignment of io_timer) ends the file on a record boundary.
++  The log IO thread is the only other consumer: it advances the buffer and
++  writes only while holding write_fd_semaphore and re-checks _write_fd
++  under it, so closing the file here under the same semaphore makes any
++  pending io_timer() pass write nothing.
++ */
++int64_t AP_Logger_File::drain_on_exit(void)
++{
++    int64_t written = 0;
++    write_fd_semaphore.take_blocking();
++    bool complete = _write_fd != -1;
++    while (complete && _writebuf.available() > 0) {
++        uint32_t size;
++        const uint8_t *head = _writebuf.readptr(size);
++        if (head == nullptr || size == 0) {
++            complete = false;
++            break;
++        }
++        const ssize_t n = AP::FS().write(_write_fd, head, size);
++        if (n <= 0 || size_t(n) > size) {
++            complete = false;
++            break;
++        }
++        _write_offset += n;
++        _writebuf.advance(n);
++        written += n;
++    }
++    if (_write_fd != -1) {
++        // Always attempt close, even if draining or syncing failed.
++        const int sync_result = AP::FS().fsync(_write_fd);
++        const int close_result = AP::FS().close(_write_fd);
++        _write_fd = -1;
++        complete = complete && sync_result == 0 && close_result == 0;
++    }
++    write_fd_semaphore.give();
++    return complete ? written : -1;
++}
++
+ #endif
+ 
+ void AP_Logger_File::io_timer(void)
+diff --git a/libraries/AP_Logger/AP_Logger_File.h b/libraries/AP_Logger/AP_Logger_File.h
+index dbfe61f..9611718 100644
+--- a/libraries/AP_Logger/AP_Logger_File.h
++++ b/libraries/AP_Logger/AP_Logger_File.h
+@@ -51,6 +51,7 @@ public:
+ 
+ #if CONFIG_HAL_BOARD == HAL_BOARD_SITL || CONFIG_HAL_BOARD == HAL_BOARD_LINUX
+     void flush(void) override;
++    int64_t drain_on_exit(void) override;
+ #endif
+     void periodic_1Hz() override;
+     void periodic_fullrate() override;

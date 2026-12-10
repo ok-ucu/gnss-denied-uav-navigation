@@ -12,7 +12,7 @@
 
 1. **Підтримувана ревізія Е2:** коміт із `integration/e1_gate/run_e2_r1.py` поверх прийнятого джерела E1 `fb952666`. Погодження прив'язується до точного HEAD.
 2. **Штатна процедура Е2:** `run_e2_r1.py`. Він бере прийнятий V9-харнес без змін: `run_source_runtime.prepare/execute`, OFF/ON/OFF probe, 62 перевірки, незалежний локальний ROS-приймач і cleanup за ID. Змінюється одне: третій файл `--defaults` у FCU, `camera.parm → externalnav.parm` (SHA-256 `750208a4…`), через compose override. Gate перевіряє, що в `docker compose config` є `externalnav.parm` і немає `camera.parm`.
-3. **Образи:** physics `1653eb32…`, FCU `9fd0c162…`, лише immutable IDs з маніфесту.
+3. **Образи:** physics і FCU — лише immutable IDs з маніфесту (`images.physics`, `images.fcu`). FCU перебудовується з патчами журналу DataFlash скриптом `rebuild_fcu_image.sh`, який оновлює маніфест.
 4. **Докази параметрів беруться з самого FCU.** Після зупинки з власного FCU-контейнера (за повним ID) копіюються `copter.parm`, `gazebo-iris.parm` і `firmware.sha256`. Потім DataFlash `PARM` звіряється з R1. Так закривається відсутність «актуальних R1 PARM-доказів».
 
 ## Критерії одного прогону (`E2_RESULT.json`)
@@ -24,7 +24,7 @@
 | E2.3 source 62 | `SOURCE_RESULT.json`: рівно 62 перевірки, усі PASS. Пороги без змін: publication age 157 мс, observer/clock age 200 мс, host receipt і availability 500 мс, IMU gap 20 мс |
 | E2.4 R1 parameters | усі ключі `externalnav.parm` у DataFlash `PARM` збігаються, `VISO_TYPE≠0`, три вхідні файли = SHA-256 маніфесту |
 | E2.5 zero vision | 0 рядків `VIS*`, немає ARM-подій |
-| E2.6 FCU command | порядок `--defaults` у фактичній команді контейнера = маніфест. `firmware.sha256` в образі = `d8c8aa…` |
+| E2.6 FCU command | порядок `--defaults` у фактичній команді контейнера = маніфест. `firmware.sha256` в образі = `firmware.sha256` маніфесту |
 
 Неповний доказ дає NOT TESTED, а не PASS. Exit codes: 0 PASS, 1 FAIL, 2 BLOCKED/NOT TESTED.
 
@@ -33,12 +33,13 @@
 **Е2 PASS = 3 прогони по 60 с і 1 прогін 300 с, кожен з E2.1–E2.6 = PASS.** Усі прогони йдуть на одному коміті й маніфесті. Будь-який FAIL зупиняє серію до аналізу. NOT TESTED можна повторити в межах `max_runs` (6).
 
 ```bash
-MANIFEST_SHA=$(sha256sum integration/e1_gate/AMD64_R1_MANIFEST.json | cut -d' ' -f1)
+# Штатно: bash integration/e1_gate/run_e1_e2_series.sh --only e2 ... (бере образи з маніфесту).
+MANIFEST=integration/e1_gate/AMD64_R1_MANIFEST.json
+MANIFEST_SHA=$(sha256sum "$MANIFEST" | cut -d' ' -f1)
+image() { python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["images"][sys.argv[2]])' "$MANIFEST" "$1"; }
 for id in e2a e2b e2c; do
   python3 -B integration/e1_gate/run_e2_r1.py --run-id 2026MMDD-$id --manifest-sha256 "$MANIFEST_SHA" \
-    --camera-image sha256:1653eb3241db282628fab9a528328aede57d556c0f16bdaa3e0d7ef3c49faed9 \
-    --fcu-image sha256:9fd0c162fa51496d6456fb52001307e56030bf5ed325755a2797e5661435784a \
-    --approval ~/approvals/E2-AMD64-R1.json --execute || break
+    --camera-image "$(image physics)" --fcu-image "$(image fcu)" --execute || break
 done
 python3 -B integration/e1_gate/run_e2_r1.py --run-id 2026MMDD-e2long --probe-duration-s 300 ...  # ті самі аргументи
 ```

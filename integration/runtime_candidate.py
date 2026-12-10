@@ -73,6 +73,8 @@ def verify_builds(firmware,record,overlay,arch):
     patches={line.split()[1]:line.split()[0] for line in (firmware/'patches.sha256').read_text().splitlines()}
     required={'/tmp/instrumentation.patch':'isolated_blockers/20261109_a/evidence/instrumentation.patch',
               '/tmp/boolean.patch':'isolated_blockers/20261109_a/code/AP444_BOOLEAN_EXACT.patch',
+              '/tmp/logdrain.patch':'linux_gpu/SITL_LOG_DRAIN_ON_EXIT.patch',
+              '/tmp/startupfmt.patch':'linux_gpu/SITL_STARTUP_FMT_NO_DROP.patch',
               'libraries/SITL/tests/test_sim_json.cpp':'isolated_blockers/20261109_a/code/test_sim_json.cpp'}
     if any(patches.get(name)!=sha(ROOT/path) for name,path in required.items()):
         raise ValueError('Applied parser/instrumentation source mismatch')

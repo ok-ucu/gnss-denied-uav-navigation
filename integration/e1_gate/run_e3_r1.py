@@ -207,6 +207,14 @@ def disarmed_status(results):
     return 'PASS' if all((r.get('heartbeat') or 0) > 0 for r in results.values()) else 'NOT TESTED'
 
 
+def drain_allowed(criteria, sockets):
+    """Drain the FCU log only after clean checks: E3.3 and E3.4 PASS and every TCP
+    snapshot shows exactly the MAVROS client. A protective failure stops at once."""
+    return (criteria.get('E3.3_fcu_live_identity') == 'PASS' and
+            criteria.get('E3.4_overlay_runtime_identity') == 'PASS' and bool(sockets) and
+            not any(s is None or s[5762] or s[5763] or s[5760] != 1 for s in sockets))
+
+
 def line_boundary(path):
     data = Path(path).read_bytes()
     return data.rfind(b'\n') + 1
@@ -296,7 +304,8 @@ def execute(run, plan, manifest, approval, git, hold_s):
     owner = secrets.token_hex(32)
     compose = gate.compose_command(run) + ['-f', str(ownership_override(run, owner))]
     call(compose + ['config'], 'resolved-compose')
-    initial, attempted = None, False
+    initial, attempted, completed = None, False, False
+    pending = []
     sockets = []
     try:
         attempted = True
@@ -307,6 +316,7 @@ def execute(run, plan, manifest, approval, git, hold_s):
             raise gate.Blocked('Initial container ownership evidence missing or contradictory')
         initial = observed
         by_kind = {k: next(r for r in observed if r['Name'] == '/' + n) for k, n in names.items()}
+        result['expected_fcu_id'] = by_kind['fcu']['Id']  # binds SITL_STOP.json to this FCU
         network = json.loads(call(['docker', 'network', 'inspect', plan['network']], 'network'))[0]
         sub = dict(plan, names={k: names[k] for k in ('physics', 'fcu')})
         violations = gate.check_isolation([by_kind['physics'], by_kind['fcu']], network, sub, manifest, run)
@@ -374,6 +384,7 @@ def execute(run, plan, manifest, approval, git, hold_s):
             final_errors.append('FCU PID 1 start time changed during the session')
         criteria['E3.3_fcu_live_identity'] = 'FAIL' if final_errors else 'PASS'
         result['errors'] += final_errors
+        completed = drain_allowed(criteria, sockets)
     except gate.Blocked as exc:
         result['errors'].append(str(exc))
     except Exception as exc:  # observed violation or tool failure; evidence retained
@@ -392,7 +403,8 @@ def execute(run, plan, manifest, approval, git, hold_s):
                     from linux_gpu.run_source_runtime import stop_owned
                     cleanup_errors.extend(stop_owned([r['Name'].lstrip('/') for r in records], plan['project'],
                                                      evidence, lambda cmd, label, timeout=30: call(cmd, label, timeout),
-                                                     records))
+                                                     records, before_stop=gate.sitl_before_stop(run, evidence),
+                                                     drain=completed, interrupts=pending))
             except Exception as exc:
                 cleanup_errors.append('INCOMPLETE: ' + str(exc))
             failed = any(e.startswith('FAIL:') for e in cleanup_errors)
@@ -405,6 +417,8 @@ def execute(run, plan, manifest, approval, git, hold_s):
                 child.kill()
             out.close()
         audit.close()
+        if pending:
+            raise pending[0]
 
     results = {k: load(k) for k in ('main', 'reset', 'post')}
     result['clock_only'] = results

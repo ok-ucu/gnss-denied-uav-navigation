@@ -28,6 +28,7 @@ sys.path.insert(0, str(HERE))
 
 import dataflash  # noqa: E402
 import run_e1_gate as gate  # noqa: E402
+import sitl_evidence  # noqa: E402
 
 CAMERA_COMPOSE = INTEGRATION / 'linux_gpu/camera.compose.yaml'
 V9_PARAM = '/run/integration/artifacts/camera.parm'
@@ -289,12 +290,15 @@ def analyse_parameters(run, manifest, probe_duration_s, copy=copy_from_stopped):
         expected, origin = dataflash.merge_parm_files(texts)
         report = dataflash.analyze_file(logs[0], expected, origin,
                                         {manifest['parameters']['required_applied_file_index']},
-                                        min_span_s=0.4 * probe_duration_s)
+                                        min_span_s=0.4 * probe_duration_s,
+                                        stop_attestation=sitl_evidence.load_attestation(evidence) or {},
+                                        expected_fcu_id=record['Id'])
         (evidence / 'dataflash-e2.json').write_text(json.dumps(report, indent=2) + '\n')
     except (OSError, ValueError, OverflowError) as exc:
         return out, notes + ['DataFlash evidence unavailable: ' + str(exc)]
     c = report['checks']
-    if not all(c[k] == 'PASS' for k in ('log_parsed', 'log_span', 'log_no_drops', 'parameters_logged')):
+    if not all(c[k] == 'PASS' for k in ('log_parsed', 'log_span', 'log_no_drops', 'parameters_logged',
+                                        'log_covers_checks')):
         return out, notes + ['DataFlash integrity incomplete: %s' % c]
     out['E2.4_r1_parameters_applied'] = (
         'PASS' if c['applied_parameters_match'] == 'PASS' and c['vision_logging_sensitive'] == 'PASS' else 'FAIL')
@@ -348,7 +352,8 @@ def main(argv=None):
     signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt('SIGTERM')))
     error = None
     try:
-        runtime.execute(run, plan, compose, True, args.probe_duration_s)
+        runtime.execute(run, plan, compose, True, args.probe_duration_s,
+                        before_stop=gate.sitl_before_stop(run, run / 'evidence'))
     except BaseException as exc:  # evidence is retained; verdict below decides
         error = type(exc).__name__ + ': ' + str(exc)
     evidence = run / 'evidence'

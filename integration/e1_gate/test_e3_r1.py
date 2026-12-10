@@ -147,6 +147,69 @@ class ClockCriteriaTests(unittest.TestCase):
             self.assertEqual(e3.line_boundary(path), 0)
 
 
+class DrainAndBindingTests(unittest.TestCase):
+    """F-1: E3 binds SITL_STOP.json to its own FCU; F-2: no log drain after a protective failure."""
+    CLEAN = {'E3.3_fcu_live_identity': 'PASS', 'E3.4_overlay_runtime_identity': 'PASS'}
+
+    def test_drain_only_after_clean_checks(self):
+        sockets = [{5760: 1, 5762: 0, 5763: 0}] * 3
+        self.assertTrue(e3.drain_allowed(self.CLEAN, sockets))
+        cases = {
+            'E3.3 FAIL': (dict(self.CLEAN, **{'E3.3_fcu_live_identity': 'FAIL'}), sockets),
+            'E3.4 FAIL': (dict(self.CLEAN, **{'E3.4_overlay_runtime_identity': 'FAIL'}), sockets),
+            'E3.4 NOT TESTED': (dict(self.CLEAN, **{'E3.4_overlay_runtime_identity': 'NOT TESTED'}), sockets),
+            'no snapshots': (self.CLEAN, []),
+            'unobserved snapshot': (self.CLEAN, sockets + [None]),
+            'foreign 5762': (self.CLEAN, sockets + [{5760: 1, 5762: 1, 5763: 0}]),
+            'second 5760 client': (self.CLEAN, sockets + [{5760: 2, 5762: 0, 5763: 0}]),
+        }
+        for label, (criteria, snaps) in cases.items():
+            with self.subTest(label):
+                self.assertFalse(e3.drain_allowed(criteria, snaps))
+
+    def test_execute_binds_its_fcu_and_stops_without_drain_after_failure(self):
+        m = manifest()
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp) / PLAN['run_id']
+            for sub in ('evidence', 'artifacts', 'state/fcu'):
+                (run / sub).mkdir(parents=True)
+            plan = dict(PLAN, project='gnss-p1-e3-' + PLAN['run_id'], network='gnss-p1-e3-net')
+            ids = {'physics': 'a' * 64, 'fcu': 'b' * 64, 'transport': 'c' * 64}
+
+            def rows():
+                labels = json.loads((run / 'e3-owner.compose.json').read_text())
+                return [dict(Id=ids[k], Created='2026-12-10T00:00:00Z', Name='/' + plan['names'][k],
+                             Image=m['images'][k], HostConfig=dict(RestartPolicy=dict(Name='no')),
+                             Config=dict(Labels={**labels['services'][k]['labels'],
+                                                 'com.docker.compose.project': plan['project'],
+                                                 'com.docker.compose.service': k}),
+                             Mounts=[dict(Type='bind', Source=str(run), Destination='/run/integration', RW=True)])
+                        for k in e3.SERVICES]
+
+            def fake_run(cmd, stdout=None, stderr=None, **kw):
+                code, out = 0, ''
+                if cmd[1:3] in (['container', 'inspect'], ['network', 'inspect']) and stdout is None:
+                    code = 1  # nothing pre-existing
+                elif cmd[1:3] == ['image', 'inspect']:
+                    out = json.dumps([dict(Os='linux', Architecture='amd64')] * 3)
+                elif cmd[1:3] == ['inspect', '--type']:
+                    out = json.dumps(rows())
+                elif cmd[1:3] == ['network', 'inspect']:
+                    code = 1  # protective stop right after ownership
+                if stdout is not None:
+                    stdout.write(out)
+                return gate.subprocess.CompletedProcess(cmd, code, out, '')
+
+            with patch.object(e3.subprocess, 'run', side_effect=fake_run), \
+                 patch('linux_gpu.run_source_runtime.stop_owned', return_value=[]) as stop:
+                status, _ = e3.execute(run, plan, m, None, {}, 60)
+            report = json.loads((run / 'E3_RESULT.json').read_text())
+        self.assertNotEqual(status, 'PASS')
+        self.assertEqual(report['expected_fcu_id'], ids['fcu'])
+        self.assertEqual(stop.call_count, 1)
+        self.assertIs(stop.call_args.kwargs['drain'], False)
+
+
 class AdmissionTests(unittest.TestCase):
     ARGS = ['--run-id', '20261208-e3a', '--manifest-sha256', DIGEST, '--runtime-candidate', '/nonexistent.json']
 

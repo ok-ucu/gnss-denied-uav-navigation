@@ -16,6 +16,25 @@ E1–E5 criteria and admission rules: [AMD64_R1_DECISIONS_UK.md](AMD64_R1_DECISI
   `integration/clock_only_route.py`; overlay maps attestation, clock probe, reset re-anchoring.
   See [AMD64_R1_E3_DECISION_UK.md](AMD64_R1_E3_DECISION_UK.md). `--execute` runs; `--approval` is optional.
 - `dataflash.py` – dependency-free DataFlash reader and E1 witness analysis.
+- `sitl_stop.py` – SITL stop protocol used by E1/E2/E3 before the owned stop: keeps the FCU running
+  until its BIN covers the end of the checks (FCU trace `evidence/applied.csv`), stops the FCU first by
+  full ID (`docker stop --time 30`), then physics, and writes `evidence/SITL_STOP.json`
+  (GRACEFUL = ExitCode 0, no OOM, SITL `Exitting` line). The gates pass this attestation to
+  `dataflash.py`; DataFlash integrity also requires `log_covers_checks` = PASS. Missing or
+  contradictory attestation gives NOT TESTED. Acceptance criteria are unchanged: a cut final record
+  still fails `log_parsed`. The FCU firmware carries `linux_gpu/SITL_LOG_DRAIN_ON_EXIT.patch`: on
+  SIGTERM SITL writes the whole logger buffer and closes the BIN before `exit(0)`; GRACEFUL also
+  requires its `Logger drained on exit:` line. `linux_gpu/SITL_STARTUP_FMT_NO_DROP.patch` removes the
+  startup `SIM2` format drop (`DSF.Dp=1` at log open); the zero-drop criterion is unchanged. Manual use after a crashed gate:
+  `python3 -B integration/e1_gate/sitl_stop.py --run-dir RUN --container FULL_ID`.
+- `rebuild_fcu_image.sh` – on the Linux amd64 stand: builds the FCU image with both log patches,
+  exports its build records, creates a runtime candidate (`runtime_candidate.py`; MAVROS record and
+  overlay reused from `--base-candidate`, the current reviewed candidate) and points the
+  manifest at the new FCU image and firmware (`update_fcu_manifest.py`; physics, transport and overlay
+  unchanged, the old FCU image is retired). Review and commit the manifest before running the gates.
+- `run_e1_e2_series.sh` – preflight, offline tests, E1 and the E2 series (3×60 s + 1×300 s) with a
+  summary in `integration/linux_gpu_runs/SERIES-<date>-<suffix>.txt`; `--dry-run` starts nothing.
+- Operator guide (UK): [E1_E2_RUNBOOK_UK.md](E1_E2_RUNBOOK_UK.md) – machine checks, FCU rebuild, series, stop, how to read the summary.
 - Offline tests (no Docker): `python3 -B -m unittest discover -s integration/e1_gate -p 'test_*.py'`.
 
 No transport/MAVROS/VIO, MAVLink writes, ARM/mode/PARAM_SET, image build/pull or

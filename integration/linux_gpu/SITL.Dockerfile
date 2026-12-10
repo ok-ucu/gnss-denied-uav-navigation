@@ -26,15 +26,21 @@ RUN USER=docker SKIP_AP_GRAPHIC_ENV=1 SKIP_AP_COV_ENV=1 SKIP_AP_EXT_ENV=1 \
 COPY --chown=docker:docker isolated_blockers/20261109_a/evidence/instrumentation.patch /tmp/instrumentation.patch
 COPY --chown=docker:docker isolated_blockers/20261109_a/code/AP444_BOOLEAN_EXACT.patch /tmp/boolean.patch
 COPY --chown=docker:docker isolated_blockers/20261109_a/code/test_sim_json.cpp libraries/SITL/tests/test_sim_json.cpp
+# Completes the DataFlash log on SIGTERM (SITL exit drains the logger buffer).
+COPY --chown=docker:docker linux_gpu/SITL_LOG_DRAIN_ON_EXIT.patch /tmp/logdrain.patch
+# Accepts the late SIM2 format message at log open instead of counting a DataFlash drop.
+COPY --chown=docker:docker linux_gpu/SITL_STARTUP_FMT_NO_DROP.patch /tmp/startupfmt.patch
 RUN git apply --check /tmp/instrumentation.patch && git apply /tmp/instrumentation.patch && \
     git apply --check /tmp/boolean.patch && git apply /tmp/boolean.patch && \
+    git apply --check /tmp/logdrain.patch && git apply /tmp/logdrain.patch && \
+    git apply --check /tmp/startupfmt.patch && git apply /tmp/startupfmt.patch && \
     ./waf configure --board sitl --out build_experiment && ./waf copter -j"${BUILD_JOBS}" && \
     ./waf --targets tests/test_sim_json -j"${BUILD_JOBS}" && \
     build_experiment/sitl/tests/test_sim_json > /tmp/parser-tests.txt && \
     git rev-parse HEAD > /tmp/ardupilot-commit.txt && \
     git submodule status --recursive > /tmp/submodules.txt && \
     git diff --binary > /tmp/applied-source.patch && \
-    sha256sum /tmp/instrumentation.patch /tmp/boolean.patch libraries/SITL/tests/test_sim_json.cpp > /tmp/patches.sha256 && \
+    sha256sum /tmp/instrumentation.patch /tmp/boolean.patch /tmp/logdrain.patch /tmp/startupfmt.patch libraries/SITL/tests/test_sim_json.cpp > /tmp/patches.sha256 && \
     c++ --version > /tmp/compiler.txt
 USER root
 RUN mkdir -p /opt/phase1 && cp build_experiment/sitl/bin/arducopter /opt/phase1/arducopter && \

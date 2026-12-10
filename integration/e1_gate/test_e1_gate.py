@@ -58,6 +58,21 @@ def build_log(params, *, extra=b'', span_s=60, dropped=0):
     return data + extra
 
 
+FCU_ID = "f" * 64
+LOG_NAME = "00000001.BIN"
+
+
+def write_attestation(evidence, *, target_time_us=4000, exit_code=0):
+    """SITL_STOP.json as sitl_stop.py writes it after a graceful, covered stop."""
+    path = Path(evidence).parent / 'state/fcu/logs' / LOG_NAME
+    identity = dataflash.bin_identity(path.read_bytes() if path.exists() else b'')
+    (Path(evidence) / 'SITL_STOP.json').write_text(json.dumps(dict(
+        schema=3, container_id=FCU_ID, log_name=LOG_NAME, **identity,
+        exit_marker_seen=True, drain_marker_seen=True, oom_killed=False, docker_stop_exit=0,
+        stop='GRACEFUL', coverage='PASS', target_time_us=target_time_us, exit_code=exit_code)))
+
+
+
 EXPECTED_TEXTS = ['SERIAL0_PROTOCOL 2\nFRAME_CLASS 1\n', 'SIM_OPOS_LAT -35.3\n',
                   'VISO_TYPE 1\nGPS_TYPE 0\nLOG_DISARMED 1\n']
 
@@ -86,7 +101,8 @@ class DataflashTests(unittest.TestCase):
         merged, origin = expected()
         complete = build_log(merged, extra=row('DSF', 61_000_000, 0))
         cut = complete + row('TICK', 62_000_000)[:5]
-        proof = dict(stop='GRACEFUL', coverage='PASS', target_time_us=50_000_000)
+        proof = dict(stop='GRACEFUL', coverage='PASS', target_time_us=50_000_000,
+                     exit_marker_seen=True, drain_marker_seen=True, oom_killed=False, docker_stop_exit=0)
         for data, exit_code, parsed, covered in (
             (cut, 137, 'FAIL', 'NOT TESTED'),
             (cut, 0, 'FAIL', 'NOT TESTED'),
@@ -95,7 +111,10 @@ class DataflashTests(unittest.TestCase):
         ):
             with self.subTest(parsed=parsed, exit_code=exit_code):
                 report = dataflash.analyze(data, merged, origin, {2}, min_span_s=48,
-                                           stop_attestation=dict(proof, exit_code=exit_code))
+                                           stop_attestation=dict(proof, exit_code=exit_code, schema=3,
+                                                                 container_id=FCU_ID, log_name=LOG_NAME,
+                                                                 **dataflash.bin_identity(data)),
+                                           expected_fcu_id=FCU_ID, log_name=LOG_NAME)
                 self.assertEqual(report['checks']['log_parsed'], parsed)
                 self.assertEqual(report['checks']['log_covers_checks'], covered)
                 self.assertEqual(report['status'] == 'PASS', covered == 'PASS')
@@ -234,8 +253,11 @@ class AdmissionTests(unittest.TestCase):
 
     def test_manifest_values(self):
         manifest = gate.load_manifest(MANIFEST, self.digest)
-        self.assertEqual(manifest['images']['fcu'],
-                         'sha256:9fd0c162fa51496d6456fb52001307e56030bf5ed325755a2797e5661435784a')
+        # The FCU image changes with each reviewed rebuild (update_fcu_manifest.py); it must
+        # stay an immutable ID that is not retired.
+        self.assertRegex(manifest['images']['fcu'], r'^sha256:[0-9a-f]{64}$')
+        self.assertNotIn(manifest['images']['fcu'], manifest['retired_images'])
+        self.assertRegex(manifest['firmware']['sha256'], r'^[0-9a-f]{64}$')
         self.assertEqual(manifest['e1']['services'], list(gate.SERVICES))
 
     def approval(self, tmp, **override):
@@ -398,7 +420,7 @@ class RuntimeParsingTests(unittest.TestCase):
 class FcuStateTests(unittest.TestCase):
     """analyse_fcu_state on a synthetic run directory."""
 
-    def run_dir(self, tmp, log):
+    def run_dir(self, tmp, log, *, attested=True):
         manifest = copy.deepcopy(gate.load_manifest(MANIFEST, hashlib.sha256(MANIFEST.read_bytes()).hexdigest()))
         run = Path(tmp)
         (run / 'evidence').mkdir()
@@ -411,6 +433,8 @@ class FcuStateTests(unittest.TestCase):
         (run / 'artifacts/externalnav.parm').write_text(EXPECTED_TEXTS[2])
         if log is not None:
             (run / 'state/fcu/logs/00000001.BIN').write_bytes(log)
+        if attested:
+            write_attestation(run / 'evidence')
         return run, manifest
 
     def criteria(self):
@@ -421,18 +445,51 @@ class FcuStateTests(unittest.TestCase):
         merged, _ = expected()
         with tempfile.TemporaryDirectory() as tmp:
             run, manifest = self.run_dir(tmp, build_log(merged))
-            result, criteria = dict(errors=[]), self.criteria()
+            result, criteria = dict(errors=[], expected_fcu_id=FCU_ID), self.criteria()
             gate.analyse_fcu_state(run, manifest, result, criteria)
         self.assertEqual(criteria['E1.4_parameters_applied'], 'PASS')
         self.assertEqual(criteria['E1.7_zero_vision_ingress'], 'PASS')
         self.assertIn('logs/00000001.BIN', result['fcu_state_after'])
+
+    def test_complete_log_without_stop_attestation_is_not_tested(self):
+        # A SIGKILL can end a BIN on a record boundary: only the attestation proves coverage.
+        merged, _ = expected()
+        for attestation in (None, dict(exit_code=137)):
+            with self.subTest(attestation=attestation), tempfile.TemporaryDirectory() as tmp:
+                run, manifest = self.run_dir(tmp, build_log(merged), attested=attestation is not None)
+                if attestation:
+                    write_attestation(run / 'evidence', **attestation)
+                result, criteria = dict(errors=[], expected_fcu_id=FCU_ID), self.criteria()
+                gate.analyse_fcu_state(run, manifest, result, criteria)
+                self.assertEqual(result['dataflash']['checks']['log_covers_checks'], 'NOT TESTED')
+                self.assertEqual(criteria['E1.4_parameters_applied'], 'NOT TESTED')
+                self.assertEqual(criteria['E1.7_zero_vision_ingress'], 'NOT TESTED')
+                self.assertTrue(any('integrity incomplete' in e for e in result['errors']))
+
+    def test_different_attested_fcu_cannot_validate_e1(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run, manifest = self.run_dir(tmp, build_log(expected()[0]))
+            result, criteria = dict(errors=[], expected_fcu_id='b' * 64), self.criteria()
+            gate.analyse_fcu_state(run, manifest, result, criteria)
+            self.assertEqual(criteria['E1.4_parameters_applied'], 'NOT TESTED')
+            self.assertEqual(criteria['E1.7_zero_vision_ingress'], 'NOT TESTED')
+
+    def test_attestation_target_after_last_dsf_is_not_covered(self):
+        merged, _ = expected()
+        with tempfile.TemporaryDirectory() as tmp:
+            run, manifest = self.run_dir(tmp, build_log(merged))
+            write_attestation(run / 'evidence', target_time_us=61_000_000)  # DSF only at 4000 us
+            result, criteria = dict(errors=[], expected_fcu_id=FCU_ID), self.criteria()
+            gate.analyse_fcu_state(run, manifest, result, criteria)
+        self.assertEqual(result['dataflash']['checks']['log_covers_checks'], 'NOT TESTED')
+        self.assertEqual(criteria['E1.7_zero_vision_ingress'], 'NOT TESTED')
 
     def test_vision_and_arming_fail(self):
         merged, _ = expected()
         with tempfile.TemporaryDirectory() as tmp:
             run, manifest = self.run_dir(tmp, build_log(merged, extra=row('VISP', 9_000_000, 1., 2., 3.) +
                                                          row('EV', 9_500_000, 10)))
-            result, criteria = dict(errors=[]), self.criteria()
+            result, criteria = dict(errors=[], expected_fcu_id=FCU_ID), self.criteria()
             gate.analyse_fcu_state(run, manifest, result, criteria)
         self.assertEqual(criteria['E1.7_zero_vision_ingress'], 'FAIL')
         self.assertEqual(criteria['E1.6_disarmed_heartbeat'], 'FAIL')
@@ -441,7 +498,7 @@ class FcuStateTests(unittest.TestCase):
         merged, _ = expected()
         with tempfile.TemporaryDirectory() as tmp:
             run, manifest = self.run_dir(tmp, build_log(merged, span_s=5))
-            result, criteria = dict(errors=[]), self.criteria()
+            result, criteria = dict(errors=[], expected_fcu_id=FCU_ID), self.criteria()
             gate.analyse_fcu_state(run, manifest, result, criteria)
         self.assertEqual(criteria['E1.7_zero_vision_ingress'], 'NOT TESTED')
         self.assertEqual(criteria['E1.4_parameters_applied'], 'NOT TESTED')
@@ -449,7 +506,7 @@ class FcuStateTests(unittest.TestCase):
     def test_missing_log(self):
         with tempfile.TemporaryDirectory() as tmp:
             run, manifest = self.run_dir(tmp, None)
-            result, criteria = dict(errors=[]), self.criteria()
+            result, criteria = dict(errors=[], expected_fcu_id=FCU_ID), self.criteria()
             gate.analyse_fcu_state(run, manifest, result, criteria)
         self.assertEqual(criteria['E1.7_zero_vision_ingress'], 'NOT TESTED')
         self.assertTrue(result['errors'])

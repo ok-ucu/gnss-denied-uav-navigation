@@ -1,0 +1,29 @@
+diff --git a/libraries/AP_Logger/AP_Logger_File.cpp b/libraries/AP_Logger/AP_Logger_File.cpp
+index 57cee7d..23457ba 100644
+--- a/libraries/AP_Logger/AP_Logger_File.cpp
++++ b/libraries/AP_Logger/AP_Logger_File.cpp
+@@ -471,8 +471,22 @@ bool AP_Logger_File::_WritePrioritisedBlock(const void *pBuffer, uint16_t size,
+     WITH_SEMAPHORE(semaphore);
+ 
+     if (! WriteBlockCheckStartupMessages()) {
+-        _dropped++;
+-        return false;
++        /*
++          GNSS experiment: the first main-thread write after a log opens
++          pushes the startup messages and is then refused. When that write
++          is a format (FMT) message emitted for a new WriteV/WriteStreaming
++          type (e.g. SITL SIM2), it carries no timestamp, so once the
++          startup formats are out it cannot make time go backwards: accept
++          it instead of dropping it. Every other refused write still
++          counts as dropped.
++         */
++        const uint8_t *msg = (const uint8_t *)pBuffer;
++        const bool late_format = size >= 3 && msg[2] == LOG_FORMAT_MSG &&
++            _startup_messagewriter->fmt_done();
++        if (!late_format) {
++            _dropped++;
++            return false;
++        }
+     }
+ 
+ #if APM_BUILD_TYPE(APM_BUILD_Replay)
