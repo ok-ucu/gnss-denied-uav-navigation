@@ -1,0 +1,5 @@
+missing FileNotFoundError
+null row TypeError
+malformed JSON JSONDecodeError
+zero host span ZeroDivisionError
+pause missing FileNotFoundError
