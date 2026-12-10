@@ -92,6 +92,21 @@ class RuntimeCandidateTests(unittest.TestCase):
                 with self.assertRaises(ValueError):runtime.verify_builds(self.fw,self.record,self.overlay,'amd64')
                 path.write_bytes(original)
 
+    def test_isolated_colcon_overlay_export_is_accepted(self):
+        # MAVROS.Dockerfile installs isolated: docker cp of /tmp/patch_install gives <package>/lib.
+        library=self.overlay/'lib/libgnss_mavros_time_patch.so'
+        isolated=self.overlay/'gnss_mavros_time_patch/lib';isolated.mkdir(parents=True)
+        library.rename(isolated/library.name);(self.overlay/'lib').rmdir()
+        _,found=runtime.verify_builds(self.fw,self.record,self.overlay,'amd64')
+        self.assertEqual(found,isolated/library.name)
+
+    def test_ambiguous_or_missing_overlay_library_fails(self):
+        isolated=self.overlay/'gnss_mavros_time_patch/lib';isolated.mkdir(parents=True)
+        (isolated/'libgnss_mavros_time_patch.so').write_bytes(elf(62))
+        with self.assertRaisesRegex(ValueError,'ambiguous'):runtime.verify_builds(self.fw,self.record,self.overlay,'amd64')
+        for path in (isolated/'libgnss_mavros_time_patch.so',self.overlay/'lib/libgnss_mavros_time_patch.so'):path.unlink()
+        with self.assertRaisesRegex(ValueError,'missing'):runtime.verify_builds(self.fw,self.record,self.overlay,'amd64')
+
     def test_wrong_mavros_or_overlay_fails(self):
         path=self.record/'ros-versions.json';original=path.read_bytes()
         path.write_text(json.dumps({n:'2.17.0' for n in ('mavros','mavros_msgs','libmavconn')}))

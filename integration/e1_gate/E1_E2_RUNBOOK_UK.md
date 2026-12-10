@@ -38,11 +38,11 @@ docker info --format '{{.Runtimes}}' | grep -q nvidia && echo TOOLKIT-OK
 docker compose version
 
 # 2. Перебудова образу FCU з патчами (~20–40 хв), оновлення маніфесту.
-#    --base-candidate: чинний перевірений кандидат (той, з яким раніше запускали E1);
-#    з нього беруться записи MAVROS і overlay, змінюється лише FCU.
-BASE=integration/linux_gpu_runs/<чинний кандидат>.json
-bash integration/e1_gate/rebuild_fcu_image.sh --id 20261210a --base-candidate "$BASE" --dry-run
-bash integration/e1_gate/rebuild_fcu_image.sh --id 20261210a --base-candidate "$BASE"
+#    Записи MAVROS і overlay беруться з образу transport із маніфесту, змінюється лише FCU.
+#    Образи physics і transport з маніфесту мають бути на машині (docker image inspect).
+#    Варіант: --base-candidate <чинний перевірений кандидат>.json бере їх із того кандидата.
+bash integration/e1_gate/rebuild_fcu_image.sh --id 20261210a --dry-run
+bash integration/e1_gate/rebuild_fcu_image.sh --id 20261210a
 git diff integration/e1_gate/AMD64_R1_MANIFEST.json   # рівно 3 рядки: images.fcu, firmware.sha256, retired_images
 git commit -am "chore(e1-gate): pin FCU image with DataFlash log patches"
 
@@ -58,7 +58,7 @@ bash integration/e1_gate/run_e1_e2_series.sh --date 20261210 \
 - `1` — FAIL;
 - `2` — NOT TESTED або BLOCKED.
 
-Для повтору задайте новий `--suffix`. Щоб запустити лише один етап: `--only e1` або `--only e2`.
+Серія зупиняється на першому ненульовому коді виходу і сама нічого не повторює. Для повтору задайте новий `--suffix`. Щоб запустити лише один етап: `--only e1` або `--only e2`.
 
 ## Як зупиняється
 

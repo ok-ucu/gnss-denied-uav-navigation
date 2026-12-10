@@ -29,7 +29,7 @@ E1–E5 criteria and admission rules: [AMD64_R1_DECISIONS_UK.md](AMD64_R1_DECISI
   `python3 -B integration/e1_gate/sitl_stop.py --run-dir RUN --container FULL_ID`.
 - `rebuild_fcu_image.sh` – on the Linux amd64 stand: builds the FCU image with both log patches,
   exports its build records, creates a runtime candidate (`runtime_candidate.py`; MAVROS record and
-  overlay reused from `--base-candidate`, the current reviewed candidate) and points the
+  overlay exported from the manifest transport image, or reused from an optional `--base-candidate`) and points the
   manifest at the new FCU image and firmware (`update_fcu_manifest.py`; physics, transport and overlay
   unchanged, the old FCU image is retired). Review and commit the manifest before running the gates.
 - `run_e1_e2_series.sh` – preflight, offline tests, E1 and the E2 series (3×60 s + 1×300 s) with a
