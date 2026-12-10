@@ -18,15 +18,16 @@
   },
   "images": {
     "physics": "sha256:1653eb3241db282628fab9a528328aede57d556c0f16bdaa3e0d7ef3c49faed9",
-    "fcu": "sha256:9fd0c162fa51496d6456fb52001307e56030bf5ed325755a2797e5661435784a",
+    "fcu": "sha256:dc1f82926e16a60010bf8057ef767d64400aec469bf4652c56a4eca45d0bc4c6",
     "transport": "sha256:eeba41819880d63018915092d383c5fc6d0a327ec7d230ebe349669975685aaf"
   },
   "retired_images": {
+    "sha256:9fd0c162fa51496d6456fb52001307e56030bf5ed325755a2797e5661435784a": "firmware d8c8aa112615, replaced by the rebuilt FCU image with firmware a71997e5884f",
     "sha256:8195bb92e1c8b997f046799ed862d154adb56e5733b2a2cdf859fe968dd987d0": "same arducopter ELF and 62 default params as 9fd0c162, but no executed evidence; not part of AMD64-R1"
   },
   "firmware": {
     "ardupilot_commit": "9279df6191a772c098b2e4797c95ac954f258d88",
-    "sha256": "d8c8aa1126156c7c124fddb0dc0908704e0b9779a5b9fc5e40d24fa39b5f0d36",
+    "sha256": "a71997e5884fae62bd28b76ed31c2499bf82c31bda86b4960cd2e6b54b0f556a",
     "live_path": "/run/integration/artifacts/arducopter"
   },
   "overlay": {
