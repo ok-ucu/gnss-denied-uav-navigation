@@ -18,6 +18,10 @@ def synthetic_execute(scenario, log=None):
         run, manifest = fixture.FcuStateTests().run_dir(tmp, log)
         # DataFlash appears after mocked startup, as in the real interface.
         bin_path = run / 'state/fcu/logs/00000001.BIN'
+        proof_path = run / 'evidence/SITL_STOP.json'
+        proof = json.loads(proof_path.read_text())
+        proof['container_id'] = 'b' * 64
+        proof_path.write_text(json.dumps(proof))
         bin_path.unlink()
         bin_path.parent.rmdir()
         for captured in (run / "evidence").glob("param-*.txt"):
@@ -106,6 +110,7 @@ def synthetic_execute(scenario, log=None):
         evidence = json.loads((run / 'E1_RESULT.json').read_text())
         if stop.called:
             evidence['mock_stop_ids'] = [row['Id'] for row in stop.call_args.args[-1]]
+            evidence['mock_stop_drain'] = stop.call_args.kwargs.get('drain')
         return result, evidence, stop.call_count
 
 
@@ -114,6 +119,7 @@ class ReviewCorrections(unittest.TestCase):
         result, report, _ = synthetic_execute('missing TCP')
         self.assertEqual(result, ('NOT TESTED', 2))
         self.assertEqual(report['criteria']['E1.7_zero_vision_ingress'], 'NOT TESTED')
+        self.assertIs(report['mock_stop_drain'], False)
 
     def test_partial_tcp_snapshot(self):
         self.assertIsNone(gate.tcp_snapshot(0, 'sl local_address rem_address st\n'))
@@ -123,6 +129,16 @@ class ReviewCorrections(unittest.TestCase):
         result, report, _ = synthetic_execute('failed heartbeat with PASS text')
         self.assertEqual(result, ('FAIL', 1))
         self.assertEqual(report['criteria']['E1.6_disarmed_heartbeat'], 'FAIL')
+
+    def test_no_log_drain_after_disarmed_violation(self):
+        verdict, report, stop_calls = synthetic_execute('failed heartbeat with PASS text')
+        self.assertEqual((verdict, stop_calls), (('FAIL', 1), 1))
+        self.assertIs(report['mock_stop_drain'], False)
+
+    def test_no_log_drain_after_live_identity_violation(self):
+        verdict, report, stop_calls = synthetic_execute('final parameter drift')
+        self.assertEqual((verdict, stop_calls), (('FAIL', 1), 1))
+        self.assertIs(report['mock_stop_drain'], False)
 
     def test_incomplete_heartbeat(self):
         self.assertEqual(gate.heartbeat_status(0, '{"status":"PASS"}', 1, 1), 'NOT TESTED')
@@ -176,9 +192,15 @@ class ReviewCorrections(unittest.TestCase):
             self.assertEqual(validate_branch(branch), branch)
 
     def test_complete_mock_control(self):
-        result, _, stops = synthetic_execute('clean')
+        result, report, stops = synthetic_execute('clean')
         self.assertEqual(result, ('PASS', 0))
         self.assertEqual(stops, 1)
+        self.assertIs(report['mock_stop_drain'], True)
+
+    def test_no_log_drain_when_the_checks_did_not_complete(self):
+        result, report, stops = synthetic_execute('recover after inspect timeout')
+        self.assertEqual(stops, 1)
+        self.assertIs(report['mock_stop_drain'], False)
 
     def test_resolved_lost_responses_stop_only_recovered_ids(self):
         for scenario in ('recover after startup timeout', 'recover after inspect timeout'):

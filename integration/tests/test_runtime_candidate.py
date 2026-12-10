@@ -58,6 +58,8 @@ class RuntimeCandidateTests(unittest.TestCase):
         (self.fw/'applied-source.patch').write_text('fixture diff\n')
         paths={'/tmp/instrumentation.patch':'isolated_blockers/20261109_a/evidence/instrumentation.patch',
                '/tmp/boolean.patch':'isolated_blockers/20261109_a/code/AP444_BOOLEAN_EXACT.patch',
+               '/tmp/logdrain.patch':'linux_gpu/SITL_LOG_DRAIN_ON_EXIT.patch',
+               '/tmp/startupfmt.patch':'linux_gpu/SITL_STARTUP_FMT_NO_DROP.patch',
                'libraries/SITL/tests/test_sim_json.cpp':'isolated_blockers/20261109_a/code/test_sim_json.cpp'}
         (self.fw/'patches.sha256').write_text(''.join(runtime.sha(runtime.ROOT/n)+'  '+p+'\n' for p,n in paths.items()))
         (self.record/'ros-versions.json').write_text(json.dumps({n:'2.16.0' for n in ('mavros','mavros_msgs','libmavconn')}))
@@ -68,6 +70,15 @@ class RuntimeCandidateTests(unittest.TestCase):
         self.assertEqual(runtime.elf_arch(binary),'amd64')
         with self.assertRaisesRegex(ValueError,'Unreviewed'):
             AppliedClockMapping('offline',runtime.sha(binary))
+
+    def test_firmware_without_the_log_patches_fails(self):
+        # A build without the SIGTERM log drain or the startup FMT fix is not this candidate.
+        records = (self.fw/'patches.sha256').read_text().splitlines()
+        for missing in ('logdrain','startupfmt'):
+            with self.subTest(missing=missing):
+                (self.fw/'patches.sha256').write_text(''.join(r+'\n' for r in records if missing not in r))
+                with self.assertRaisesRegex(ValueError,'source mismatch'):
+                    runtime.verify_builds(self.fw,self.record,self.overlay,'amd64')
 
     def test_wrong_architecture_and_binary_changes_fail(self):
         with self.assertRaises(ValueError):runtime.verify_builds(self.fw,self.record,self.overlay,'arm64')

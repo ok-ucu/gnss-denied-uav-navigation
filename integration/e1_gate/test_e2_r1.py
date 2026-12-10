@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 import run_e1_gate as gate
 import run_e2_r1 as e2
-from test_e1_gate import EXPECTED_TEXTS, build_log, expected, row
+from test_e1_gate import EXPECTED_TEXTS, build_log, expected, row, write_attestation
 
 HERE = Path(__file__).resolve().parent
 MANIFEST = HERE / 'AMD64_R1_MANIFEST.json'
@@ -118,7 +118,7 @@ class ResultTests(unittest.TestCase):
 
 
 class ParameterTests(unittest.TestCase):
-    def setup_run(self, tmp, log, *, order=None, firmware=None):
+    def setup_run(self, tmp, log, *, order=None, firmware=None, attested=True):
         m = copy.deepcopy(manifest())
         for item, text in zip(m['parameters']['load_order'], EXPECTED_TEXTS):
             item['sha256'] = hashlib.sha256(text.encode()).hexdigest()
@@ -129,6 +129,8 @@ class ParameterTests(unittest.TestCase):
         (run / 'artifacts/externalnav.parm').write_text(EXPECTED_TEXTS[2])
         if log is not None:
             (run / 'state/fcu/logs/00000001.BIN').write_bytes(log)
+        if attested:
+            write_attestation(run / 'evidence')
         order = order or [p['path'] for p in m['parameters']['load_order']]
         record = dict(Id='f' * 64, Name='/gnss-gpu-fcu-20261207-e2a', Path='bash',
                       Args=['-lc', 'cd x; exec /opt/phase1/arducopter --defaults ' + ','.join(order) + ' --serial0 tcp:5760'])
@@ -155,6 +157,45 @@ class ParameterTests(unittest.TestCase):
         merged, _ = expected()
         out, notes = self.analyse(build_log(merged))
         self.assertEqual(set(out.values()), {'PASS'}, notes)
+
+    def test_attestation_must_bind_expected_container_and_exact_bin(self):
+        for case in ('container', 'name', 'bytes', 'size', 'legacy', 'drain_error', 'oom'):
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as tmp:
+                merged, _ = expected()
+                run, m, copy = self.setup_run(tmp, build_log(merged))
+                path = run / 'evidence/SITL_STOP.json'
+                attestation = json.loads(path.read_text())
+                if case == 'container':
+                    attestation['container_id'] = 'b' * 64
+                elif case == 'name':
+                    attestation['log_name'] = 'another.BIN'
+                elif case == 'size':
+                    attestation['log_size'] += 1
+                elif case == 'legacy':
+                    attestation['schema'] = 2
+                elif case == 'drain_error':
+                    attestation['drain_error'] = 'writer reported failure'
+                elif case == 'oom':
+                    attestation['oom_killed'] = True
+                else:
+                    bin_path = run / 'state/fcu/logs/00000001.BIN'
+                    before = bin_path.read_bytes()
+                    after = before.replace(b'ArduCopter', b'ArduCoPter', 1)
+                    self.assertEqual(len(before), len(after))
+                    self.assertNotEqual(before, after)
+                    bin_path.write_bytes(after)
+                path.write_text(json.dumps(attestation))
+                out, _ = e2.analyse_parameters(run, m, 60, copy=copy)
+                self.assertEqual(out['E2.4_r1_parameters_applied'], 'NOT TESTED')
+                self.assertEqual(out['E2.5_zero_vision_never_armed'], 'NOT TESTED')
+                self.assertEqual(out['E2.6_fcu_command_and_firmware'], 'PASS')
+
+    def test_complete_log_without_stop_attestation_is_not_tested(self):
+        merged, _ = expected()
+        out, notes = self.analyse(build_log(merged), attested=False)
+        self.assertEqual(out['E2.4_r1_parameters_applied'], 'NOT TESTED')
+        self.assertEqual(out['E2.5_zero_vision_never_armed'], 'NOT TESTED')
+        self.assertTrue(any("'log_covers_checks': 'NOT TESTED'" in n for n in notes), notes)
 
     def test_v9_parameters_are_rejected(self):
         merged, _ = expected()

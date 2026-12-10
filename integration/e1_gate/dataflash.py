@@ -8,7 +8,9 @@ a sensitive negative only when the log also proves VISO_TYPE != 0.
 
 Offline only. Never connects to an FCU.
 """
+import hashlib
 import math
+import re
 from pathlib import Path
 import struct
 
@@ -120,20 +122,33 @@ def same_float32(a, b):
     return fa == fb or math.isclose(fa, fb, rel_tol=1e-6, abs_tol=1e-6)
 
 
-def attested_coverage(last_us, last_dsf_us, attestation):
+def bin_identity(data):
+    return dict(log_size=len(data), log_sha256=hashlib.sha256(data).hexdigest())
+
+
+def attested_coverage(last_us, last_dsf_us, attestation, *, container_id, log_name, data):
     """Check that a consistent stop report and the BIN cover the checks."""
-    if not isinstance(attestation, dict):
+    if (not isinstance(attestation, dict) or attestation.get('schema') != 3 or
+            not isinstance(container_id, str) or not re.fullmatch(r'[0-9a-f]{64}', container_id) or
+            attestation.get('container_id') != container_id or
+            not log_name or attestation.get('log_name') != log_name or
+            type(attestation.get('log_size')) is not int or
+            any(attestation.get(key) != value for key, value in bin_identity(data).items())):
         return False
     target = attestation.get('target_time_us')
     exit_code = attestation.get('exit_code')
     return (attestation.get('stop') == 'GRACEFUL' and attestation.get('coverage') == 'PASS' and
+            attestation.get('exit_marker_seen') is True and attestation.get('drain_marker_seen') is True and
+            attestation.get('oom_killed') is False and not attestation.get('drain_error') and
+            type(attestation.get('docker_stop_exit')) is int and attestation['docker_stop_exit'] == 0 and
             type(exit_code) is int and exit_code == 0 and
             type(target) is int and target > 0 and
             last_us is not None and last_us >= target and
             last_dsf_us is not None and last_dsf_us >= target)
 
 
-def analyze(data, expected, origin, required_files, *, min_span_s, stop_attestation=None):
+def analyze(data, expected, origin, required_files, *, min_span_s, stop_attestation=None,
+            expected_fcu_id=None, log_name=None):
     """FCU-side E1 witness. `required_files` are indices in `origin` that must all be present."""
     counts, params, texts = {}, {}, []
     armed_events = []
@@ -215,7 +230,9 @@ def analyze(data, expected, origin, required_files, *, min_span_s, stop_attestat
     )
     checks = {key: 'PASS' if value else 'FAIL' for key, value in checks.items()}
     if stop_attestation is not None:
-        covered = framing_complete and attested_coverage(last_us, last_dsf_us, stop_attestation)
+        covered = framing_complete and attested_coverage(
+            last_us, last_dsf_us, stop_attestation, container_id=expected_fcu_id,
+            log_name=log_name, data=data)
         checks['log_covers_checks'] = 'PASS' if covered else 'NOT TESTED'
     if not dropped and (not drop_samples or not framing_complete):
         checks['log_no_drops'] = 'NOT TESTED'
@@ -247,6 +264,9 @@ def analyze(data, expected, origin, required_files, *, min_span_s, stop_attestat
         missing_required=missing_required, missing_optional=missing_optional, messages=texts)
 
 
-def analyze_file(path, expected, origin, required_files, *, min_span_s, stop_attestation=None):
-    return analyze(Path(path).read_bytes(), expected, origin, required_files, min_span_s=min_span_s,
-                   stop_attestation=stop_attestation)
+def analyze_file(path, expected, origin, required_files, *, min_span_s, stop_attestation=None,
+                 expected_fcu_id=None):
+    path = Path(path)
+    return analyze(path.read_bytes(), expected, origin, required_files, min_span_s=min_span_s,
+                   stop_attestation=stop_attestation, expected_fcu_id=expected_fcu_id,
+                   log_name=path.name)

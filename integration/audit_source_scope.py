@@ -123,6 +123,8 @@ def main():
               'integration/matched_physics/results/camera_mount_review_20261109.json',
               'integration/isolated_blockers/20261109_a/code/AP444_BOOLEAN_EXACT.patch',
               'integration/isolated_blockers/20261109_a/evidence/instrumentation.patch',
+              'integration/linux_gpu/SITL_LOG_DRAIN_ON_EXIT.patch',
+              'integration/linux_gpu/SITL_STARTUP_FMT_NO_DROP.patch',
               'integration/mavros_live_runs/20261108/mavlink_v20.py']
     for name in required:
         if name not in selected:errors.append('Missing explicit source/fixture: '+name)

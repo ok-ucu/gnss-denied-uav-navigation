@@ -25,8 +25,8 @@
 |---|---|---|
 | Хост | Linux amd64, NVIDIA GPU, Docker Engine + Compose v2, NVIDIA Container Toolkit, `/usr/share/glvnd/egl_vendor.d/10_nvidia.json` | Єдиний профіль, на якому виконано V9 |
 | Physics | `sha256:1653eb32…9faed9` | Образ V9 62/62 |
-| FCU | **`sha256:9fd0c162…435784a`** | Той самий ELF і 62 defaults, що й `8195bb92`, але лише `9fd0c162` має виконаний runtime-доказ (V9 startup, DISARMED, cleanup). `8195bb92` виведено з профілю |
-| Firmware (живий процес) | `/run/integration/artifacts/arducopter`, SHA-256 `d8c8aa11…0d36`, ArduPilot `9279df61…` | Так запускає `phase1.compose.yaml`; Е1 звіряє `/proc/1/exe` |
+| FCU | `images.fcu` маніфесту | Образ із `SITL.Dockerfile` з патчами журналу (`SITL_LOG_DRAIN_ON_EXIT.patch`, `SITL_STARTUP_FMT_NO_DROP.patch`, рішення 2026-12-09), збирається `rebuild_fcu_image.sh`. `9fd0c162` (V9 runtime-доказ, без патчів журналу) після перебудови переходить у `retired_images`, де вже є `8195bb92` |
+| Firmware (живий процес) | `/run/integration/artifacts/arducopter`, SHA-256 = `firmware.sha256` маніфесту, ArduPilot `9279df61…` | Так запускає `phase1.compose.yaml`; Е1 звіряє `/proc/1/exe`. Попередня прошивка `d8c8aa11…0d36` обрізала хвіст журналу на SIGTERM і мала стартову втрату `SIM2` |
 | Transport | `sha256:eeba4181…5aaf` | Єдиний amd64 transport із доказом (TIMESYNC 7/7). «Історичний pinned» `acd5f652…` належить arm64-профілю й до amd64 не стосується |
 | Overlay | `libgnss_mavros_time_patch.so`, SHA-256 `0439624d…7f83` | Атестується в Е3, першому етапі, де стартує MAVROS |
 | Параметри, усі етапи Е1–Е5 | `copter.parm → gazebo-iris.parm → externalnav.parm` (`92b32a48…`, `56faf306…`, `750208a4…`) | `externalnav.parm` має `VISO_TYPE 1`, тому FCU логує кожне vision-повідомлення як VISP/VISV/VISO. Це робить DataFlash чутливим свідком нуля vision. Один набір для всіх етапів означає, що ідентичність Е1 переходить на Е3–Е5 без повторної атестації. `camera.parm` лишається лише історичним профілем V9 |
@@ -87,14 +87,14 @@ python3 -B integration/e1_gate/run_e1_gate.py --run-id 20261207-e1a \
 |---|---|---|
 | E1.1 admission | маніфест і погодження збіглися з HEAD, дерево чисте, кандидат збігся з маніфестом | BLOCKED до старту |
 | E1.2 isolation | усі перевірки кроку 4 без порушень | FAIL |
-| E1.3 live identity | `/proc/1/exe` = `d8c8aa…`, шлях `/run/integration/artifacts/arducopter`, порядок `--defaults` і три SHA-256 = маніфест, PID 1 не перезапускався | FAIL |
+| E1.3 live identity | `/proc/1/exe` = `firmware.sha256` маніфесту, шлях `/run/integration/artifacts/arducopter`, порядок `--defaults` і три SHA-256 = маніфест, PID 1 не перезапускався | FAIL |
 | E1.4 parameters applied | кожен ключ `externalnav.parm` є в `PARM` з тим самим значенням (float32). Відсутні ключі з image-defaults лише звітуються | FAIL. NOT TESTED, якщо лог неповний |
 | E1.5 persistence fresh | `state/fcu` порожній до старту, після зупинки зафіксовано інвентар з SHA-256 | BLOCKED |
 | E1.6 DISARMED | кожне 30-секундне вікно witness PASS, у DataFlash немає `EV Id=10` та `ARM ArmState=1` | FAIL |
 | E1.7 zero vision ingress | `VISO_TYPE≠0` у `PARM`, 0 рядків `VIS*`, немає сторонніх TCP на 5760/5762/5763 | FAIL. NOT TESTED, якщо лог неповний |
 | E1.8 cleanup | обидва контейнери зупинено за ID, `Running/Paused/Restarting=false`, `Pid=0` | FAIL або NOT TESTED |
 
-Цілісність логу (передумова E1.4/E1.7): розбір без пропущених байтів (обрізаний хвіст після `docker stop` допустимий), `DSF.Dp=0`, `PARM` присутні. Тривалість логу за часом FCU має бути **≥48 с**. Це 0,4 × 120 с, бо V9 показав real-time factor ≈0,53 (10 Гц sim проти 5,32 Гц wall). SERIAL0 у SITL шле лише HEARTBEAT без `time_boot_ms`, це підтверджено на опублікованих `tcp.bin`. Тому крос-перевірка за witness лишається додатковою і NOT TESTED не блокує.
+Цілісність логу (передумова E1.4/E1.7): розбір без пропущених байтів і без обрізаного останнього запису, `DSF.Dp=0`, `PARM` присутні. Покриття проміжку перевірок доводить атестація зупинки SITL `evidence/SITL_STOP.json` (`sitl_stop.py`): `GRACEFUL`, `coverage=PASS`, а останній запис і останній `DSF` у BIN не раніше цільового часу FCU (`log_covers_checks`). Без атестації — NOT TESTED. Тривалість логу за часом FCU має бути **≥48 с**. Це 0,4 × 120 с, бо V9 показав real-time factor ≈0,53 (10 Гц sim проти 5,32 Гц wall). SERIAL0 у SITL шле лише HEARTBEAT без `time_boot_ms`, це підтверджено на опублікованих `tcp.bin`. Тому крос-перевірка за witness лишається додатковою і NOT TESTED не блокує.
 
 **Е1 PASS = усі вісім PASS.** Достатньо одного PASS-запуску. Бюджет погодження — до 3 спроб.
 

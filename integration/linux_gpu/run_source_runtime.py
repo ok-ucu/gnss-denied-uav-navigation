@@ -191,36 +191,64 @@ def validate_runtime(records, plan, run):
     return ids
 
 
-def stop_owned(names, project, evidence, call, initial_records):
+def stop_owned(names, project, evidence, call, initial_records, before_stop=None, drain=True, interrupts=None):
     """Legacy runtime correction, NOT Stage 1 independent recovery.
 
     Original full IDs are mandatory. Inspect errors/unknown final state never
     mean stopped. Stage 1's separate controller owns its single global deadline;
     this legacy launcher still has its original per-operation bounds.
+    An interruption (SIGTERM/Ctrl+C) never skips an owned stop: it is
+    re-raised after all of them, or appended to `interrupts` for the caller
+    to re-raise once its own cleanup bookkeeping is written.
     """
     if not initial_records:raise RuntimeError('INCOMPLETE: original container IDs unavailable')
     owned_ids(initial_records,project,names)
     identities=[ContainerIdentity.capture(row) for row in initial_records]
-    docker=DockerByIdentity();records=[];errors=[]
+    docker=DockerByIdentity();records=[];errors=[];interrupted=None
     # Check the ENTIRE expected set before acting. A same-name replacement must
     # not be adopted, even if its Compose label/restart policy match.
     for identity in identities:
-        records.append(docker.verify(identity,time.monotonic_ns()+10_000_000_000))
+        try:records.append(docker.verify(identity,time.monotonic_ns()+10_000_000_000))
+        except Exception:raise
+        except BaseException as exc:  # interrupted: verify once more, the owned stop still follows
+            errors.append('INCOMPLETE: owned verify interrupted: '+type(exc).__name__)
+            interrupted=interrupted or exc
+            records.append(docker.verify(identity,time.monotonic_ns()+10_000_000_000))
     owned_ids(records,project,names)
     for row in records:
+        if interrupted is not None:break  # stop now; logs are evidence only
         try:call(['docker','logs',row['Id']],'source-log-'+row['Name'].lstrip('/'))
         except Exception as exc:errors.append(str(exc))
+        except BaseException as exc:
+            errors.append('INCOMPLETE: owned logs interrupted: '+type(exc).__name__)
+            interrupted=exc
+    if before_stop is not None:
+        # SITL stop protocol (e1_gate/sitl_stop.py): drain the FCU log, stop the
+        # FCU by full ID and attest. Neither its failure nor an interruption
+        # (SIGTERM/Ctrl+C) prevents the owned stop below. drain=False (checks
+        # did not complete) stops at once without waiting for log coverage.
+        try:before_stop(records,drain and interrupted is None)
+        except Exception as exc:errors.append('INCOMPLETE: SITL stop protocol: '+str(exc))
+        except BaseException as exc:
+            errors.append('INCOMPLETE: SITL stop protocol interrupted: '+type(exc).__name__)
+            interrupted=interrupted or exc
     for identity in reversed(identities):
         container=identity.full_id
         try:
             docker.verify(identity,time.monotonic_ns()+10_000_000_000)
             call(['docker','stop','--timeout','8',container],'source-stop-'+container[:12],25)
-        except Exception as exc:
-            errors.append(str(exc))
+        except BaseException as exc:
+            if isinstance(exc,Exception):errors.append(str(exc))
+            else:
+                errors.append('INCOMPLETE: owned stop interrupted: '+type(exc).__name__)
+                interrupted=interrupted or exc
             # Even a full evidence filesystem must not prevent an owned stop.
             # Revalidate identity again; never retry via a container name.
             try:docker.stop(identity,time.monotonic_ns()+25_000_000_000)
             except Exception as retry:errors.append('Fallback stop failed: '+str(retry))
+            except BaseException as retry:
+                errors.append('INCOMPLETE: fallback stop interrupted: '+type(retry).__name__)
+                interrupted=interrupted or retry
     final_records=[]
     for identity in identities:
         try:
@@ -235,6 +263,9 @@ def stop_owned(names, project, evidence, call, initial_records):
                 errors.append('INCOMPLETE terminal container state: '+identity.full_id)
         except Exception as exc:errors.append('INCOMPLETE final inspect: '+str(exc))
     (evidence/'source-owned-final.json').write_text(json.dumps(final_records,indent=2)+'\n')
+    if interrupted is not None:
+        if interrupts is None:raise interrupted
+        interrupts.append(interrupted)
     return errors
 
 
@@ -252,7 +283,7 @@ def probe_command(run_id, duration_s=60):
             shlex.quote(run_id)+' /run/integration/artifacts/vio'), duration_s+180
 
 
-def execute(run, plan, compose, run_probe, probe_duration_s=60):
+def execute(run, plan, compose, run_probe, probe_duration_s=60, before_stop=None):
     # Recheck immediately before Docker operations; preparation is not a lease.
     check_host_egl_vendor(plan['egl_vendor'])
     names=plan['names'];physics,fcu=names;project=plan['partition']
@@ -268,7 +299,7 @@ def execute(run, plan, compose, run_probe, probe_duration_s=60):
         recorded_command(evidence,audit,cmd,label,timeout)
     def shell(code,label,timeout=30):
         call(['docker','exec',physics,'bash','-lc','set -e; source /opt/ros/jazzy/setup.bash; '+code],label,timeout)
-    attempted=False;initial_records=None
+    attempted=False;initial_records=None;completed=False;pending=[]
     try:
         images=[]
         for name in (json.loads((run/'PREPARATION.json').read_text())[k] for k in ('camera_image','fcu_image')):
@@ -337,6 +368,7 @@ def execute(run, plan, compose, run_probe, probe_duration_s=60):
             finally:
                 call(['docker','cp',physics+':/tmp/gnss-vio-source-'+plan['run_id'],str(evidence/'source-probe')], 'source-copy',30)
         shell(heartbeat+'/run/integration/evidence/source-disarmed-after','source-disarmed-after',12)
+        completed=True
     except BaseException as exc:
         result['error']=str(exc)
         raise
@@ -344,12 +376,14 @@ def execute(run, plan, compose, run_probe, probe_duration_s=60):
         errors=[]
         if attempted:
             try:
-                errors=stop_owned(names,project,evidence,call,initial_records)
+                errors=stop_owned(names,project,evidence,call,initial_records,before_stop,
+                                  drain=completed,interrupts=pending)
             except Exception as exc:errors.append(str(exc))
         result['cleanup']=cleanup_status(errors)
         result['cleanup_errors']=errors
         (evidence/'SOURCE_RUNTIME_RESULT.json').write_text(json.dumps(result,indent=2)+'\n')
         audit.close()
+        if pending:raise pending[0]
         if errors:raise RuntimeError('Owned runtime cleanup '+result['cleanup']+': '+str(errors))
 
 

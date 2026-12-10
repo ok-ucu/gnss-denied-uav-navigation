@@ -26,13 +26,28 @@ class Helpers(unittest.TestCase):
         good = {'Id': FCU_ID, 'State': dict(ExitCode=0, OOMKilled=False, Running=False, Pid=0)}
         coverage = dict(status='PASS', target_time_us=TARGET_US)
         kw = dict(grace_s=30, stop_exit=0, checks_ended_ns=1)
-        self.assertEqual(sitl_evidence.attest(good, 'x\nExitting\n', coverage, **kw)['stop'], 'GRACEFUL')
+        drained = 'x\nLogger drained on exit: 512 bytes\nExitting\n'
+        self.assertEqual(sitl_evidence.attest(good, drained, coverage, **kw)['stop'], 'GRACEFUL')
+        # Firmware without the drain patch: the log tail is not completed on SIGTERM.
+        self.assertEqual(sitl_evidence.attest(good, 'x\nExitting\n', coverage, **kw)['stop'], 'NOT GRACEFUL')
         killed = dict(good, State=dict(good['State'], ExitCode=137))
         self.assertEqual(sitl_evidence.attest(killed, 'Exitting', coverage, **kw)['stop'], 'NOT GRACEFUL')
         self.assertEqual(sitl_evidence.attest(good, '', coverage, **kw)['stop'], 'NOT GRACEFUL')
         self.assertEqual(sitl_evidence.attest(good, 'Exitting', coverage, **dict(kw, stop_exit=1))['stop'],
                          'NOT GRACEFUL')
         self.assertEqual(sitl_evidence.attest({}, 'Exitting', coverage, **kw)['stop'], 'NOT GRACEFUL')
+
+    def test_rejects_error_prefixed_or_unordered_drain_markers(self):
+        good = {'Id': FCU_ID, 'State': dict(ExitCode=0, OOMKilled=False, Running=False, Pid=0)}
+        coverage = dict(status='PASS', target_time_us=TARGET_US)
+        for text in ('Failed: Logger drained on exit: 0 bytes\nExitting\n',
+                     'Exitting\nLogger drained on exit: 512 bytes\n',
+                     'Logger drained on exit: NaN bytes\nExitting\n',
+                     'Logger drained on exit: 512 bytes\nExitting\nExitting\n'):
+            with self.subTest(text=text):
+                report = sitl_evidence.attest(good, text, coverage, grace_s=30,
+                                              stop_exit=0, checks_ended_ns=1)
+                self.assertEqual(report['stop'], 'NOT GRACEFUL')
 
     def test_log_snapshot_retains_truncated_tail(self):
         with tempfile.TemporaryDirectory() as tmp:
