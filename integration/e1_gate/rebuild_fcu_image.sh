@@ -5,12 +5,14 @@
 # AMD64_R1_MANIFEST.json at the new FCU image and firmware.
 #
 # Usage (Linux amd64 NVIDIA host, repository root, clean committed tree):
-#   bash integration/e1_gate/rebuild_fcu_image.sh --id 20261210a \
-#     --base-candidate integration/linux_gpu_runs/<current candidate>.json [--jobs 8] [--dry-run]
+#   bash integration/e1_gate/rebuild_fcu_image.sh --id 20261210a [--jobs 8] [--dry-run]
+#     [--base-candidate integration/linux_gpu_runs/<current candidate>.json]
 #
-# Physics, transport and the MAVROS overlay stay as in the manifest: the new
-# candidate reuses the base candidate's MAVROS record and overlay directories
-# (only the FCU changes), and the physics image must exist locally.
+# Physics, transport and the MAVROS overlay stay as in the manifest; only the FCU
+# changes. The physics and transport images must exist locally. The MAVROS build
+# records (/opt/phase1) and the overlay (/tmp/patch_install) are exported from the
+# manifest transport image; with --base-candidate they are reused from that
+# reviewed candidate instead (runtime_candidate.py re-verifies them either way).
 # Afterwards: review `git diff integration/e1_gate/AMD64_R1_MANIFEST.json`, commit it,
 # then run run_e1_e2_series.sh with the printed --runtime-candidate.
 # Exit: 0 done, 2 preflight or build problem. Never pushes or commits; removes only
@@ -24,7 +26,7 @@ while [ $# -gt 0 ]; do
     --base-candidate) BASE=$2; shift 2 ;;
     --jobs) JOBS=$2; shift 2 ;;
     --dry-run) DRY=1; shift ;;
-    -h|--help) sed -n '2,17p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,19p' "$0"; exit 0 ;;
     *) echo "Unknown argument: $1" >&2; exit 2 ;;
   esac
 done
@@ -32,8 +34,10 @@ done
 fail() { echo "REBUILD: $*" >&2; exit 2; }
 [[ $ID =~ ^[0-9]{8}[a-z0-9]*$ ]] || fail '--id YYYYMMDD[suffix] required'
 [[ $JOBS =~ ^[0-9]+$ ]] && [ "$JOBS" -ge 1 ] && [ "$JOBS" -le 32 ] || fail '--jobs must be 1..32'
-[ -f "$BASE" ] || fail '--base-candidate (the current reviewed runtime candidate JSON) required'
-BASE=$(cd "$(dirname "$BASE")" && pwd)/$(basename "$BASE")
+if [ -n "$BASE" ]; then
+  [ -f "$BASE" ] || fail "--base-candidate not found: $BASE"
+  BASE=$(cd "$(dirname "$BASE")" && pwd)/$(basename "$BASE")
+fi
 
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || fail 'run inside the repository'
 cd "$ROOT"
@@ -51,6 +55,9 @@ docker info >/dev/null 2>&1 || fail 'docker daemon not reachable'
 PHYSICS_IMAGE=$(manifest physics) || fail 'manifest unreadable'
 TRANSPORT_IMAGE=$(manifest transport) || fail 'manifest unreadable'
 docker image inspect "$PHYSICS_IMAGE" >/dev/null 2>&1 || fail "manifest physics image missing: $PHYSICS_IMAGE"
+docker image inspect "$TRANSPORT_IMAGE" >/dev/null 2>&1 || fail "manifest transport image missing: $TRANSPORT_IMAGE"
+MAVROS_DIR="$OUT/mavros" OVERLAY_DIR="$OUT/patch_install"
+if [ -n "$BASE" ]; then
 # The base candidate must describe the reviewed physics/transport/overlay; its MAVROS
 # record and overlay directories are reused unchanged (runtime_candidate.py re-verifies them).
 BASE_DIRS=$(python3 -B - "$BASE" "$MANIFEST" <<'BASEPY'
@@ -69,12 +76,15 @@ BASEPY
 ) || fail 'base candidate does not match the manifest'
 { read -r MAVROS_DIR; read -r OVERLAY_DIR; } <<< "$BASE_DIRS"
 [ -d "$MAVROS_DIR" ] && [ -d "$OVERLAY_DIR" ] || fail 'base candidate record directories missing'
+fi
 [ ! -e "$OUT" ] || fail "$OUT exists; choose a new --id"
 ! docker image inspect "$TAG" >/dev/null 2>&1 || fail "image tag exists: $TAG; choose a new --id"
-! docker container inspect "gnss-p1-export-fcu-$ID" >/dev/null 2>&1 || fail "container exists: gnss-p1-export-fcu-$ID"
+for box in fcu transport; do
+  ! docker container inspect "gnss-p1-export-$box-$ID" >/dev/null 2>&1 || fail "container exists: gnss-p1-export-$box-$ID"
+done
 python3 -B -m unittest discover -s integration/e1_gate -p 'test_*.py' >/dev/null 2>&1 \
   || fail 'offline gate tests failed; run them verbosely'
-echo "preflight OK: physics $PHYSICS_IMAGE transport $TRANSPORT_IMAGE base $BASE jobs $JOBS"
+echo "preflight OK: physics $PHYSICS_IMAGE transport $TRANSPORT_IMAGE MAVROS/overlay ${BASE:-from the transport image} jobs $JOBS"
 [ "$DRY" = 1 ] && { echo 'DRY RUN: nothing built'; exit 0; }
 
 # ---------------------------------------------------------------- build
@@ -97,8 +107,16 @@ fcu_box=$(docker create --network none --name "gnss-p1-export-fcu-$ID" "$FCU_IMA
 boxes+=("$fcu_box")
 exported=0
 docker cp "$fcu_box:/opt/phase1" "$OUT/firmware" && exported=1
+if [ -z "$BASE" ] && [ "$exported" = 1 ]; then
+  exported=0
+  transport_box=$(docker create --network none --name "gnss-p1-export-transport-$ID" "$TRANSPORT_IMAGE") \
+    || fail 'docker create failed'
+  boxes+=("$transport_box")
+  docker cp "$transport_box:/opt/phase1" "$MAVROS_DIR" && docker cp "$transport_box:/tmp/patch_install" "$OVERLAY_DIR" \
+    && exported=1
+fi
 remove_boxes
-[ "$exported" = 1 ] || fail 'export of FCU build records failed'
+[ "$exported" = 1 ] || fail 'export of FCU or MAVROS build records failed'
 
 python3 -B integration/runtime_candidate.py --firmware-dir "$OUT/firmware" --mavros-record-dir "$MAVROS_DIR" \
   --overlay-dir "$OVERLAY_DIR" --architecture amd64 --physics-image "$PHYSICS_IMAGE" \

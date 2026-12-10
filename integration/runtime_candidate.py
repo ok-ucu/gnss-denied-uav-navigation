@@ -83,10 +83,24 @@ def verify_builds(firmware,record,overlay,arch):
         raise ValueError('Require actual MAVROS/libmavconn/messages2.16.0')
     if (record/'overlay-source.sha256').read_text().split()[0]!=sha(ROOT/'mavros_time_patch/src/sys_time.cpp'):
         raise ValueError('TIMESYNC overlay source mismatch')
-    library=overlay/'lib/libgnss_mavros_time_patch.so'
+    library=overlay_library(overlay)
     if elf_arch(library)!=arch:raise ValueError('Overlay ELF architecture mismatch')
     if not (overlay/'setup.bash').is_file():raise ValueError('Overlay setup missing')
     return binary,library
+
+
+OVERLAY_LAYOUTS=('gnss_mavros_time_patch/lib/libgnss_mavros_time_patch.so',  # colcon default (isolated) install
+                 'lib/libgnss_mavros_time_patch.so')                         # colcon --merge-install
+
+
+def overlay_library(overlay):
+    """The overlay library of a colcon install tree exported from /tmp/patch_install.
+    MAVROS.Dockerfile installs isolated (<package>/lib); a merged install has lib/ at the top.
+    Exactly one layout must be present, so the hashed file is the one MAVROS maps."""
+    found=[overlay/name for name in OVERLAY_LAYOUTS if (overlay/name).is_file()]
+    if len(found)!=1:
+        raise ValueError('Overlay library missing or ambiguous: expected exactly one of '+', '.join(OVERLAY_LAYOUTS))
+    return found[0]
 
 
 def load_candidate(path):
