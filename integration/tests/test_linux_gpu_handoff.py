@@ -168,6 +168,67 @@ class CameraNoShadowsTests(unittest.TestCase):
         self.assertEqual(output,source.replace('<cast_shadows>true</cast_shadows>',
                                              '<cast_shadows>false</cast_shadows>',1))
 
+class CameraPluginResetTests(unittest.TestCase):
+    """Execute the actual Docker RUN Python that restarts the plugin controller clock on a world reset."""
+    SOURCE = '/opt/ardupilot_gazebo/src/ArduPilotPlugin.cc'
+    PINNED = ('void gz::sim::systems::ArduPilotPlugin::Reset(const UpdateInfo &/*_info*/,\n'
+              '                                              EntityComponentManager &_ecm)\n'
+              '{\n'
+              '  if (!_ecm.EntityHasComponentType(this->dataPtr->imuLink,\n')
+    POST = '        this->dataPtr->lastControllerUpdateTime = _info.simTime;\n'
+
+    @classmethod
+    def script(cls):
+        text=(Path(__file__).resolve().parents[1]/'linux_gpu/Camera.Dockerfile').read_text()
+        marker="RUN python3 - <<'PLUGIN_RESET'\n"
+        if text.count(marker)!=1:
+            raise AssertionError('Missing/duplicate actual plugin reset build step')
+        return text.split(marker,1)[1].split('\nPLUGIN_RESET\n',1)[0]
+
+    def execute_step(self, source):
+        import subprocess,sys
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'ArduPilotPlugin.cc'
+            if source is not None:path.write_text(source)
+            script=self.script()
+            self.assertEqual(script.count(repr(self.SOURCE)),1)
+            script=script.replace(repr(self.SOURCE),repr(str(path)))
+            result=subprocess.run([sys.executable,'-B','-c',script],capture_output=True,text=True,timeout=5)
+            return result,(path.read_text() if path.exists() else None)
+
+    def test_step_runs_after_the_pinned_checkout_and_before_the_build(self):
+        text=(Path(__file__).resolve().parents[1]/'linux_gpu/Camera.Dockerfile').read_text()
+        self.assertLess(text.index('test "$(git -C /opt/ardupilot_gazebo rev-parse HEAD)"'),
+                        text.index("RUN python3 - <<'PLUGIN_RESET'"))
+        self.assertLess(text.index('\nPLUGIN_RESET\n'),text.index('cmake -S /opt/ardupilot_gazebo'))
+
+    def test_reset_restarts_the_controller_clock_exactly_once(self):
+        source=self.POST+self.PINNED
+        result,output=self.execute_step(source)
+        self.assertEqual(result.returncode,0,result.stderr)
+        self.assertIn('replacements=1',result.stdout)
+        reset=output.split('ArduPilotPlugin::Reset(',1)[1].split('EntityHasComponentType',1)[0]
+        self.assertIn('const UpdateInfo &_info,',reset)
+        self.assertEqual(reset.count('lastControllerUpdateTime = _info.simTime;'),1)
+        self.assertIn('std::lock_guard<std::mutex> lock(this->dataPtr->mutex);',reset)
+        self.assertTrue(output.startswith(self.POST))
+
+    def test_missing_changed_duplicate_or_patched_source_fails_without_write(self):
+        patched=self.execute_step(self.PINNED)[1]
+        for source in (None,'',self.PINNED.replace('/*_info*/','_info'),self.PINNED+self.PINNED,patched):
+            with self.subTest(source=source):
+                result,output=self.execute_step(source)
+                self.assertNotEqual(result.returncode,0)
+                self.assertEqual(output,source)
+
+    def test_optional_original_pinned_upstream_plugin(self):
+        import os
+        name=os.environ.get('PLUGIN_RESET_UPSTREAM_SOURCE')
+        if not name:self.skipTest('Original pinned upstream ArduPilotPlugin.cc not supplied')
+        result,output=self.execute_step(Path(name).read_text())
+        self.assertEqual(result.returncode,0,result.stderr)
+        self.assertEqual(output.count('lastControllerUpdateTime = _info.simTime;'),2)
+
 class ActiveWorldNoShadowsTests(unittest.TestCase):
     """Exercise the derived active file and actual pre-exec rendering prerequisite."""
     def install(self, source):

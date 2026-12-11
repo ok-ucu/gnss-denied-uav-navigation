@@ -8,6 +8,8 @@ moves to retired_images. The file is edited in place as text so every other
 byte stays as reviewed.
 
   python3 -B integration/e1_gate/update_fcu_manifest.py --candidate CANDIDATE.json [--manifest PATH]
+
+With --kind physics (rebuild_physics_image.sh) only images.physics changes instead.
 """
 import argparse
 import json
@@ -59,14 +61,48 @@ def updated(text, candidate, reason=None):
     return text
 
 
+def updated_physics(text, candidate, reason=None):
+    """--kind physics (rebuild_physics_image.sh): only images.physics changes; FCU, firmware,
+    transport and the overlay must stay exactly as in the manifest. The old image is retired."""
+    manifest = json.loads(text)
+    images = candidate.get('images') or {}
+    physics = images.get('physics', '')
+    if not IMAGE.fullmatch(physics):
+        raise ValueError('candidate needs an immutable physics image ID')
+    for kind in ('fcu', 'transport'):
+        if images.get(kind) != manifest['images'][kind]:
+            raise ValueError('candidate %s image differs from the manifest' % kind)
+    if candidate.get('firmware_sha256') != manifest['firmware']['sha256']:
+        raise ValueError('candidate firmware differs from the manifest')
+    if candidate.get('overlay_sha256') != manifest['overlay']['binary_sha256']:
+        raise ValueError('candidate overlay differs from the manifest')
+    old = manifest['images']['physics']
+    if physics == old:
+        raise ValueError('candidate repeats the current physics image; nothing to update')
+    if physics in manifest.get('retired_images', {}):
+        raise ValueError('candidate physics image is retired')
+    reason = reason or 'physics image before the ArduPilotPlugin world-reset fix'
+    text = replace_once(text, '"physics": "%s"' % old, '"physics": "%s"' % physics)
+    text = replace_once(text, '  "retired_images": {\n',
+                        '  "retired_images": {\n    %s: %s,\n' % (json.dumps(old), json.dumps(reason)))
+    expected = json.loads(json.dumps(manifest))
+    expected['images']['physics'] = physics
+    expected['retired_images'] = {old: reason, **manifest.get('retired_images', {})}
+    if json.loads(text) != expected:
+        raise ValueError('manifest edit changed more than the physics image')
+    return text
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--candidate', type=Path, required=True)
     p.add_argument('--manifest', type=Path, default=MANIFEST)
-    p.add_argument('--reason', help='retired_images note for the previous FCU image')
+    p.add_argument('--kind', choices=('fcu', 'physics'), default='fcu', help='image to update (default fcu)')
+    p.add_argument('--reason', help='retired_images note for the previous image')
     args = p.parse_args(argv)
     try:
-        text = updated(args.manifest.read_text(), json.loads(args.candidate.read_text()), args.reason)
+        update = updated_physics if args.kind == 'physics' else updated
+        text = update(args.manifest.read_text(), json.loads(args.candidate.read_text()), args.reason)
     except (OSError, ValueError, KeyError) as exc:
         print('Refused: ' + str(exc), file=sys.stderr)
         return 2

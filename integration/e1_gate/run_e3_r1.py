@@ -36,6 +36,7 @@ OVERLAY_LIB = 'libgnss_mavros_time_patch.so'
 ROS = 'source /opt/ros/jazzy/setup.bash; '
 PATCHED = ROS + 'source /tmp/patch_install/setup.bash; '
 RESET_WINDOW_S, RESET_AT_S, POST_RESET_S = 45, 25, 30
+SOCKET_PERIOD_S, SOCKET_MARGIN_S = 10, 5
 SERIES = dict(short_runs=3, short_hold_s=60, long_runs=1, long_hold_s=240)
 CRITERIA = ('E3.1_admission', 'E3.2_isolation', 'E3.3_fcu_live_identity', 'E3.4_overlay_runtime_identity',
             'E3.5_clock_mapping', 'E3.6_interlock_zero_vision', 'E3.7_reset_reanchor',
@@ -215,6 +216,20 @@ def drain_allowed(criteria, sockets):
             not any(s is None or s[5762] or s[5763] or s[5760] != 1 for s in sockets))
 
 
+def sample_window(child, hold_s, snapshot, clock=time.monotonic, sleep=time.sleep):
+    """TCP snapshots every SOCKET_PERIOD_S while the window's transport holds its FCU link.
+    The transport closes that link when its window ends, so no sample is taken in the last
+    SOCKET_MARGIN_S (a sample there saw the gap before the next window: 5760 empty).
+    A transport that exits early stops sampling; wait_child records its exit."""
+    deadline, taken = clock() + hold_s, []
+    while child.poll() is None:
+        sleep(SOCKET_PERIOD_S)
+        if child.poll() is not None or clock() > deadline - SOCKET_MARGIN_S:
+            break
+        taken.append(snapshot(len(taken) + 1))
+    return taken
+
+
 def line_boundary(path):
     data = Path(path).read_bytes()
     return data.rfind(b'\n') + 1
@@ -358,11 +373,8 @@ def execute(run, plan, manifest, approval, git, hold_s):
         result['errors'] += overlay_errors
 
         main = transport('main', hold_s)
-        deadline, index = time.monotonic() + hold_s, 0
-        while time.monotonic() < deadline and main.poll() is None:
-            time.sleep(10)
-            index += 1
-            sockets.append(sockets_snapshot(index))
+        sockets += sample_window(main, hold_s, sockets_snapshot)
+        index = len(sockets)
         wait_child(main, 'main', 40)
 
         offset = line_boundary(run / 'evidence/applied.csv')

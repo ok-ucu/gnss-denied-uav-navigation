@@ -32,6 +32,11 @@ E1–E5 criteria and admission rules: [AMD64_R1_DECISIONS_UK.md](AMD64_R1_DECISI
   overlay exported from the manifest transport image, or reused from an optional `--base-candidate`) and points the
   manifest at the new FCU image and firmware (`update_fcu_manifest.py`; physics, transport and overlay
   unchanged, the old FCU image is retired). Review and commit the manifest before running the gates.
+- `rebuild_physics_image.sh` – on the Linux amd64 stand: builds the physics image from
+  `linux_gpu/Camera.Dockerfile` (pinned plugin with the world-reset fix that E3 needs), checks the fix in
+  the image, creates a runtime candidate from the manifest FCU/transport records and points the manifest at
+  the new physics image (`update_fcu_manifest.py --kind physics`; FCU, firmware, transport and overlay
+  unchanged, the old physics image is retired). Review and commit the manifest, then repeat E1/E2 and run E3.
 - `run_e1_e2_series.sh` – preflight, offline tests, E1 and the E2 series (3×60 s + 1×300 s) with a
   summary in `integration/linux_gpu_runs/SERIES-<date>-<suffix>.txt`; `--dry-run` starts nothing.
 - Operator guide (UK): [E1_E2_RUNBOOK_UK.md](E1_E2_RUNBOOK_UK.md) – machine checks, FCU rebuild, series, stop, how to read the summary.
