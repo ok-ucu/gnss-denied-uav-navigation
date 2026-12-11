@@ -60,6 +60,18 @@ bash integration/e1_gate/run_e1_e2_series.sh --date 20261210 \
 
 Серія зупиняється на першому ненульовому коді виходу і сама нічого не повторює. Для повтору задайте новий `--suffix`. Щоб запустити лише один етап: `--only e1` або `--only e2`.
 
+### Мережі Docker
+
+Кожен прогін гейта (E1–E5) створює власну мережу `gnss-gpu-<run-id>` або `gnss-p1-integrated-<run-id>`, і гейти її не видаляють. Після кількох десятків прогонів Docker вичерпує пул адрес, і наступний прогін не стартує: `all predefined address pools have been fully subnetted` у `evidence/source-up.stderr.txt` (так сталося з `20261211-e2dlong`). Перед стартом серія сама перевіряє, що Docker може створити потрібну кількість мереж (`gate_networks.py --check-capacity`), і зупиняється на preflight, якщо ні.
+
+```bash
+python3 -B integration/e1_gate/gate_networks.py            # список: що можна видалити, що ні
+python3 -B integration/e1_gate/gate_networks.py --prune    # видалити мережі гейтів без працюючих контейнерів
+python3 -B integration/e1_gate/gate_networks.py --check-capacity 4   # перед серією E3/E4 (4 прогони)
+```
+
+`--prune` видаляє лише мережі з іменами гейтів, до яких не підключено жодного працюючого контейнера, і спершу записує їхній `docker network inspect` у `integration/linux_gpu_runs/network-prune/<UTC>.json`. Мережі інших проєктів, контейнери, образи й томи не змінюються. Докази прогонів лишаються в `integration/linux_gpu_runs/`.
+
 ## Як зупиняється
 
 Вручну нічого зупиняти не треба. Після перевірок гейт робить так:
@@ -94,3 +106,4 @@ python3 -B integration/e1_gate/sitl_stop.py --run-dir integration/linux_gpu_runs
 | `coverage=NOT TESTED` | журнал не дійшов до кінця перевірок | `drain_error` у `SITL_STOP.json`; часто це зупинена physics |
 | `parsed=FAIL` | у BIN пропущені байти або обрізаний запис | зберегти прогін, повідомити розробникам |
 | `drops` > 0 | реальна втрата записів DataFlash | FAIL за критерієм, повідомити розробникам |
+| `PREFLIGHT: Docker cannot create N networks` або `all predefined address pools have been fully subnetted` | вичерпано пул мереж Docker | `gate_networks.py --prune`, потім повторити з новим `--suffix` |

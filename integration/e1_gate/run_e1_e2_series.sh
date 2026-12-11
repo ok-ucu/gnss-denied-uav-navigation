@@ -8,7 +8,8 @@
 #     [--approval-e1 FILE] [--approval-e2 FILE] [--only e1|e2] [--dry-run]
 #
 # Exit: 0 all PASS, 1 any FAIL, 2 BLOCKED / NOT TESTED / preflight problem.
-# Never removes containers, images, networks or volumes; never pushes or commits.
+# Never removes containers, images, networks or volumes (only its own temporary
+# capacity-probe networks, see gate_networks.py); never pushes or commits.
 set -uo pipefail
 
 DATE='' CANDIDATE='' SUFFIX=a APPROVAL_E1='' APPROVAL_E2='' ONLY=all DRY=0
@@ -63,7 +64,16 @@ python3 -B -m unittest discover -s integration/e1_gate -p 'test_*.py' >/dev/null
 
 mkdir -p "$RUNS"
 echo "commit $(git rev-parse HEAD)  manifest $MANIFEST_SHA" | tee "$SUMMARY"
-[ "$DRY" = 1 ] && { echo 'DRY RUN: preflight OK, nothing started'; exit 0; }
+# Every run creates its own Docker network and the gates never remove it; after a few
+# dozen runs the daemon's address pools are exhausted and a run cannot start
+# (20261211-e2dlong). Check BEFORE the series that one network per run can be created.
+case "$ONLY" in all) NETWORKS=5 ;; e1) NETWORKS=1 ;; e2) NETWORKS=4 ;; esac
+if [ "$DRY" = 1 ]; then
+  echo "gate networks on this host: $(docker network ls --filter name=gnss- --format '{{.Name}}' | grep -cE '^gnss-(gpu|p1-integrated)-')"
+  echo 'DRY RUN: preflight OK, nothing started'; exit 0
+fi
+python3 -B integration/e1_gate/gate_networks.py --check-capacity "$NETWORKS" \
+  || fail "Docker cannot create $NETWORKS networks for this series. Remove unused gate networks: python3 -B integration/e1_gate/gate_networks.py --prune"
 
 worst=0
 record() {  # record <exit code>
