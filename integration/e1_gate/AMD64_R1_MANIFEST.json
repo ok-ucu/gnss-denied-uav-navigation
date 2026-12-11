@@ -17,11 +17,12 @@
     "pin": "d33f66008fd7b6de332c96dd324b8ddbd320c194"
   },
   "images": {
-    "physics": "sha256:1653eb3241db282628fab9a528328aede57d556c0f16bdaa3e0d7ef3c49faed9",
+    "physics": "sha256:2aa8932e19b29587d9c0c83954d717523b1a4102c18d985cf383c2454bce91ec",
     "fcu": "sha256:dc1f82926e16a60010bf8057ef767d64400aec469bf4652c56a4eca45d0bc4c6",
     "transport": "sha256:eeba41819880d63018915092d383c5fc6d0a327ec7d230ebe349669975685aaf"
   },
   "retired_images": {
+    "sha256:1653eb3241db282628fab9a528328aede57d556c0f16bdaa3e0d7ef3c49faed9": "physics image before the ArduPilotPlugin world-reset fix",
     "sha256:9fd0c162fa51496d6456fb52001307e56030bf5ed325755a2797e5661435784a": "firmware d8c8aa112615, replaced by the rebuilt FCU image with firmware a71997e5884f",
     "sha256:8195bb92e1c8b997f046799ed862d154adb56e5733b2a2cdf859fe968dd987d0": "same arducopter ELF and 62 default params as 9fd0c162, but no executed evidence; not part of AMD64-R1"
   },
