@@ -107,7 +107,8 @@ def prepare_permit(run, candidate_path, origin, *, approved=False, execute=subpr
     if approved is not True:
         raise ValueError('Explicit DISARMED simulation vision approval required')
     run = Path(run).resolve(); candidate_path = Path(candidate_path).resolve()
-    if not run.is_relative_to(ROOT/'phase1_runs'):
+    # launch_phase1 runs live in phase1_runs; the AMD64-R1 E5 gate runs in linux_gpu_runs.
+    if not (run.is_relative_to(ROOT/'phase1_runs') or run.is_relative_to(ROOT/'linux_gpu_runs')):
         raise ValueError('Require integration-owned run directory')
     candidate = load_candidate(candidate_path)  # ELF, source, patches, parser, MAVROS2.16 pin.
     identity = json.loads((run/'artifacts/run_identity.json').read_text())

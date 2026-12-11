@@ -256,12 +256,17 @@ class FakeFcu(threading.Thread):
                     shift = model - 20_000_000   # physics clock restarts near zero
                     model = self.now_model_ns() - shift
                     last_model = 0
-                if model > last_model:
+                # One row per 20 ms physics step, even after a scheduling stall of this
+                # thread (a real JSON backend never skips a step; a skipped one reads as
+                # an unbounded applied interval and made the test flaky under load).
+                step = model if not last_model else min(model, last_model + 20_000_000)
+                while step <= model and step > last_model:
                     produced = time.monotonic_ns()
-                    trace.write('%.9f,1,0,0.001,%d,0,%d,833,1200\n' % (model / 1e9, model // 1000, produced))
-                    trace.flush()
-                    last_model = model
-                    self.source_ns = model
+                    trace.write('%.9f,1,0,0.001,%d,0,%d,833,1200\n' % (step / 1e9, step // 1000, produced))
+                    last_model = step
+                    self.source_ns = step
+                    step += 20_000_000
+                trace.flush()
                 if time.monotonic_ns() - last_hb > 200_000_000:
                     conn.sendall(self.wire.MAVLink_heartbeat_message(2, 3, 0, 0, 3, 3).pack(enc))
                     last_hb = time.monotonic_ns()

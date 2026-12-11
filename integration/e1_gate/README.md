@@ -15,8 +15,15 @@ E1–E5 criteria and admission rules: [AMD64_R1_DECISIONS_UK.md](AMD64_R1_DECISI
 - `run_e3_r1.py` – E3 clock-only session (physics+FCU+transport, no VIO/vision) using
   `integration/clock_only_route.py`; overlay maps attestation, clock probe, reset re-anchoring.
   See [AMD64_R1_E3_DECISION_UK.md](AMD64_R1_E3_DECISION_UK.md). `--execute` runs; `--approval` is optional.
+- `run_e4_r1.py` – E4 capture-only session (physics+FCU+VIO+transport, `--isolated-imu`) using
+  `integration/capture_only_route.py`: VIO -> interlock -> MAVROS -> wire checked, zero FCU vision.
+  See [AMD64_R1_E4_DECISION_UK.md](AMD64_R1_E4_DECISION_UK.md). `--execute` runs; `--approval` is optional.
+- `run_e5_r1.py` – E5 DISARMED vision ingress/fusion on the same session (`--simulation-disarmed-vision`
+  route): DataFlash VISP/VISV, ExternalNav, innovations, dropout/recovery, GT error.
+  See [AMD64_R1_E5_DECISION_UK.md](AMD64_R1_E5_DECISION_UK.md). `--execute` runs; `--approval` is optional.
+- `vio_session.py` – shared E4/E5 session: four-container isolation, mount, sensors, transport windows.
 - `dataflash.py` – dependency-free DataFlash reader and E1 witness analysis.
-- `sitl_stop.py` – SITL stop protocol used by E1/E2/E3 before the owned stop: keeps the FCU running
+- `sitl_stop.py` – SITL stop protocol used by E1–E5 before the owned stop: keeps the FCU running
   until its BIN covers the end of the checks (FCU trace `evidence/applied.csv`), stops the FCU first by
   full ID (`docker stop --time 30`), then physics, and writes `evidence/SITL_STOP.json`
   (GRACEFUL = ExitCode 0, no OOM, SITL `Exitting` line). The gates pass this attestation to

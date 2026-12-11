@@ -106,30 +106,17 @@ python3 -B integration/e1_gate/run_e1_gate.py --run-id 20261207-e1a \
 
 Чинна процедура і критерії: [AMD64_R1_E3_DECISION_UK.md](AMD64_R1_E3_DECISION_UK.md). Маршрут `ClockOnlyRoute`, точка входу `run_e3_r1.py`, критерії E3.1–E3.11, серія 3×60 с + 1×240 с.
 
-### Е4 · capture-only (та сама сесія, що Е3, якщо достатньо доказів)
+### Е4 · capture-only
 
-- Обидва канали: ROS-odometry VIO і MAVROS wire, повні, з монотонними мітками.
-- source age ≤157 мс, transport freshness ≤200 мс, gaps ≤500 мс (V9: max 268 мс), reset обробляється без «старих» повідомлень.
-- Дедлайни permission виконано, original permission не розширено.
-- Нуль vision egress: 0 у журналі interlock і 0 `VIS*` у DataFlash.
-- 3 прогони + 1 довгий ≥200 с.
+Чинна процедура і критерії: [AMD64_R1_E4_DECISION_UK.md](AMD64_R1_E4_DECISION_UK.md). Маршрут `CaptureOnlyRoute`, точка входу `run_e4_r1.py`, критерії E4.1–E4.14, серія 3×60 с + 1×240 с.
 
 ### Е5 · DISARMED vision ingress / fusion (окремий допуск після Е4)
 
-Маршрут: `launch_phase1.py --simulation-disarmed-vision` на тому ж AMD64-R1.
+Чинна процедура і критерії: [AMD64_R1_E5_DECISION_UK.md](AMD64_R1_E5_DECISION_UK.md). Маршрут `--simulation-disarmed-vision` під маніфестом R1, точка входу `run_e5_r1.py`, критерії E5.1–E5.14. Пороги взято з попередньої пропозиції: innovations < 1 у ≥99 %, відновлення ≤5 с, GT RMS ≤0,3 м і max ≤0,5 м за 120 с. ARM, mode і політ — поза Е5.
 
-- Позитивний контроль свідка: VISP/VISV > 0. Це заразом підтверджує чутливість E1.7 на цій прошивці.
-- EKF3 використовує ExternalNav: `MSG` «using external nav data» і XKFS/джерело `EK3_SRC1_*=6` активне.
-- Innovations: тест-ратіо XKF3/XKF4 для vision < 1,0 у ≥99 % вибірок, без EKF failsafe.
-- Dropout 2 с: EKF фіксує втрату, після відновлення fusion повертається за ≤5 с. Reset counter обробляється.
-- Нерухомий DISARMED: горизонтальна похибка відносно GT Gazebo, синхронізованої через applied mapping, RMS ≤0,3 м, max ≤0,5 м за 120 с.
-- ARM, mode, політ — поза Е5.
+## 5. Код для Е3–Е5
 
-Числові пороги Е5 — моя пропозиція для старту. Власник допуску може їх змінити до погодження Е5.
-
-## 5. Код для Е3/Е4
-
-`ClockOnlyRoute` реалізовано в `integration/clock_only_route.py` разом із clock-only режимом `phase1_transport.py`. Деталі: [AMD64_R1_E3_DECISION_UK.md](AMD64_R1_E3_DECISION_UK.md). Для Е4 (capture-only) потрібен окремий маршрут з VIO і тим самим interlock.
+`ClockOnlyRoute` реалізовано в `integration/clock_only_route.py` разом із clock-only режимом `phase1_transport.py`. Деталі: [AMD64_R1_E3_DECISION_UK.md](AMD64_R1_E3_DECISION_UK.md). Для Е4 — `CaptureOnlyRoute` (`integration/capture_only_route.py`, опція `--capture-only-permit`), деталі: [AMD64_R1_E4_DECISION_UK.md](AMD64_R1_E4_DECISION_UK.md). Е5 використовує наявний simulation-vision маршрут, деталі: [AMD64_R1_E5_DECISION_UK.md](AMD64_R1_E5_DECISION_UK.md).
 
 ## 6. Умови допуску та ролі
 

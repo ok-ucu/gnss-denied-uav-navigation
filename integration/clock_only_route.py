@@ -24,10 +24,10 @@ def _sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def validate_permit(permit, identity, firmware_digest):
+def validate_permit(permit, identity, firmware_digest, scope=SCOPE):
     """Pure check of the permit against the run identity and copied firmware."""
     problems = []
-    if permit.get('scope') != SCOPE:
+    if permit.get('scope') != scope:
         problems.append('scope')
     if permit.get('run_id') != identity.get('run_id'):
         problems.append('run_id')
@@ -45,7 +45,7 @@ def validate_permit(permit, identity, firmware_digest):
     if not str(permit.get('fcu_pid1_starttime', '')).isdigit():
         problems.append('fcu pid1 starttime')
     if problems:
-        raise ValueError('Clock-only permit rejected: ' + ', '.join(problems))
+        raise ValueError('%s permit rejected: %s' % ('Clock-only' if scope == SCOPE else scope, ', '.join(problems)))
     return digest
 
 
