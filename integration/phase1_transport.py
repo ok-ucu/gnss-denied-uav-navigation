@@ -240,10 +240,10 @@ def main():
     enc=wire.MAVLink(None,srcSystem=255,srcComponent=191)
     flight_requests=[];last_flight_request=0;last_home_request=0;current_fusion_ready=False
     if a.simulation_flight_plan is not None:
-        from simulation_flight import load_plan,FlightController,FlightHeartbeatGuard,LIMITS,verify_current_attestation,read_json
-        load_plan(a.simulation_flight_plan,simulation)
+        from simulation_flight import load_plan,FlightController,FlightHeartbeatGuard,verify_current_attestation,read_json,scenario_parameters
+        limits,dropout=scenario_parameters(load_plan(a.simulation_flight_plan,simulation))
         allowed={176:[1,4,0,0,0,0,0],400:[1,0,0,0,0,0,0],
-                 22:[0,0,0,0,0,0,LIMITS['target_alt_m']],21:[0]*7,
+                 22:[0,0,0,0,0,0,limits['target_alt_m']],21:[0]*7,
                  401:[0]*7,179:[1,0,0,0,0,0,0]}
         def flight_command(command,params):
             if command not in allowed or params!=allowed[command]:
@@ -253,7 +253,8 @@ def main():
             if tcp.send(packet)!=len(packet):raise OSError('Partial flight command enqueue; STOP required')
             stats['simulation_flight_commands_sent']=stats.get('simulation_flight_commands_sent',0)+1
             log('flight',event='simulation_command_sent',command=command,params=params)
-        flight=FlightController(wire,time.monotonic_ns(),flight_command,lambda **row:log('flight',**row),global_origin=simulation.permit['origin'])
+        flight=FlightController(wire,time.monotonic_ns(),flight_command,lambda **row:log('flight',**row),
+                                global_origin=simulation.permit['origin'],limits=limits,dropout=dropout)
         simulation.heartbeat=FlightHeartbeatGuard(1,1,time.monotonic())
         flight_requests=[1,32,33,193,245]
     sent={};witness=[];offset=0;last_ping=0;watermark=None;started=time.monotonic()
@@ -512,7 +513,11 @@ def main():
                         if valid and ex and wire_checked>ex['meta']['allowed_host_deadline_ns']:
                             reason='permission expired at final wire boundary';block(reason);valid=False
                         forwarded=False
-                        if simulation is not None and valid:
+                        if valid and flight is not None and flight.withhold(time.monotonic_ns()):
+                            # Planned F1 dropout: a validated packet is dropped, never queued.
+                            reason='withheld_by_dropout_plan';simulation.last_send=None
+                            stats['vision_withheld_by_plan']=stats.get('vision_withheld_by_plan',0)+1
+                        elif simulation is not None and valid:
                             before_writes=simulation.writes
                             try:
                                 forwarded=simulation.forward(msg,ex,gate,last_odom[0],tcp.send)
@@ -527,6 +532,9 @@ def main():
                             clock=clock_at_boundary,
                             forwarded_to_fcu=forwarded,global_forwarding_enabled=False,
                             simulation_send=None if simulation is None else simulation.last_send)
+                        if forwarded and ex and flight is not None:
+                            ex.setdefault('forwarded_seen',set()).add(kind)
+                            if len(ex['forwarded_seen'])==2:flight.last_delivered=time.monotonic_ns()
                         if valid and ex:
                             ex['valid_seen'].add(kind)
                             if len(ex['valid_seen'])==2:
@@ -543,7 +551,7 @@ def main():
                         log('flight',event='current_DataFlash_fusion_witness_verified')
                 vision_valid=(not initial_allowed and not simulation.failure and not gate.durable.state['blocked']
                     and flight.last_pair is not None and 0<=now-flight.last_pair<=500_000_000 and gate.watchdog(now))
-                if simulation.failure:flight.emergency(simulation.failure,now)
+                if simulation.failure:flight.interlock_closed(simulation.failure,now)
                 parameter_fresh=all(parameter_times.get(k,-1)>=flight.since for k in (*EXPECTED,'ARMING_CHECK','SERIAL0_PROTOCOL'))
                 flight.tick(now,parameter_values,origin_confirmed,vision_valid and current_fusion_ready,parameters_fresh=parameter_fresh)
                 if flight.state=='GUIDED' and flight_param_epoch!=flight.since:
@@ -616,7 +624,8 @@ def main():
             with (out/'simulation_result.json').open('x') as f:
                 json.dump(dict(scope='SIMULATION flight vision ingress' if flight is not None else 'DISARMED Gazebo/SITL ONLY',vision_socket_writes=simulation.writes,
                     failure=simulation.failure,origin_confirmed=origin_confirmed,
-                    complete_forwarded_pairs=sum(len(e['valid_seen'])==2 for e in expected.values()),
+                    complete_forwarded_pairs=sum(len(e.get('forwarded_seen',set()) if flight is not None else e['valid_seen'])==2
+                                               for e in expected.values()),
                     fcu_reception_and_fusion='NOT VERIFIED: inspect DataFlash VISP/VISV/XKF logs',
                     execution_allowed=False,forwarding_enabled=False),f,indent=2)
         if flight is not None:
@@ -624,6 +633,8 @@ def main():
                 json.dump(dict(status=flight.result if flight.done else 'INCOMPLETE',state=flight.state,
                     reason=flight.failure,armed_seen=flight.armed_seen,deadline_host_ns=flight.deadline,
                     landed_disarmed_confirmed=flight.done and flight.state=='DONE',
+                    vision_withheld_by_plan=stats.get('vision_withheld_by_plan',0),dropout_events=sorted(flight.dropout_marks),
+                    land_vision_loss=flight.land_vision_loss,
                     scope='SIMULATION ONLY; runtime telemetry result, not Phase1 flight GO',
                     execution_allowed=False,forwarding_enabled=False),f,indent=2)
     if flight is not None and (not flight.done or flight.result!='PASS'):
