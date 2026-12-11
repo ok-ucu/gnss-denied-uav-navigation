@@ -86,7 +86,11 @@ def main():
     p.add_argument('--simulation-flight-plan',type=Path,help='SEPARATE approval: bounded simulation TAKEOFF/HOVER/LAND; requires fusion proof and simulation permit')
     p.add_argument('--clock-only-permit',type=Path,help='AMD64-R1 E3: clock admission for the live-attested firmware; NO vision route')
     p.add_argument('--anchor-start-offset',type=int,help='Clock-only: start reading applied.csv at this line boundary (fresh anchors after reset)')
+    p.add_argument('--capture-only-permit',type=Path,help='AMD64-R1 E4: capture for the live-attested firmware; vision is checked on the wire, NEVER forwarded')
     a=p.parse_args()
+    if a.capture_only_permit is not None and (a.simulation_vision_permit is not None or a.simulation_flight_plan is not None
+            or a.clock_only_permit is not None or a.initialize_capture_reference is not None or a.fault_file is not None):
+        p.error('Capture-only route excludes vision forwarding, flight, clock-only, capture reference initialization and fault injection')
     if a.clock_only_permit is not None and (a.simulation_vision_permit is not None or a.simulation_flight_plan is not None
             or a.initialize_capture_reference is not None or a.fault_file is not None):
         p.error('Clock-only route excludes vision, flight, capture authorization and fault injection')
@@ -111,13 +115,17 @@ def main():
     if a.clock_only_permit is not None:
         from clock_only_route import ClockOnlyRoute
         clock_route=ClockOnlyRoute(a.run,a.clock_only_permit)
-    route=simulation if simulation is not None else clock_route
+    capture_route=None
+    if a.capture_only_permit is not None:
+        from capture_only_route import CaptureOnlyRoute
+        capture_route=CaptureOnlyRoute(a.run,a.capture_only_permit)
+    route=simulation if simulation is not None else clock_route if clock_route is not None else capture_route
     # New preparation binds the exact copied firmware. Historical runs keep
     # their legacy path; neither path admits an unknown hash to the mapper.
     digest=prepared_firmware_digest(a.run,identity,route)
     mapping=AppliedClockMapping(identity['clock_epoch'],digest,simulation_route=route)
     state_directory=Path(os.environ.get('PHASE1_GUARD_STATE_DIR',str(a.run/'state')))
-    state_path=state_directory/('capture_reference.json' if route is None else
+    state_path=state_directory/('capture_reference.json' if route is None or route is capture_route else
                                 'simulation_reference.json' if simulation is not None else 'clock_only_reference.json')
     gate=NavigationLifecycle(state_path,mapping)
     egress=VisionEgress(state_path)

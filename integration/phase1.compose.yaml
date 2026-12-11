@@ -29,7 +29,10 @@ services:
     network_mode: service:physics
     depends_on: [physics]
     user: root
-    cpus: .2
+    # SITL --model JSON runs in lockstep with physics: every quota stall of the FCU stops
+    # the Gazebo step. At .2 CPU AMD64-R1 E4/E5 rehearsals saw 18-39 throttles of ~85 ms
+    # and physics steps of 164-198 ms (camera frame gaps >500 ms). One CPU removes them.
+    cpus: 1.0
     mem_limit: 512m
     volumes: *mounts
     environment:
