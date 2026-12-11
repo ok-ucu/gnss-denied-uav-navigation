@@ -60,6 +60,18 @@ bash integration/e1_gate/run_e1_e2_series.sh --date 20261210 \
 
 Серія зупиняється на першому ненульовому коді виходу і сама нічого не повторює. Для повтору задайте новий `--suffix`. Щоб запустити лише один етап: `--only e1` або `--only e2`.
 
+### Мережі Docker
+
+Кожен прогін гейта (E1–E5) створює власну мережу `gnss-gpu-<run-id>` або `gnss-p1-integrated-<run-id>`, і гейти її не видаляють. Після кількох десятків прогонів Docker вичерпує пул адрес, і наступний прогін не стартує: `all predefined address pools have been fully subnetted` у `evidence/source-up.stderr.txt` (так сталося з `20261211-e2dlong`). Перед стартом серія сама перевіряє, що Docker може створити потрібну кількість мереж (`gate_networks.py --check-capacity`), і зупиняється на preflight, якщо ні.
+
+```bash
+python3 -B integration/e1_gate/gate_networks.py            # список: що можна видалити, що ні
+python3 -B integration/e1_gate/gate_networks.py --prune    # видалити мережі гейтів без працюючих контейнерів
+python3 -B integration/e1_gate/gate_networks.py --check-capacity 4   # перед серією E3/E4 (4 прогони)
+```
+
+`--prune` видаляє лише мережі з іменами гейтів, до яких не підключено жодного працюючого контейнера, і спершу записує їхній `docker network inspect` у `integration/linux_gpu_runs/network-prune/<UTC>.json`. Мережі інших проєктів, контейнери, образи й томи не змінюються. Докази прогонів лишаються в `integration/linux_gpu_runs/`.
+
 ## Як зупиняється
 
 Вручну нічого зупиняти не треба. Після перевірок гейт робить так:
@@ -80,6 +92,15 @@ python3 -B integration/e1_gate/sitl_stop.py --run-dir integration/linux_gpu_runs
 
 Такий прогін повторити з новим ID.
 
+## Поради оператору (з досвіду приймання 10–11.12.2026)
+
+- **zsh і коментарі.** У zsh рядок `# …` у вставленому блоці команд не є коментарем, і команда падає (`fatal: ambiguous argument '#'`). Один раз виконайте `setopt interactivecomments` або вставляйте команди без коментарів.
+- **Worktree і `main`.** Якщо `main` відкрита в іншому worktree, `git switch main` не спрацює. Ставайте на свіжий `main` так: `git fetch origin && git switch --detach origin/main`.
+- **Логи — поза репозиторієм.** Лог перебудови чи будь-який інший файл у корені репозиторію робить дерево «брудним», і наступний гейт зупиниться на `working tree not clean`. Пишіть логи в `~` (наприклад, `tee ~/rebuild-physics-<id>.log`).
+- **Повтори — з новими ID.** Гейти не перезаписують каталоги прогонів. Для повторної серії беріть новий `--suffix` (E1/E2) або новий `--run-id` (E3–E5), навіть якщо дата та сама.
+- **Гейти потребують закоміченого дерева.** Щоб перевірити зміну до push, зробіть локальний коміт в окремій гілці; push і PR — лише після PASS. Після злиття переконайтеся, що вміст `main` збігається з перевіреним комітом: `git diff <перевірений коміт> <коміт злиття> --stat` має бути порожнім.
+- **Мережі Docker.** Прибирайте їх інструментом `gate_networks.py --prune` (див. «Мережі Docker»). `docker network prune` видаляє **всі** невикористані мережі, зокрема мережі інших проєктів на цій машині.
+
 ## Як читати підсумок
 
 Норма для кожного прогону:
@@ -94,3 +115,4 @@ python3 -B integration/e1_gate/sitl_stop.py --run-dir integration/linux_gpu_runs
 | `coverage=NOT TESTED` | журнал не дійшов до кінця перевірок | `drain_error` у `SITL_STOP.json`; часто це зупинена physics |
 | `parsed=FAIL` | у BIN пропущені байти або обрізаний запис | зберегти прогін, повідомити розробникам |
 | `drops` > 0 | реальна втрата записів DataFlash | FAIL за критерієм, повідомити розробникам |
+| `PREFLIGHT: Docker cannot create N networks` або `all predefined address pools have been fully subnetted` | вичерпано пул мереж Docker | `gate_networks.py --prune`, потім повторити з новим `--suffix` |
