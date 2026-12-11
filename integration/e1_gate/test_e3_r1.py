@@ -147,6 +147,50 @@ class ClockCriteriaTests(unittest.TestCase):
             self.assertEqual(e3.line_boundary(path), 0)
 
 
+class SampleWindowTests(unittest.TestCase):
+    """The main-window TCP snapshots stay inside the transport's own FCU link (rog 2026-12-11: the
+    sixth snapshot at hold_s fell between the main and reset transports and saw 5760 empty)."""
+
+    class Child:
+        def __init__(self, clock, exits_at):
+            self.clock, self.exits_at = clock, exits_at
+
+        def poll(self):
+            return 0 if self.clock.now >= self.exits_at else None
+
+    class Clock:
+        now = 0.0
+
+        def __call__(self):
+            return self.now
+
+        def sleep(self, seconds):
+            self.now += seconds
+
+    def sample(self, hold_s, exits_at, start=0.0):
+        clock = self.Clock()
+        clock.now = start
+        child = self.Child(clock, start + exits_at)
+        times = []
+        taken = e3.sample_window(child, hold_s, lambda i: times.append((i, clock.now)) or {5760: 1},
+                                 clock=clock, sleep=clock.sleep)
+        return taken, times
+
+    def test_no_sample_at_or_near_the_end_of_the_window(self):
+        for hold_s, expected in ((60, 5), (240, 23)):
+            with self.subTest(hold_s=hold_s):
+                # The transport is still alive at hold_s (it starts after the deadline is set).
+                taken, times = self.sample(hold_s, hold_s + 1, start=1000.0)
+                self.assertEqual(len(taken), expected)
+                self.assertEqual([i for i, _ in times], list(range(1, expected + 1)))
+                self.assertTrue(all(t <= 1000.0 + hold_s - e3.SOCKET_MARGIN_S for _, t in times))
+
+    def test_early_transport_exit_stops_sampling(self):
+        taken, times = self.sample(60, 25)
+        self.assertEqual([t for _, t in times], [10.0, 20.0])
+        self.assertEqual(self.sample(60, 0)[0], [])
+
+
 class DrainAndBindingTests(unittest.TestCase):
     """F-1: E3 binds SITL_STOP.json to its own FCU; F-2: no log drain after a protective failure."""
     CLEAN = {'E3.3_fcu_live_identity': 'PASS', 'E3.4_overlay_runtime_identity': 'PASS'}

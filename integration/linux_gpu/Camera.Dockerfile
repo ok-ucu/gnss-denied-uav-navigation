@@ -42,6 +42,29 @@ check(patched, 'false')
 path.write_text(patched)
 print('Phase 1 sun cast_shadows=false; replacements=1; '+str(path))
 NO_SHADOWS
+# Phase 1 E3 reset: a world reset rewinds simTime, but the pinned ArduPilotPlugin::Reset keeps
+# lastControllerUpdateTime, so PreUpdate/PostUpdate skip the servo/JSON exchange until simTime
+# passes the pre-reset value and SITL stalls ("No JSON sensor message received").
+RUN python3 - <<'PLUGIN_RESET'
+from pathlib import Path
+
+path = Path('/opt/ardupilot_gazebo/src/ArduPilotPlugin.cc')
+source = path.read_text()
+old = ('void gz::sim::systems::ArduPilotPlugin::Reset(const UpdateInfo &/*_info*/,\n'
+       '                                              EntityComponentManager &_ecm)\n'
+       '{\n')
+new = ('void gz::sim::systems::ArduPilotPlugin::Reset(const UpdateInfo &_info,\n'
+       '                                              EntityComponentManager &_ecm)\n'
+       '{\n'
+       '  {\n'
+       '    std::lock_guard<std::mutex> lock(this->dataPtr->mutex);\n'
+       '    this->dataPtr->lastControllerUpdateTime = _info.simTime;\n'
+       '  }\n')
+if source.count(old) != 1 or source.count('ArduPilotPlugin::Reset(') != 1:
+    raise RuntimeError('Expected exactly one unpatched ArduPilotPlugin::Reset')
+path.write_text(source.replace(old, new, 1))
+print('Phase 1 plugin reset restarts lastControllerUpdateTime; replacements=1; '+str(path))
+PLUGIN_RESET
 RUN . /opt/ros/jazzy/setup.sh && \
     cmake -S /opt/ardupilot_gazebo -B /opt/ardupilot_gazebo/build -DCMAKE_BUILD_TYPE=Release && \
     cmake --build /opt/ardupilot_gazebo/build --parallel 2
