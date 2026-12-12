@@ -225,6 +225,38 @@ class ViewerTests(unittest.TestCase):
         self.assertIn('integration/linux_gpu/flight_viewer.config', (self.root/'SOURCE_FILES.txt').read_text())
 
 
+class ReplayTests(unittest.TestCase):
+    def test_track_window_and_resample(self):
+        import json, tempfile
+        import replay_flight as r
+        rows = []
+        for i in range(400):  # 40 s at 10 Hz: 10 s ground, 20 s A->B at 5 m, 10 s ground at B
+            t = i*.1
+            north = 0. if t < 10 else min(8., (t-10)*.5) if t < 30 else 8.
+            z = 0. if t < 10 or t >= 30 else 5.
+            rows.append(dict(t=t, poses=[dict(name='gimbal', p=[0, 0, 0], q=[0, 0, 0, 1]),
+                                         dict(name='iris_with_gimbal', p=[0., north, z], q=[0, 0, 0, 1])]))
+        rows.append(dict(rows[-1]))  # duplicate time is dropped
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d)/'poses.jsonl'
+            path.write_text(''.join(json.dumps(x)+'\n' for x in rows))
+            track = r.track(path)
+        self.assertEqual(len(track), 400)
+        start, end = r.flight_window(track)
+        self.assertAlmostEqual(start, 5.0, places=6); self.assertAlmostEqual(end, 34.9, places=6)
+        frames = r.resample(track, start, end, 30.)
+        self.assertEqual(frames[0][1], (0., 0., 0.))
+        self.assertTrue(any(f[1][2] == 5. for f in frames))
+        self.assertEqual(frames[-1][1][1], 8.)
+        self.assertTrue(all(b[0] > a[0] for a, b in zip(frames, frames[1:])))
+
+    def test_replay_is_offline_and_read_only(self):
+        script = (Path(phase1_transport.__file__).resolve().parent/'replay_flight.sh').read_text()
+        self.assertIn('--network none', script)
+        self.assertIn('"$RUNDIR":/run/integration:ro', script)
+        self.assertNotIn('--execute', script)
+
+
 class RouteAnalysisTests(unittest.TestCase):
     track = [(1_000_000 + i*100_000, i*.08, 0.0) for i in range(101)]  # GT 0 -> 8 m north
 

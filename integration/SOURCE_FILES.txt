@@ -111,6 +111,8 @@ integration/preflight_ekf3.py
 integration/probe_live_vio_preflight.py
 integration/probe_patched_timesync.py
 integration/profile_navigation_path.py
+integration/replay_flight.py
+integration/replay_flight.sh
 integration/reports/RENDERING_20261111.md
 integration/reports/VIO_BACKLOG_20261117.md
 integration/reports/VIO_ISOLATION_20261113.md
