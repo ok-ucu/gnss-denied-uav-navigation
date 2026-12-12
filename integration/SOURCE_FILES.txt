@@ -34,6 +34,7 @@ integration/e1_gate/dataflash.py
 integration/ekf3_dry_run.parm
 integration/fcu_receipt_guard.py
 integration/flight_monitor.py
+integration/gpx_route.py
 integration/heartbeat_fault_proxy.py
 integration/heartbeat_test_evidence.py
 integration/heartbeat_test_owner.py
@@ -144,6 +145,7 @@ integration/tests/test_fault_storage.py
 integration/tests/test_fcu_receipt_guard.py
 integration/tests/test_flight_f1.py
 integration/tests/test_flight_route.py
+integration/tests/test_flight_track.py
 integration/tests/test_heartbeat_e2e.py
 integration/tests/test_heartbeat_evidence.py
 integration/tests/test_heartbeat_fault_proxy.py
