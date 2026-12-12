@@ -1,12 +1,17 @@
 """Dedicated ROS IMU executor plus independent native IMU witness. No output VIO."""
 from collections import deque
+import json
 import os
+import queue
 import signal
 import subprocess
 import threading
 import time
 from stage_timing import sample,stage,mark,critical_stage,trace_span,FrameQueueLock
 from isolated_imu import QUEUE_BATCHES, FLUSH_TARGET_S
+
+
+STREAMED = ('imu', 'native_imu', 'poses', 'clocks')
 
 
 def frame_record(frame):
@@ -18,6 +23,56 @@ def frame_record(frame):
     return tuple(frame[1:])
 
 
+class RecordSink:
+    """Streams every appended record to a JSONL file from a background thread.
+
+    The capture keeps only a short window in memory; the evidence file holds the
+    whole run and needs no end-of-run export burst. Records must not be mutated
+    after append (callers build them completely first). put() never blocks or
+    serializes on the caller's (time-critical) thread.
+    """
+    def __init__(self, path, period_s=.2):
+        self.path = path; self.period = period_s
+        self.queue = queue.SimpleQueue(); self.written = 0; self.error = None
+        self.file = open(path, 'x'); self.stop = threading.Event()
+        self.thread = threading.Thread(target=self._run, name='record-sink:'+str(path), daemon=True)
+        self.thread.start()
+
+    def put(self, item):
+        self.queue.put(item)
+
+    def _drain(self):
+        lines = []
+        while True:
+            try:
+                lines.append(json.dumps(self.queue.get_nowait())+'\n')
+            except queue.Empty:
+                break
+        if lines:
+            self.file.write(''.join(lines)); self.written += len(lines)
+
+    def _run(self):
+        try:
+            while not self.stop.wait(self.period):
+                self._drain()
+            self._drain()
+        except Exception as exc:  # reported by close(); the run's evidence is then incomplete
+            self.error = exc
+
+    def close(self):
+        """Write everything queued, close the file; raise if the sink failed."""
+        self.stop.set(); self.thread.join()
+        if self.error is None:
+            try:
+                self._drain()
+            except Exception as exc:
+                self.error = exc
+        self.file.close()
+        if self.error is not None:
+            raise RuntimeError('evidence sink %s failed: %s' % (self.path, self.error))
+        return self.written
+
+
 class BoundedRecords:
     """Bounded record buffer with absolute indices (base = index of items[0]).
 
@@ -27,7 +82,7 @@ class BoundedRecords:
     returns an index <= the evicted record's, i.e. it was not yet consumed.
     consumer() returns None when no record is needed (warmup, reset).
     """
-    def __init__(self, capacity, label=None, rolling=False):
+    def __init__(self, capacity, label=None, rolling=False, sink=None):
         if capacity <= 0:
             raise ValueError('capacity must be positive')
         self.items = deque(maxlen=capacity)
@@ -39,6 +94,7 @@ class BoundedRecords:
         self.lock = threading.Lock()
         self.label=label
         self.check_health = None
+        self.sink = sink
 
     def append(self, item):
         with self.lock:
@@ -50,6 +106,8 @@ class BoundedRecords:
                     self.dropped += 1
                 self.base += 1
             self.items.append(item)
+            if self.sink is not None:
+                self.sink.put(item)
 
     def window(self):
         """(base, records): one consistent copy with the absolute index of its first record."""
@@ -145,10 +203,16 @@ def capture(camera, imu_topic, duration, output_dir, frame_handler=None, tick_ha
     from gz.msgs10.imu_pb2 import IMU
     from vio_ros_source import RosFrameSource
     cv2.setNumThreads(1)
-    # Rolling windows (~120 s at 1 kHz): old records are evicted, so a run is not
-    # limited by capacity; only an unconsumed IMU record lost is an overflow.
-    buffers = {key: BoundedRecords(size,key,rolling=True) for key, size in
-               [('imu',120000),('native_imu',120000),('poses',20000),('clocks',120000),('frames',1500)]}
+    # Rolling windows: old records are evicted, so a run is not limited by capacity;
+    # only an unconsumed IMU record lost is an overflow. Consumers read only the tail
+    # (IMU from the last consumed index, the latest clock, a pose <= 0.05 s old), so
+    # ~10 s at 1 kHz is ample. Every record is streamed to <key>.jsonl as it arrives:
+    # the files hold the whole run, memory stays flat and no export burst follows.
+    # (Was 120 s in memory and an end-of-run export: ~1.5 GB and ~170 MB written at
+    # the end of a 300 s run, which starved the shared physics container.)
+    sinks = {key: RecordSink(output_dir/(key+'.jsonl')) for key in STREAMED}
+    buffers = {key: BoundedRecords(size,key,rolling=True,sink=sinks.get(key)) for key, size in
+               [('imu',10000),('native_imu',10000),('poses',10000),('clocks',10000),('frames',1500)]}
     buffers['imu'].consumer=imu_consumer
     dedicated_topic='/integration/vio_imu'
     bridge_config=output_dir/'sensor_bridge.yaml'
@@ -276,10 +340,10 @@ def capture(camera, imu_topic, duration, output_dir, frame_handler=None, tick_ha
              'arrival_monotonic_s':start,'frame':msg.header.frame_id,
              'f':vec(msg.linear_acceleration),'gyro':vec(msg.angular_velocity),'q':q(msg.orientation)}
         row['callback_build_s']=time.monotonic()-start
-        buffers['imu'].append(row)
-        if profile:
+        if profile:  # complete the record before append: the sink serializes it asynchronously
             row.update(callback_end_host_ns=time.monotonic_ns(),callback_thread_cpu_ns=time.thread_time_ns()-cpu_start,
                        receipt_thread_id=threading.get_native_id())
+        buffers['imu'].append(row)
     def clock_cb(msg):
         buffers['clocks'].append({'t':msg.clock.sec+msg.clock.nanosec*1e-9,
                                   'arrival_monotonic_s':time.monotonic()})
@@ -373,14 +437,20 @@ def capture(camera, imu_topic, duration, output_dir, frame_handler=None, tick_ha
         if receiver:receiver.destroy_node()
         if source:source.close()
         stop_sensor_bridge(bridge,probe_owned=probe_owned_bridge);bridge_log.close()
+        streamed={};sink_error=None
+        for key,sink in sinks.items():  # producers have stopped: flush the whole-run evidence
+            try:
+                streamed[key]=sink.close()
+            except RuntimeError as exc:
+                sink_error=sink_error or exc
         if shutdown_error is not None:
-            import json
             with (output_dir/'isolated_shutdown_error.txt').open('x') as error:
                 error.write(str(shutdown_error)+'\n')
                 # diagnostics() never blocks: keep the first fault and exit status.
                 error.write(json.dumps(dict(isolated.diagnostics(),worker_fault=isolated.fault.is_set()),default=str)+'\n')
             raise shutdown_error
-    import json
+        if sink_error is not None:
+            raise sink_error
     (output_dir/'process_load.json').write_text(json.dumps(load_records,indent=2)+'\n')
     if profile:
         for name,buffer in [('ros_camera',camera_records),('native_camera',native_camera_records)]:
@@ -389,6 +459,7 @@ def capture(camera, imu_topic, duration, output_dir, frame_handler=None, tick_ha
     result={name:buffer.snapshot() for name,buffer in buffers.items()}
     result['buffer_overflows']={name:buffer.dropped for name,buffer in buffers.items()}
     result['buffer_evicted']={name:buffer.evicted for name,buffer in buffers.items()}
+    result['streamed_rows']=streamed
     result['qos']={'depth':4096,'reliability':'RELIABLE','publisher_endpoints':endpoints,'imu_topic':dedicated_topic,'publisher_queue':4096,'subscriber_queue':4096,'executor':'dedicated IMU+clock, separate from image conversion'}
     result['qos']['isolated_imu_process']=isolated_imu
     result['camera_slot']=dict(policy='latest-only (older frames superseded)',superseded=slot.superseded,

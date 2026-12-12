@@ -47,10 +47,10 @@
       },
       {
         "path": "/run/integration/artifacts/externalnav.parm",
-        "sha256": "750208a4362dcf9776e7c91a4b4888abbe3187586311b24d8f9c42e3ba305bac"
+        "sha256": "3bc4e27d689668b898fe380017320647172ae29118f6b9af5797515ed0dc56b5"
       }
     ],
-    "template_sha256": "851555c655e3b4a84ad2c26309667fccaa01e993e487b40e648e33e5ea4ac58a",
+    "template_sha256": "87d796ae3f26c236db04ff4e76291da1f840b128d8f722e292edb81dac803917",
     "required_applied_file_index": 2
   },
   "world": {

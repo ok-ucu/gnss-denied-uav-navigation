@@ -204,7 +204,9 @@ MAVROS still reaches FCU through the transport boundary, never directly.
 
 Prerequisites: a successful **closed live-camera DISARMED fusion run of this
 source revision**, matching native build/candidate and pinned VIO export; Linux
-NVIDIA renderer/mount verification; `pymavlink` on the Linux host for BIN decoding.
+NVIDIA renderer/mount verification. BIN decoding uses the repository reader
+`e1_gate/dataflash.py` (no host `pymavlink`). AMD64-R1 F1 scenarios (dropout, VIO
+loss, live GT monitor): [AMD64_R1_F1_SAFETY_UK.md](AMD64_R1_F1_SAFETY_UK.md).
 Static synthetic fusion, capture-only success or a handwritten PASS report cannot
 substitute. The host re-decodes the raw BIN; transport verifies the approved host
 attestation, evidence hashes and semantic checks. This assumes a trusted host
@@ -217,7 +219,6 @@ set -euo pipefail
 : "${P1_BASELINE:?closed DISARMED run under integration/phase1_runs}"
 : "${P1_BUILD:?matching native exports under integration/linux_gpu_runs}"
 : "${P1_VIO:?existing pinned export under integration/linux_gpu_runs}"
-python3 -c 'import pymavlink; print(pymavlink.__version__)'
 python3 -B integration/simulation_flight.py \
   --run "$P1_BASELINE" --bin "$P1_BASELINE/state/fcu/logs/00000001.BIN"
 flight_args=(--run-id 20261117-flight01 \

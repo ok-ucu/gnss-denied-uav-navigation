@@ -14,7 +14,8 @@ import time
 from launch_phase1 import validate_run_id, validate_vio_dir
 from runtime_candidate import ROOT, load_candidate, sha
 from simulation_vision import prepare_permit, origin_values
-from simulation_flight import verify_proof, decode_dataflash, current_fusion_attestation, SCOPE, LIMITS
+from simulation_flight import verify_proof, decode_dataflash, current_fusion_attestation, SCOPE, PROFILES, SCENARIOS, GT_ABORT_MAX_M, scenario_parameters
+from flight_monitor import FlightMonitor
 
 
 def main():
@@ -28,7 +29,22 @@ def main():
     p.add_argument('--tolerate-single-rejection',action='store_true',
                    help='Opt-in (audit C2), SAFETY OWNER APPROVAL REQUIRED: passed to run_vio_stream.py; '
                         'recorded in evidence/flight-source/configuration.json')
+    p.add_argument('--profile',choices=sorted(PROFILES),default='baseline',help='Limits profile; F1 scenarios need f1')
+    p.add_argument('--scenario',choices=SCENARIOS,default='nominal',
+                   help='dropout: planned 2 s FCU-side vision gap in HOVER; loss: host stops VIO in HOVER, expect LAND')
+    p.add_argument('--dropout-after-hover-s',type=float,default=20.0)
+    p.add_argument('--dropout-s',type=float,default=2.0)
+    p.add_argument('--loss-after-hover-s',type=float,default=20.0)
+    p.add_argument('--gt-abort-m',type=float,default=GT_ABORT_MAX_M,help='Live |VIO-GT| abort (host stops VIO -> LAND); <= 2 m')
     a=p.parse_args()
+    scenario=dict(profile=a.profile,scenario=a.scenario,gt_abort_m=a.gt_abort_m,
+        vision_dropout=dict(after_hover_s=a.dropout_after_hover_s,duration_s=a.dropout_s) if a.scenario=='dropout' else None,
+        vio_loss_after_hover_s=a.loss_after_hover_s if a.scenario=='loss' else None)
+    limits,_=scenario_parameters(scenario)
+    # User decision 2026-12-11: F1 flights tolerate ONE image-quality rejection (audit C2);
+    # near the ground at takeoff one rejected frame plus readiness hysteresis hit the 500 ms watchdog.
+    tolerate=a.tolerate_single_rejection or a.profile=='f1'
+    total=limits['total_s']
     baseline,permit=verify_proof(a.fusion_proof)
     candidate=load_candidate(a.runtime_candidate);vio=validate_vio_dir(a.vio_dir)
     origin=list(map(float,a.origin.split(',')))
@@ -45,7 +61,7 @@ def main():
     names={k:'gnss-p1-'+k+'-'+a.run_id for k in ('physics','fcu','vio','transport')}
     compose=['docker','compose','--env-file',str(run/'compose.env'),'-f',str(ROOT/'phase1.compose.yaml'),
              '-f',str(ROOT/'linux_gpu/phase1.gpu.nvidia.yaml')]
-    owned=None;children=[];handles=[];fixture=False;errors=[];safe_landed=False
+    owned=None;children=[];handles=[];fixture=False;errors=[];safe_landed=False;monitor=None
     audit=(run/'evidence/flight-host.jsonl').open('x')
     ros='source /opt/ros/jazzy/setup.bash; '
     def command(args,label,timeout=15):
@@ -83,10 +99,10 @@ def main():
         current=json.loads(simpermit.read_text())
         if current['source_hashes']!=permit['source_hashes']:raise ValueError('DISARMED fusion source stack changed')
         proof=a.fusion_proof.resolve()
-        plan=dict(schema=1,scope=SCOPE,approved=True,limits=LIMITS,run_id=a.run_id,
+        plan=dict(schema=1,scope=SCOPE,approved=True,limits=limits,run_id=a.run_id,**scenario,
             reference_nonce=current['reference_nonce'],fusion_proof=str(proof.relative_to(ROOT)),
             fusion_proof_sha256=sha(proof),source_sha256=sha(ROOT/'simulation_flight.py'),
-            host_runner_sha256=sha(Path(__file__)),
+            host_runner_sha256=sha(Path(__file__)),vio_tolerate_single_rejection=tolerate,
             execution_allowed=False,forwarding_enabled=False)
         with (run/'artifacts/flight_plan.json').open('x') as f:json.dump(plan,f,allow_nan=False)
         # Integration-owned visual scene only; no sensor/physics/model change.
@@ -96,11 +112,12 @@ def main():
         camera='/world/iris_runway/model/iris_with_gimbal/model/gimbal/link/pitch_link/sensor/camera/image'
         start('flight-camera','vio',ros+'exec ros2 run ros_gz_bridge parameter_bridge '+camera+'@sensor_msgs/msg/Image[gz.msgs.Image')
         start('flight-mavros','transport',ros+'source /tmp/patch_install/setup.bash; exec /opt/ros/jazzy/lib/mavros/mavros_node --ros-args --params-file /opt/integration/phase1_capture_mavros.yaml')
-        start('flight-observer','vio',ros+'exec python3 -B /opt/integration/observe_frame_bridge.py --directory /run/integration/evidence/flight-observer --duration 145 --output-topic /integration/phase1/odometry_enu')
-        transport=start('flight-transport','transport',ros+'source /tmp/patch_install/setup.bash; exec python3 -B /opt/integration/phase1_transport.py --run /run/integration --output-name flight-transport --duration 115 --simulation-vision-permit /run/integration/artifacts/simulation_vision_permit.json --simulation-flight-plan /run/integration/artifacts/flight_plan.json')
+        start('flight-observer','vio',ros+'exec python3 -B /opt/integration/observe_frame_bridge.py --directory /run/integration/evidence/flight-observer --duration '+str(round(total+40))+' --output-topic /integration/phase1/odometry_enu')
+        transport=start('flight-transport','transport',ros+'source /tmp/patch_install/setup.bash; exec python3 -B /opt/integration/phase1_transport.py --run /run/integration --output-name flight-transport --duration '+str(round(total+10))+' --simulation-vision-permit /run/integration/artifacts/simulation_vision_permit.json --simulation-flight-plan /run/integration/artifacts/flight_plan.json')
         transport_started=time.monotonic()
-        source=start('flight-source','vio',ros+'exec python3 -B /opt/integration/run_vio_stream.py --vio-dir /opt/vio --output-dir /run/integration/evidence/flight-source --duration 110 --ground-z .001 --mount-calibration /run/integration/artifacts/mount_calibration.json --profile --async-diagnostics --reliable-camera --isolated-imu --min-odom-subscribers 2 --min-epoch-subscribers 1'
-            +(' --tolerate-single-rejection' if a.tolerate_single_rejection else ''))
+        # The PID file lets the host monitor stop exactly this VIO (loss/GT abort).
+        source=start('flight-source','vio',ros+'echo $$ > /run/integration/artifacts/flight-source.pid; exec python3 -B /opt/integration/run_vio_stream.py --vio-dir /opt/vio --output-dir /run/integration/evidence/flight-source --duration '+str(round(total+5))+' --ground-z .001 --mount-calibration /run/integration/artifacts/mount_calibration.json --profile --async-diagnostics --reliable-camera --isolated-imu --min-odom-subscribers 2 --min-epoch-subscribers 1'
+            +(' --tolerate-single-rejection' if tolerate else ''))
         source_started=time.monotonic()
         # Current-boot aiding is proven independently from the transport's wire
         # counters. No FCU commands/connections; bounded, immutable log snapshots.
@@ -129,15 +146,32 @@ def main():
                     ready=True;break
             time.sleep(.5)
         if not ready:raise RuntimeError('Current-boot live fusion NOT VERIFIED; ARM remains blocked')
-        transport.wait(timeout=max(1,120-(time.monotonic()-transport_started)))
+        def stop_vio(reason):
+            pid=int((run/'artifacts/flight-source.pid').read_text())
+            command(['docker','exec',names['vio'],'kill','-TERM',str(pid)],'flight-vio-stop.txt')
+        monitor=FlightMonitor(run,scenario,stop_vio)
+        monitor.start()
+        transport.wait(timeout=max(1,total+15-(time.monotonic()-transport_started)))
+        monitor.stop()
         result=json.loads((run/'evidence/flight-transport/flight_result.json').read_text())
         safe_landed=result.get('landed_disarmed_confirmed') is True
-        if transport.returncode or result['status']!='PASS':raise RuntimeError('Flight failed; LAND/STOP evidence retained')
-        # Allow the bounded source to finish/export normally while DISARMED.
-        source.wait(timeout=max(1,125-(time.monotonic()-source_started)))
-        if source.returncode:raise RuntimeError('Flight source export incomplete')
+        result['monitor']=monitor.summary()
+        if a.scenario=='loss':
+            # Expected outcome: the closed interlock lands at once; the flight is not PASS.
+            if (not safe_landed or monitor.errors or monitor.stopped is None or monitor.stopped['reason']!='planned VIO loss'
+                    or result.get('status')!='FAIL' or not result.get('reason')):
+                raise RuntimeError('VIO loss did not end in a confirmed LAND; evidence retained: '+json.dumps(result))
+            result['scenario_outcome']='SAFE_LAND_AFTER_VIO_LOSS'
+            source.wait(timeout=max(1,total+20-(time.monotonic()-source_started)))
+        else:
+            if transport.returncode or result['status']!='PASS' or monitor.stopped is not None or monitor.errors:
+                raise RuntimeError('Flight failed; LAND/STOP evidence retained: '+json.dumps(result))
+            # Allow the bounded source to finish/export normally while DISARMED.
+            source.wait(timeout=max(1,total+20-(time.monotonic()-source_started)))
+            if source.returncode:raise RuntimeError('Flight source export incomplete')
         print(json.dumps(result))
     finally:
+        if monitor is not None:monitor.stop()
         if fixture and safe_landed:
             try:command(['docker','exec',names['vio'],'bash','-lc',ros+'python3 -B /opt/integration/vio_ground_fixture.py remove --directory /run/integration/artifacts/flight-fixture'],'flight-fixture-remove.txt')
             except (OSError,RuntimeError,subprocess.SubprocessError) as exc:errors.append(str(exc))

@@ -1,5 +1,6 @@
 .gitignore
 integration/.gitignore
+integration/AMD64_R1_F1_SAFETY_UK.md
 integration/AMD64_TRANSPORT_READINESS.md
 integration/HANDOFF_STAGING_FILES.txt
 integration/HEARTBEAT_LOSS_TEST.md
@@ -17,6 +18,7 @@ integration/SOURCE_FILES.txt
 integration/VIO_SOURCE_PROBE.md
 integration/analyze_ekf3_fusion.py
 integration/analyze_ekf3_readiness.py
+integration/analyze_f1.py
 integration/analyze_mavros_wire.py
 integration/analyze_navigation_clocks.py
 integration/analyze_phase1_run.py
@@ -28,8 +30,10 @@ integration/analyze_vio_stability.py
 integration/ardupilot_gazebo/Dockerfile
 integration/audit_source_scope.py
 integration/build_mavros_time_patch.sh
+integration/e1_gate/dataflash.py
 integration/ekf3_dry_run.parm
 integration/fcu_receipt_guard.py
+integration/flight_monitor.py
 integration/heartbeat_fault_proxy.py
 integration/heartbeat_test_evidence.py
 integration/heartbeat_test_owner.py
@@ -128,12 +132,14 @@ integration/synthetic_heartbeat_ipc.py
 integration/tests/fixtures/mavros_timesync_replay.jsonl
 integration/tests/fixtures/mavros_timesync_replay.metadata.json
 integration/tests/heartbeat_stage2_fixture.py
+integration/tests/test_capture_streaming.py
 integration/tests/test_disarmed_stream.py
 integration/tests/test_ekf3_bench_analysis.py
 integration/tests/test_ekf3_readiness.py
 integration/tests/test_evidence_package.py
 integration/tests/test_fault_storage.py
 integration/tests/test_fcu_receipt_guard.py
+integration/tests/test_flight_f1.py
 integration/tests/test_heartbeat_e2e.py
 integration/tests/test_heartbeat_evidence.py
 integration/tests/test_heartbeat_fault_proxy.py

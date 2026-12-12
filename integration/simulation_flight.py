@@ -18,6 +18,21 @@ from linux_gpu.verified_disarmed import HeartbeatGuard,load_codec
 SCOPE='gazebo-sitl-takeoff-hover-land'
 LIMITS=dict(target_alt_m=1.0,max_alt_m=1.5,max_xy_m=0.4,hover_s=5.0,
             total_s=105.0,preflight_s=45.0,command_s=5.0,climb_s=15.0,land_s=30.0)
+# AMD64-R1 F1: longer hover for a planned FCU-side vision dropout; geofence 2 m.
+F1_LIMITS=dict(LIMITS,max_xy_m=2.0,hover_s=60.0,total_s=180.0)
+PROFILES={'baseline':LIMITS,'f1':F1_LIMITS}
+SCENARIOS=('nominal','dropout','loss')
+# One rule (AMD64-R1 D2): a closed interlock lands at once; vision absent at the
+# FCU longer than this lands too and fails the run, whatever the cause.
+FCU_VISION_GAP_S=5.0
+GT_ABORT_MAX_M=2.0
+# A downward camera loses features just before touchdown. A closed interlock in an
+# already started PLANNED LAND at or below this FCU altitude is recorded, not a FAIL:
+# the action is the same (LAND continues, vision stays closed).
+LAND_VISION_LOSS_MAX_ALT_M=0.5
+# Only VIO availability losses qualify (the VIO also publishes /clock); every other
+# interlock reason (wire, socket, origin, MAVROS, heartbeat) still fails the flight.
+LAND_VISION_LOSS_REASONS=('VIO availability watchdog','producer session/epoch reset','clock lost/stalled')
 PROOF_INPUTS=('artifacts/run_identity.json','artifacts/simulation_vision_permit.json','artifacts/arducopter',
               'evidence/vio/configuration.json','evidence/vio/summary.json',
               'evidence/vio/stream.jsonl','evidence/vio/ros_camera.jsonl','evidence/vio/imu.jsonl',
@@ -110,24 +125,27 @@ def evidence_analysis(run,records):
 
 
 def decode_dataflash(bin_path):
-    """A file decoder only; this API must never receive a connection string."""
+    """A file decoder only; this API must never receive a connection string.
+
+    Dependency-free reader shared with the E1-E5 gates (no host pymavlink).
+    A truncated tail of a live snapshot is allowed; skipped bytes are corruption.
+    """
+    from e1_gate.dataflash import read
     bin_path=Path(bin_path)
     if not bin_path.is_file() or bin_path.suffix!='.BIN':raise ValueError('Require an actual DataFlash BIN file')
-    from pymavlink import mavutil
-    connection=mavutil.mavlink_connection(str(bin_path));records=[]
-    wanted={'PARM','MSG','XKFS','XKF4','VISP','VISV'}
+    wanted={'PARM','MSG','XKFS','XKF4','VISP','VISV'};records=[]
+    reader=read(bin_path.read_bytes())
     try:
         while True:
-            m=connection.recv_match()
-            if m is None:break
-            if m.get_type()=='BAD_DATA':raise ValueError('Corrupt DataFlash evidence')
-            if m.get_type() in wanted:records.append(m.to_dict())
-    finally:connection.close()
+            name,row=next(reader)
+            if name in wanted:records.append(dict(row,mavpackettype=name))
+    except StopIteration as done:
+        if done.value['skipped_bytes']:raise ValueError('Corrupt DataFlash evidence')
     return records
 
 
 def build_proof(run,bin_path,output):
-    """Offline only. Requires pymavlink on the Linux host; never opens an FCU."""
+    """Offline only. Repository DataFlash reader; never opens an FCU."""
     run=Path(run).resolve();bin_path=Path(bin_path).resolve();output=Path(output).resolve()
     if not run.is_relative_to(ROOT/'phase1_runs') or not bin_path.is_relative_to(run/'state/fcu/logs'):
         raise ValueError('Require the closed owned DISARMED run and its DataFlash BIN')
@@ -135,7 +153,7 @@ def build_proof(run,bin_path,output):
     records=decode_dataflash(bin_path)
     analysis=evidence_analysis(run,records)
     files=(*PROOF_INPUTS,str(bin_path.relative_to(run)))
-    proof=dict(schema=1,analysis=analysis,decoded_records=records,decoder='pymavlink DataFlash',
+    proof=dict(schema=1,analysis=analysis,decoded_records=records,decoder='repository DataFlash reader',
                source_sha256=sha(Path(__file__)),manifest={p:sha(run/p) for p in files})
     with output.open('x') as f:
         json.dump(json_safe(proof), f, allow_nan=False)
@@ -160,7 +178,7 @@ def verify_proof(path,*,redecode=True):
     if path.name!='flight_fusion_proof.json' or not run.is_relative_to(ROOT/'phase1_runs'):
         raise ValueError('Missing owned fusion proof')
     p=read_json(path)
-    if (p.get('schema')!=1 or p.get('decoder')!='pymavlink DataFlash' or
+    if (p.get('schema')!=1 or p.get('decoder')!='repository DataFlash reader' or
             p.get('source_sha256')!=sha(Path(__file__)) or not set(PROOF_INPUTS)<=set(p['manifest']) or
             not any(n.startswith('state/fcu/logs/') and n.endswith('.BIN') for n in p['manifest'])):
         raise ValueError('Incomplete/source-mismatched fusion proof')
@@ -175,15 +193,43 @@ def verify_proof(path,*,redecode=True):
     return run,read_json(run/'artifacts/simulation_vision_permit.json')
 
 
+def scenario_parameters(p):
+    """Validate the F1 scenario fields of a plan; return (limits, dropout or None).
+
+    dropout: the transport withholds already-validated pairs from the FCU once,
+    in HOVER, for duration_s (< FCU_VISION_GAP_S). Never queued or replayed.
+    loss: the HOST stops the VIO process in HOVER; the transport is unchanged.
+    gt_abort_m: HOST monitor threshold for |VIO - GT|; GT never enters the transport.
+    """
+    profile=p.get('profile','baseline');limits=PROFILES.get(profile)
+    scenario=p.get('scenario','nominal');dropout=p.get('vision_dropout')
+    loss=p.get('vio_loss_after_hover_s');gt=p.get('gt_abort_m',GT_ABORT_MAX_M)
+    def number(v):return type(v) in (int,float) and math.isfinite(v)
+    if limits is None or scenario not in SCENARIOS or not number(gt) or not 0<gt<=GT_ABORT_MAX_M:
+        raise ValueError('Invalid flight profile/scenario/GT abort threshold')
+    if scenario!='nominal' and profile!='f1':raise ValueError('Dropout/loss scenarios require the F1 profile')
+    if scenario=='dropout':
+        if (type(dropout) is not dict or set(dropout)!={'after_hover_s','duration_s'} or
+                not all(number(v) for v in dropout.values()) or not 0<dropout['duration_s']<FCU_VISION_GAP_S or
+                dropout['after_hover_s']<5 or dropout['after_hover_s']+dropout['duration_s']+10>limits['hover_s']):
+            raise ValueError('Invalid planned vision dropout')
+    elif dropout is not None:raise ValueError('Vision dropout only in the dropout scenario')
+    if scenario=='loss':
+        if not number(loss) or not 5<=loss<=limits['hover_s']-5:raise ValueError('Invalid VIO loss time')
+    elif loss is not None:raise ValueError('VIO loss only in the loss scenario')
+    return limits,dropout
+
+
 def load_plan(path,route):
     p=read_json(path)
     if (p.get('schema')!=1 or p.get('scope')!=SCOPE or p.get('approved') is not True or
             p.get('execution_allowed') is not False or p.get('forwarding_enabled') is not False or
-            p.get('limits')!=LIMITS or p.get('run_id')!=route.permit['run_id'] or
+            p.get('limits')!=PROFILES.get(p.get('profile','baseline')) or p.get('run_id')!=route.permit['run_id'] or
             p.get('reference_nonce')!=route.permit['reference_nonce'] or
             p.get('source_sha256')!=sha(Path(__file__)) or
             p.get('host_runner_sha256')!=sha(ROOT/'run_simulated_flight.py')):
         raise ValueError('Explicit run-bound simulation flight plan required')
+    scenario_parameters(p)
     proof=ROOT/p['fusion_proof']
     if sha(proof)!=p['fusion_proof_sha256']:raise ValueError('Fusion proof digest changed')
     # Trusted host launcher re-decodes before granting this run-specific plan.
@@ -250,8 +296,9 @@ class FlightHeartbeatGuard(HeartbeatGuard):
 
 class FlightController:
     """Pure FSM, immutable monotonic deadline. Sender accepts only fixed commands."""
-    def __init__(self,wire,started_ns,send_command,record=lambda **r:None,*,global_origin=None):
-        self.wire=wire;self.started=started_ns;self.deadline=started_ns+int(LIMITS['total_s']*1e9)
+    def __init__(self,wire,started_ns,send_command,record=lambda **r:None,*,global_origin=None,limits=LIMITS,dropout=None):
+        self.limits=limits;self.dropout=dropout;self.dropout_marks=set();self.last_delivered=None;self.land_vision_loss=None
+        self.wire=wire;self.started=started_ns;self.deadline=started_ns+int(limits['total_s']*1e9)
         self.send=send_command;self.record=record;self.state='PREFLIGHT';self.since=started_ns
         self.failure=None;self.telemetry={};self.acks={};self.stable=None;self.land_start=None
         self.arm_expected=False;self.armed_seen=False;self.last_pair=None;self.home_requested=False
@@ -302,9 +349,9 @@ class FlightController:
         local=self.fresh('LOCAL_POSITION_NED',now)
         altitude=pos.relative_alt/1000.
         if (not all(math.isfinite(v) for v in (altitude,local.x,local.y,local.z,local.vx,local.vy,local.vz)) or
-                altitude>LIMITS['max_alt_m'] or altitude<-.2):
+                altitude>self.limits['max_alt_m'] or altitude<-.2):
             raise ValueError('Altitude/state envelope')
-        if self.origin is not None and math.hypot(local.x-self.origin[0],local.y-self.origin[1])>LIMITS['max_xy_m']:
+        if self.origin is not None and math.hypot(local.x-self.origin[0],local.y-self.origin[1])>self.limits['max_xy_m']:
             raise ValueError('Horizontal drift envelope')
         if self.state in ('ARM','CLIMB','HOVER') and hb.custom_mode!=4:raise ValueError('GUIDED mode lost')
         if self.state in ('CLIMB','HOVER') and not hb.base_mode&128:raise ValueError('Unexpected DISARM during flight')
@@ -323,37 +370,69 @@ class FlightController:
                 self.transition('EMERGENCY_LAND',now)
             else:self.done=True;self.result='FAIL';self.transition('STOP',now)
 
+    def interlock_closed(self,reason,now):
+        """The transport's vision interlock closed; same as emergency() except near touchdown."""
+        if self.state=='LAND' and self.land_vision_loss is not None and reason in LAND_VISION_LOSS_REASONS:
+            return  # the accepted VIO loss repeats every loop; any other reason still fails below
+        if self.state=='LAND' and self.failure is None and reason in LAND_VISION_LOSS_REASONS:
+            try:alt=self.fresh('GLOBAL_POSITION_INT',now).relative_alt/1000.
+            except ValueError:alt=None
+            if alt is not None and alt<=LAND_VISION_LOSS_MAX_ALT_M:
+                if self.land_vision_loss is None:
+                    self.land_vision_loss=dict(reason=reason,relative_alt_m=alt,host_ns=now)
+                    self.record(event='vision_lost_near_ground_during_land',**self.land_vision_loss)
+                return
+        self.emergency(reason,now)
+
+    def withhold(self,now):
+        """True only inside the single planned HOVER dropout window.
+
+        The caller still validates every pair; withheld pairs are dropped,
+        never queued, so nothing stale reaches the FCU afterwards.
+        """
+        if self.dropout is None or self.state!='HOVER':return False
+        start=self.since+int(self.dropout['after_hover_s']*1e9)
+        end=start+int(self.dropout['duration_s']*1e9)
+        active=start<=now<end
+        mark='vision_dropout_start' if active else 'vision_dropout_end' if now>=end else None
+        if mark and mark not in self.dropout_marks and (mark=='vision_dropout_start' or 'vision_dropout_start' in self.dropout_marks):
+            self.dropout_marks.add(mark);self.record(event=mark,host_ns=now,planned_s=self.dropout['duration_s'])
+        return active
+
     def tick(self,now,parameters,origin_confirmed,vision_valid,*,parameters_fresh=False):
         if self.done:return
         if type(now) is not int or now<self.started or now>=self.deadline:
             self.failure=self.failure or 'Immutable flight deadline exceeded';self.result='FAIL';self.done=True
             self.transition('STOP',now);return
-        if self.state=='PREFLIGHT' and now-self.started>=int(LIMITS['preflight_s']*1e9):
+        if self.state=='PREFLIGHT' and now-self.started>=int(self.limits['preflight_s']*1e9):
             self.emergency('Preflight timeout',now);return
-        if self.state in ('GUIDED','ARM') and now-self.since>=int(LIMITS['command_s']*1e9):
+        if self.state in ('GUIDED','ARM') and now-self.since>=int(self.limits['command_s']*1e9):
             self.emergency('Command ACK/state timeout',now);return
-        if self.state=='CLIMB' and now-self.since>=int(LIMITS['climb_s']*1e9):
+        if self.state=='CLIMB' and now-self.since>=int(self.limits['climb_s']*1e9):
             self.emergency('Takeoff timeout',now);return
         if self.last_tick is not None and now-self.last_tick>500_000_000:
             self.stable=None
             if self.arm_expected:self.emergency('Flight controller scheduling gap >500ms',now)
         self.last_tick=now
-        if self.arm_expected and now>=self.deadline-int(LIMITS['land_s']*1e9) and self.state not in ('LAND','EMERGENCY_LAND'):
+        if self.arm_expected and now>=self.deadline-int(self.limits['land_s']*1e9) and self.state not in ('LAND','EMERGENCY_LAND'):
             self.emergency('Immutable LAND reserve reached',now)
         if self.state in ('LAND','EMERGENCY_LAND'):
             try:
                 pos=self.fresh('GLOBAL_POSITION_INT',now)
-                if pos.relative_alt/1000.>LIMITS['max_alt_m']:
+                if pos.relative_alt/1000.>self.limits['max_alt_m']:
                     self.failure=self.failure or 'Altitude limit persists during LAND';self.result='FAIL';self.done=True;self.transition('STOP',now);return
                 hb=self.fresh('HEARTBEAT',now,3_000_000_000)
                 landed=self.fresh('EXTENDED_SYS_STATE',now)
                 if not hb.base_mode&128 and hb.custom_mode==9 and landed.landed_state==1 and self.acks.get(self.wire.MAV_CMD_NAV_LAND)==0:
                     self.result='FAIL' if self.failure else 'PASS';self.done=True;self.transition('DONE',now);return
             except ValueError:pass
-            if now-self.land_start>=int(LIMITS['land_s']*1e9):
+            if now-self.land_start>=int(self.limits['land_s']*1e9):
                 self.failure=self.failure or 'LAND/disarmed not confirmed';self.result='FAIL';self.done=True;self.transition('STOP',now)
             return  # never force DISARM or replay stale pose
         if self.state!='PREFLIGHT' and not vision_valid:self.emergency('VIO/clock/permission lost',now);return
+        if (self.state!='PREFLIGHT' and self.last_delivered is not None and
+                now-self.last_delivered>int(FCU_VISION_GAP_S*1e9)):
+            self.emergency('FCU vision gap >%gs'%FCU_VISION_GAP_S,now);return
         try:
             hb,alt,local=self.healthy(now,parameters,origin_confirmed)
             if not vision_valid:raise ValueError('Waiting for live camera VIO/clock/permission')
@@ -366,7 +445,7 @@ class FlightController:
                     (home.latitude,home.longitude)==(0,0)):raise ValueError('Invalid HOME_POSITION')
             north=(home.latitude-self.global_origin[0])/1e7*111319.5
             east=(home.longitude-self.global_origin[1])/1e7*111319.5*math.cos(math.radians(self.global_origin[0]/1e7))
-            if math.hypot(north,east)>LIMITS['max_xy_m'] or abs(home.altitude-self.global_origin[2])/1000>LIMITS['max_alt_m']:
+            if math.hypot(north,east)>self.limits['max_xy_m'] or abs(home.altitude-self.global_origin[2])/1000>self.limits['max_alt_m']:
                 raise ValueError('HOME/EKF origin reference mismatch')
             if self.state in ('PREFLIGHT','GUIDED'):
                 sys=self.fresh('SYS_STATUS',now)
@@ -378,7 +457,7 @@ class FlightController:
         except ValueError as exc:
             if self.state=='PREFLIGHT':
                 self.stable=None
-                if now-self.started>=int(LIMITS['preflight_s']*1e9):self.emergency(str(exc),now)
+                if now-self.started>=int(self.limits['preflight_s']*1e9):self.emergency(str(exc),now)
             else:self.emergency(str(exc),now)
             return
         if self.state=='PREFLIGHT':
@@ -395,13 +474,13 @@ class FlightController:
                 self.arm_expected=True;self.command(self.wire.MAV_CMD_COMPONENT_ARM_DISARM,[1,0]);self.transition('ARM',now)
         elif self.state=='ARM':
             if hb.base_mode&128 and self.acks.get(self.wire.MAV_CMD_COMPONENT_ARM_DISARM)==0:
-                self.command(self.wire.MAV_CMD_NAV_TAKEOFF,[0,0,0,0,0,0,LIMITS['target_alt_m']]);self.transition('CLIMB',now)
+                self.command(self.wire.MAV_CMD_NAV_TAKEOFF,[0,0,0,0,0,0,self.limits['target_alt_m']]);self.transition('CLIMB',now)
         elif self.state=='CLIMB':
-            if self.acks.get(self.wire.MAV_CMD_NAV_TAKEOFF)==0 and abs(alt-LIMITS['target_alt_m'])<=.15 and abs(local.vz)<=.2:
+            if self.acks.get(self.wire.MAV_CMD_NAV_TAKEOFF)==0 and abs(alt-self.limits['target_alt_m'])<=.15 and abs(local.vz)<=.2:
                 self.transition('HOVER',now)
         elif self.state=='HOVER':
-            if abs(alt-LIMITS['target_alt_m'])>.2:self.emergency('Hover altitude envelope',now);return
-            if now-self.since>=int(LIMITS['hover_s']*1e9):
+            if abs(alt-self.limits['target_alt_m'])>.2:self.emergency('Hover altitude envelope',now);return
+            if now-self.since>=int(self.limits['hover_s']*1e9):
                 self.command(self.wire.MAV_CMD_NAV_LAND);self.land_start=now;self.transition('LAND',now)
 
 

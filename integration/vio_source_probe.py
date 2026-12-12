@@ -118,7 +118,12 @@ def resource_sample():
         ticks_per_second=os.sysconf('SC_CLK_TCK'),
         cpu_stat=read(Path('/sys/fs/cgroup/cpu.stat')),
         cpu_pressure=read(Path('/sys/fs/cgroup/cpu.pressure')),
-        cpu_max=read(Path('/sys/fs/cgroup/cpu.max')))
+        cpu_max=read(Path('/sys/fs/cgroup/cpu.max')),
+        # Memory evidence of the shared physics container (diagnostics only).
+        memory_current=read(Path('/sys/fs/cgroup/memory.current')),
+        memory_events=read(Path('/sys/fs/cgroup/memory.events')),
+        memory_pressure=read(Path('/sys/fs/cgroup/memory.pressure')),
+        io_pressure=read(Path('/sys/fs/cgroup/io.pressure')))
 
 
 def witness_bounds(duration_s=60):

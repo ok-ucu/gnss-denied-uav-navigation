@@ -1,8 +1,9 @@
 """E2 for AMD64-R1: the accepted V9 source-only harness with ONE change, the
 FCU's third parameter file is the R1 externalnav.parm instead of camera.parm.
 
-Everything else is the V9 route unchanged: linux_gpu/camera.compose.yaml,
-run_source_runtime.prepare/execute, the OFF/ON/OFF probe and its 62 checks,
+Everything else is the V9 route: linux_gpu/camera.compose.yaml (resources raised
+2026-12-12: physics mem_limit 4g, FCU 1 CPU; the source streams its buffers to
+disk), run_source_runtime.prepare/execute, the OFF/ON/OFF probe and its 62 checks,
 the independent local ROS receiver and owned cleanup. No transport, MAVROS
 or FCU vision route exists in this compose project.
 

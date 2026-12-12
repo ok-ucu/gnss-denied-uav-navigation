@@ -283,6 +283,27 @@ def probe_command(run_id, duration_s=60):
             shlex.quote(run_id)+' /run/integration/artifacts/vio'), duration_s+180
 
 
+CGROUP_FILES=('cpu.stat','cpu.max','memory.current','memory.peak','memory.max','memory.events','memory.stat',
+              'memory.pressure','io.pressure','cpu.pressure')
+
+
+def cgroup_snapshot(names,evidence,label,run=subprocess.run):
+    """Diagnostics only: each container's own cgroup files to cgroup-<label>-<name>.txt.
+
+    Never raises and never changes a verdict (a missing file, e.g. memory.peak on
+    an older kernel, is recorded as such).
+    """
+    code='for f in '+' '.join(CGROUP_FILES)+'; do echo "== $f"; cat /sys/fs/cgroup/$f 2>&1; done'
+    for name in names:
+        try:
+            out=run(['docker','exec',name,'sh','-c',code],capture_output=True,text=True,timeout=10)
+            text=out.stdout+out.stderr
+        except (OSError,subprocess.SubprocessError) as exc:
+            text='snapshot failed: '+str(exc)
+        try:(evidence/('cgroup-'+label+'-'+name+'.txt')).write_text(text)
+        except OSError:pass
+
+
 def execute(run, plan, compose, run_probe, probe_duration_s=60, before_stop=None):
     # Recheck immediately before Docker operations; preparation is not a lease.
     check_host_egl_vendor(plan['egl_vendor'])
@@ -360,12 +381,14 @@ def execute(run, plan, compose, run_probe, probe_duration_s=60, before_stop=None
         result['startup']='PASS'
         if run_probe:
             result['vio_source']='FAIL'
+            cgroup_snapshot(names,evidence,'before-probe')
             try:
                 # This script starts NOTHING; simulator is already verified above.
                 command,timeout=probe_command(plan['run_id'],probe_duration_s)
                 shell(command,'source-probe',timeout)
                 result['vio_source']='PASS'
             finally:
+                cgroup_snapshot(names,evidence,'after-probe')
                 call(['docker','cp',physics+':/tmp/gnss-vio-source-'+plan['run_id'],str(evidence/'source-probe')], 'source-copy',30)
         shell(heartbeat+'/run/integration/evidence/source-disarmed-after','source-disarmed-after',12)
         completed=True

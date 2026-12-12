@@ -661,11 +661,8 @@ def main():
                        profile=a.profile,async_diagnostics=a.async_diagnostics,reliable_camera=a.reliable_camera,
                        isolated_imu=a.isolated_imu,probe_owned_bridge=a.probe_owned_bridge,
                        imu_consumer=lambda: oldest_needed_index(state))
-        for key in ('imu', 'native_imu', 'poses', 'clocks'):
-            with (a.output_dir/(key+'.jsonl')).open('x') as f:
-                for row in data[key]:
-                    f.write(json.dumps(row)+'\n')
-        (a.output_dir/'capture_meta.json').write_text(json.dumps(dict(qos=data['qos'], overflows=data['buffer_overflows'],evicted=data['buffer_evicted'],camera_slot=data['camera_slot'],camera_profile=data['camera_profile'],isolated_imu=data.get('isolated_imu')), indent=2)+'\n')
+        # imu/native_imu/poses/clocks.jsonl were streamed during capture (whole run).
+        (a.output_dir/'capture_meta.json').write_text(json.dumps(dict(qos=data['qos'], overflows=data['buffer_overflows'],evicted=data['buffer_evicted'],streamed_rows=data['streamed_rows'],camera_slot=data['camera_slot'],camera_profile=data['camera_profile'],isolated_imu=data.get('isolated_imu')), indent=2)+'\n')
     finally:
         # capture owns shutdown; destroy publisher node before process exits.
         audit_pool.shutdown(wait=True)
