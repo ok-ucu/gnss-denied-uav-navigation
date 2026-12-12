@@ -209,6 +209,22 @@ class RouteTransportTests(unittest.TestCase):
             self.assertIn(state, m.AIRBORNE); self.assertIn(state, m.GT_ABORT_STATES)
 
 
+class ViewerTests(unittest.TestCase):
+    root = Path(phase1_transport.__file__).resolve().parent
+
+    def test_light_viewer_is_default_and_never_pulls_full_state(self):
+        import xml.dom.minidom
+        script = (self.root/'watch_flight.sh').read_text()
+        self.assertIn('MODE=${VIEWER_MODE:-lite}', script)
+        self.assertIn('gz gui -v 2 -c /opt/integration/linux_gpu/flight_viewer.config', script)
+        self.assertIn('--cpus 2', script)
+        config = (self.root/'linux_gpu/flight_viewer.config').read_text()
+        xml.dom.minidom.parseString('<r>'+config.split('?>', 1)[1]+'</r>')
+        self.assertIn('<pose_topic>/world/iris_runway/dynamic_pose/info</pose_topic>', config)
+        self.assertNotIn('/state<', config)
+        self.assertIn('integration/linux_gpu/flight_viewer.config', (self.root/'SOURCE_FILES.txt').read_text())
+
+
 class RouteAnalysisTests(unittest.TestCase):
     track = [(1_000_000 + i*100_000, i*.08, 0.0) for i in range(101)]  # GT 0 -> 8 m north
 

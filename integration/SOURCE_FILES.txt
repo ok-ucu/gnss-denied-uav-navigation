@@ -63,6 +63,7 @@ integration/linux_gpu/build_native_probe.sh
 integration/linux_gpu/camera.compose.yaml
 integration/linux_gpu/check_timesync.sh
 integration/linux_gpu/disarmed.py
+integration/linux_gpu/flight_viewer.config
 integration/linux_gpu/heartbeat_test.py
 integration/linux_gpu/native_parts_render.cc
 integration/linux_gpu/phase1.gpu.dri.yaml
