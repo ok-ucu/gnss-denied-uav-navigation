@@ -63,6 +63,21 @@ def resample(track_rows, start, end, hz):
     return out
 
 
+def look_at(camera, target):
+    """Quaternion (x, y, z, w) of a Gazebo camera at `camera` looking at `target` (no roll)."""
+    dx, dy, dz = (t-c for t, c in zip(target, camera))
+    yaw = math.atan2(dy, dx)
+    pitch = math.atan2(-dz, math.hypot(dx, dy))  # Gazebo: positive pitch looks down
+    cy, sy, cp, sp = math.cos(yaw/2), math.sin(yaw/2), math.cos(pitch/2), math.sin(pitch/2)
+    return (-sp*sy, sp*cy, cp*sy, cp*cy)
+
+
+def chase_camera(position, offset):
+    """Camera pose that keeps a fixed world offset from the drone and looks at it."""
+    camera = tuple(p+o for p, o in zip(position, offset))
+    return camera, look_at(camera, position)
+
+
 def pose_message(position, orientation):
     from gz.msgs10.pose_pb2 import Pose
     msg = Pose()
@@ -78,10 +93,18 @@ def main():
     p.add_argument('--hz', type=float, default=30.0)
     p.add_argument('--speed', type=float, default=1.0, help='1.0 = real time')
     p.add_argument('--loops', type=int, default=1)
+    p.add_argument('--camera', default='-2.5,-2.5,1.2',
+                   help='chase camera offset from the drone, metres x,y,z (world: x east, y north); "off" = free camera')
     a = p.parse_args()
+    offset = None if a.camera == 'off' else tuple(float(v) for v in a.camera.split(','))
     from gz.transport13 import Node
     from gz.msgs10.pose_pb2 import Pose
     from gz.msgs10.boolean_pb2 import Boolean
+    try:
+        from gz.msgs10.gui_camera_pb2 import GUICamera
+    except ImportError:
+        print('no gz.msgs GUICamera: chase camera off, move the camera by hand', flush=True)
+        offset = None
     rows = track(a.run/'evidence/flight-source/poses.jsonl')
     start, end = flight_window(rows)
     frames = resample(rows, start, end, a.hz)
@@ -98,6 +121,14 @@ def main():
             ok, _ = node.request(service, pose_message(position, orientation), Pose, Boolean, 500)
             if not ok and i == 0:
                 raise SystemExit('set_pose refused: is the replay world running?')
+            if offset is not None and i % 3 == 0:
+                # The window eases to each requested camera pose (gz-gui move_to), so 10 Hz reads as a
+                # smooth chase. The window's own Follow did not track poses set on the paused world.
+                camera, look = chase_camera(position, offset)
+                view = GUICamera()
+                view.pose.position.x, view.pose.position.y, view.pose.position.z = camera
+                view.pose.orientation.x, view.pose.orientation.y, view.pose.orientation.z, view.pose.orientation.w = look
+                node.request('/gui/move_to/pose', view, GUICamera, Boolean, 100)
             if i % int(a.hz*2) == 0:
                 print('  t=%6.1f s  height %.2f m  north %+.2f m  east %+.2f m' % (
                     t-start, position[2], position[1], position[0]), flush=True)

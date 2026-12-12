@@ -79,8 +79,10 @@ docker run -d --name "$GUI" --network "container:$SERVER" "${GUI_GPU[@]}" \
   "${MOUNTS[@]}" -v "$FIXDIR":/tmp/replay-fixture:ro "${GZ_ENV[@]}" --entrypoint bash "$IMAGE" -lc "$ROS gz sim -g -v 1" >/dev/null
 echo "The Gazebo window is opening: start the screen recording (Print -> Screen recording). Drone moves in ~15 s."
 sleep 15
-docker exec "$GUI" bash -lc "$ROS gz service -s /gui/follow --reqtype gz.msgs.StringMsg --reptype gz.msgs.Boolean --timeout 2000 --req 'data: \"iris_with_gimbal\"'" >/dev/null 2>&1 || true
-docker exec "$GUI" bash -lc "$ROS gz service -s /gui/follow/offset --reqtype gz.msgs.Vector3d --reptype gz.msgs.Boolean --timeout 2000 --req 'x: -7, y: -7, z: 5'" >/dev/null 2>&1 || true
-docker exec "$SERVER" bash -lc "$ROS python3 -B /opt/integration/replay_flight.py --run /run/integration --loops $LOOPS"
+# The replay drives the window camera itself (chase at REPLAY_CAMERA x,y,z metres from the drone;
+# "off" leaves the camera free). Do not press Follow in the window: it fights the chase camera.
+CAMERA=${REPLAY_CAMERA:--2.5,-2.5,1.2}
+[[ $CAMERA == off || $CAMERA =~ ^-?[0-9.]+,-?[0-9.]+,-?[0-9.]+$ ]] || { echo "REPLAY_CAMERA must be x,y,z or off" >&2; exit 2; }
+docker exec "$SERVER" bash -lc "$ROS python3 -B /opt/integration/replay_flight.py --run /run/integration --loops $LOOPS --camera $CAMERA"
 echo "replay finished; press Enter to close the window"
 read -r _

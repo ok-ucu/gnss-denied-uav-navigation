@@ -250,6 +250,21 @@ class ReplayTests(unittest.TestCase):
         self.assertEqual(frames[-1][1][1], 8.)
         self.assertTrue(all(b[0] > a[0] for a, b in zip(frames, frames[1:])))
 
+    def test_chase_camera_looks_at_the_drone(self):
+        import replay_flight as r
+
+        def forward(q):  # rotate the camera's +x axis by quaternion (x, y, z, w)
+            x, y, z, w = q
+            return (1-2*(y*y+z*z), 2*(x*y+w*z), 2*(x*z-w*y))
+        for drone, offset in (((0., 0., .2), (-2.5, -2.5, 1.2)), ((0., 8., 5.), (-1., -1., .6)), ((3., -2., 1.), (2., 0., -.5))):
+            camera, q = r.chase_camera(drone, offset)
+            self.assertEqual(camera, tuple(d+o for d, o in zip(drone, offset)))
+            self.assertAlmostEqual(sum(v*v for v in q), 1.0)
+            want = [d-c for d, c in zip(drone, camera)]
+            norm = math.sqrt(sum(v*v for v in want))
+            for got, w in zip(forward(q), want):
+                self.assertAlmostEqual(got, w/norm, places=9)
+
     def test_replay_is_offline_and_read_only(self):
         script = (Path(phase1_transport.__file__).resolve().parent/'replay_flight.sh').read_text()
         self.assertIn('--network none', script)
