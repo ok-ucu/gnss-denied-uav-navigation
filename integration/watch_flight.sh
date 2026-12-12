@@ -9,14 +9,38 @@
 # It waits for that run's physics container, then joins ITS network namespace (no new network,
 # no published ports) and starts `gz sim -g` with the run's GZ_PARTITION, using the same image.
 # Do NOT press pause/step/reset in the window: the GUI can control the world.
+#
+#   bash integration/watch_flight.sh --check <image>   # window test only, no simulation needed
+#
+# GPU: the window must render on the GPU that drives the desktop. On hybrid laptops (Intel + NVIDIA,
+# Wayland/XWayland) that is the Intel GPU: VIEWER_GL=intel (default, Mesa via /dev/dri).
+# VIEWER_GL=software (Mesa llvmpipe, uses CPU) or VIEWER_GL=nvidia (desktop on NVIDIA) if needed.
+# 20261212-f1route1: forcing NVIDIA GLX on the Intel/Wayland desktop failed (wrong server or screen).
 set -euo pipefail
+: "${DISPLAY:?no DISPLAY: run from the desktop session}"
+GL=${VIEWER_GL:-intel}
+case $GL in
+  intel)    GPU_ARGS=(--device /dev/dri -e LIBGL_ALWAYS_SOFTWARE=0) ;;
+  software) GPU_ARGS=(-e LIBGL_ALWAYS_SOFTWARE=1) ;;
+  nvidia)   GPU_ARGS=(--gpus all -e LIBGL_ALWAYS_SOFTWARE=0 -e NVIDIA_DRIVER_CAPABILITIES=graphics,utility,compute
+                      -e __GLX_VENDOR_LIBRARY_NAME=nvidia) ;;
+  *) echo "VIEWER_GL must be intel, software or nvidia" >&2; exit 2 ;;
+esac
+X_ARGS=(-e DISPLAY="$DISPLAY" -e QT_X11_NO_MITSHM=1 -e QT_QPA_PLATFORM=xcb -v /tmp/.X11-unix:/tmp/.X11-unix:ro)
+if [[ ${1:-} == --check ]]; then
+  IMAGE=${2:?usage: watch_flight.sh --check <image>}
+  xhost +local: >/dev/null; trap 'xhost -local: >/dev/null 2>&1 || true' EXIT
+  echo "window test ($GL): an empty Gazebo window should open for 25 s"
+  timeout 25 docker run --rm --network none "${GPU_ARGS[@]}" "${X_ARGS[@]}" -e GZ_PARTITION=viewer-check-$$ \
+    --entrypoint bash "$IMAGE" -lc 'source /opt/ros/jazzy/setup.bash 2>/dev/null; exec gz sim -g -v 2' || true
+  exit 0
+fi
 RUN=${1:?usage: watch_flight.sh <run-id>}
 [[ $RUN =~ ^[0-9]{8}-[a-z0-9]+$ ]] || { echo "bad run id: $RUN" >&2; exit 2; }
 ROOT=$(cd "$(dirname "$0")" && pwd)
 PHYSICS=gnss-p1-physics-$RUN
 VIEWER=gnss-p1-viewer-$RUN
 RUNDIR=$ROOT/phase1_runs/$RUN
-: "${DISPLAY:?no DISPLAY: run from the desktop session}"
 
 echo "waiting for $PHYSICS ..."
 for _ in $(seq 1 180); do
@@ -29,15 +53,11 @@ IMAGE=$(docker container inspect -f '{{.Image}}' "$PHYSICS")
 # The GUI is an X11 client of THIS desktop only; revoked again on exit.
 xhost +local: >/dev/null
 trap 'xhost -local: >/dev/null 2>&1 || true' EXIT
-echo "viewer $VIEWER on image $IMAGE (close the window or Ctrl+C to stop)"
+echo "viewer $VIEWER ($GL) on image $IMAGE (close the window or Ctrl+C to stop)"
 docker run --rm --name "$VIEWER" \
   --network "container:$PHYSICS" \
-  --gpus all \
-  -e DISPLAY="$DISPLAY" -e QT_X11_NO_MITSHM=1 \
+  "${GPU_ARGS[@]}" "${X_ARGS[@]}" \
   -e GZ_PARTITION="gnss-p1-integrated-$RUN" \
   -e GZ_SIM_RESOURCE_PATH=/run/integration/models:/opt/ardupilot_gazebo/models:/opt/ardupilot_gazebo/worlds \
-  -e LIBGL_ALWAYS_SOFTWARE=0 -e NVIDIA_DRIVER_CAPABILITIES=graphics,utility,compute \
-  -e __GLX_VENDOR_LIBRARY_NAME=nvidia \
-  -v /tmp/.X11-unix:/tmp/.X11-unix:ro \
   -v "$RUNDIR":/run/integration:ro \
   --entrypoint bash "$IMAGE" -lc 'source /opt/ros/jazzy/setup.bash 2>/dev/null; exec gz sim -g -v 2'

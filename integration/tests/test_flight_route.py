@@ -97,8 +97,10 @@ class RouteFlightTests(unittest.TestCase):
             self.feed(t, armed=True, alt=5., landed=2); t += .1
         self.assertEqual(self.c.state, 'TRANSIT')
         self.assertEqual(self.targets, [(8.0, 0.0, -5.0)])  # one fixed target: A + route at 5 m
+        self.assertEqual(self.commands[-1], (178, [1, f.ROUTE_SPEED_MS, -1, 0., 0., 0., 0.]))
+        self.ack(178)
         for i in range(1, 9):
-            self.feed(t, armed=True, alt=5., landed=2, x=float(i), vx=1.); t += .1
+            self.feed(t, armed=True, alt=5., landed=2, x=float(i), vx=f.ROUTE_SPEED_MS); t += .1
         self.feed(t, armed=True, alt=5., landed=2, x=8.0); t += .1
         self.assertEqual(self.c.state, 'HOVER_B')
         return t
@@ -110,7 +112,7 @@ class RouteFlightTests(unittest.TestCase):
         self.assertEqual(self.c.state, 'LAND'); self.ack(21)
         self.feed(t, mode=9, alt=0., landed=1, x=8.0)
         self.assertEqual((self.c.result, self.c.state), ('PASS', 'DONE'))
-        self.assertEqual([cmd for cmd, _ in self.commands], [401, 179, 176, 400, 22, 21])
+        self.assertEqual([cmd for cmd, _ in self.commands], [401, 179, 176, 400, 22, 178, 21])
         self.assertEqual(len(self.targets), 1)
         self.assertIn('route_arrived', [e.get('event') for e in self.events])
 
@@ -127,10 +129,31 @@ class RouteFlightTests(unittest.TestCase):
         t = 6.3
         while self.c.state == 'HOVER':
             self.feed(t, armed=True, alt=5., landed=2); t += .1
+        self.ack(178)
         start = t
         while self.c.state == 'TRANSIT' and t < start + 40:
             self.feed(t, armed=True, alt=5., landed=2, x=2.0); t += .1
         self.assertEqual(self.c.failure, 'Route transit timeout')
+
+    def to_transit(self):
+        self.hover_at_a()
+        t = 6.3
+        while self.c.state == 'HOVER':
+            self.feed(t, armed=True, alt=5., landed=2); t += .1
+        return t
+
+    def test_speed_limit_not_in_effect_lands(self):
+        t = self.to_transit(); self.ack(178)
+        self.feed(t, armed=True, alt=5., landed=2, x=.5, vx=f.ROUTE_MAX_SPEED_MS+.3)
+        self.assertEqual(self.c.failure, 'Route speed envelope')
+
+    def test_speed_command_rejected_or_unacknowledged_lands(self):
+        t = self.to_transit(); self.ack(178, 4)
+        self.assertEqual(self.c.state, 'EMERGENCY_LAND')
+        self.setUp(); t = self.to_transit(); start = t
+        while self.c.state == 'TRANSIT' and t < start + 7:
+            self.feed(t, armed=True, alt=5., landed=2, x=.5, vx=.3); t += .1
+        self.assertEqual(self.c.failure, 'Route speed ACK timeout')
 
     def test_drift_from_b_lands(self):
         t = self.fly_to_b()

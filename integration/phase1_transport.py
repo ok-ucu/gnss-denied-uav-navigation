@@ -247,6 +247,9 @@ def main():
         allowed={176:[1,4,0,0,0,0,0],400:[1,0,0,0,0,0,0],
                  22:[0,0,0,0,0,0,limits['target_alt_m']],21:[0]*7,
                  401:[0]*7,179:[1,0,0,0,0,0,0]}
+        if route is not None:  # one fixed ground-speed limit, route flights only
+            from simulation_flight import ROUTE_SPEED_MS
+            allowed[178]=[1,ROUTE_SPEED_MS,-1,0,0,0,0]
         def flight_command(command,params):
             if command not in allowed or params!=allowed[command]:
                 raise ValueError('Flight command outside fixed simulation allowlist')

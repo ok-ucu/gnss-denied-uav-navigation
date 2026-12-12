@@ -36,6 +36,12 @@ ROUTE_ARRIVE_M=0.3
 ROUTE_HOLD_M=1.0
 # Position only, yaw ignored, yaw rate 0 (hold heading): MAV_FRAME_LOCAL_NED, ArduCopter GUIDED.
 ROUTE_TYPE_MASK=0b0000_0101_1111_1000
+# Transit ground speed. ArduCopter's default 5 m/s lost the VIO 0.85 s into the first transit
+# (20261212-f1route1: inliers / distributed-flow rejections during the acceleration). One fixed
+# MAV_CMD_DO_CHANGE_SPEED right AFTER the target (a new GUIDED position target resets the speed
+# to the default); the live envelope lands if the speed limit is not in effect.
+ROUTE_SPEED_MS=0.5
+ROUTE_MAX_SPEED_MS=1.2
 SCENARIOS=('nominal','dropout','loss')
 # One rule (AMD64-R1 D2): a closed interlock lands at once; vision absent at the
 # FCU longer than this lands too and fails the run, whatever the cause.
@@ -532,10 +538,16 @@ class FlightController:
                     except (OSError,ValueError) as exc:self.emergency('Route target not sent: '+str(exc),now);return
                     self.record(event='route_target_sent',host_ns=now,target_ned=list(self.route_target),
                                 origin_ne=list(self.origin),route_ne_m=list(self.route))
+                    try:self.command(self.wire.MAV_CMD_DO_CHANGE_SPEED,[1,ROUTE_SPEED_MS,-1])
+                    except OSError as exc:self.emergency('Route speed not sent: '+str(exc),now);return
                     self.transition('TRANSIT',now)
                 else:self.command(self.wire.MAV_CMD_NAV_LAND);self.land_start=now;self.transition('LAND',now)
         elif self.state=='TRANSIT':
             if abs(alt-self.limits['target_alt_m'])>.5:self.emergency('Transit altitude envelope',now);return
+            if math.hypot(local.vx,local.vy)>ROUTE_MAX_SPEED_MS:self.emergency('Route speed envelope',now);return
+            if (now-self.since>=int(self.limits['command_s']*1e9) and
+                    self.acks.get(self.wire.MAV_CMD_DO_CHANGE_SPEED)!=0):
+                self.emergency('Route speed ACK timeout',now);return
             if (math.hypot(local.x-self.route_target[0],local.y-self.route_target[1])<=ROUTE_ARRIVE_M and
                     math.hypot(local.vx,local.vy)<=.2):
                 self.record(event='route_arrived',host_ns=now,local_ne=[local.x,local.y]);self.transition('HOVER_B',now)
