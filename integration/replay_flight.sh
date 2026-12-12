@@ -46,8 +46,13 @@ docker run --rm --name "gnss-replay-$RUN" --network none \
   -v "$ROOT":/opt/integration:ro -v "$RUNDIR":/run/integration:ro \
   --entrypoint bash "$IMAGE" -lc '
     source /opt/ros/jazzy/setup.bash 2>/dev/null
-    gz sim -s --headless-rendering -v 1 /run/integration/models/world.sdf > /tmp/replay-server.log 2>&1 &
-    sleep 8
+    # The paused replay server never renders a camera frame, but loading the camera sensor still
+    # starts Ogre. Headless EGL picked the NVIDIA device node without a Mesa driver and segfaulted
+    # (first replay of 20261212-f1route4), so the server uses Mesa software rendering; the window
+    # keeps VIEWER_GL.
+    LIBGL_ALWAYS_SOFTWARE=1 gz sim -s --headless-rendering -v 1 /run/integration/models/world.sdf > /tmp/replay-server.log 2>&1 &
+    for i in $(seq 1 30); do gz service -l 2>/dev/null | grep -q /world/iris_runway/create && break; sleep 1; done
+    gz service -l 2>/dev/null | grep -q /world/iris_runway/create || { echo "replay world did not start:"; tail -20 /tmp/replay-server.log; exit 1; }
     python3 -B /opt/integration/vio_ground_fixture.py create --directory /tmp/replay-fixture $FIXTURE --pattern noise > /tmp/replay-fixture.log 2>&1 \
       || echo "ground texture not added (see /tmp/replay-fixture.log)"
     gz sim -g -v 1 > /tmp/replay-gui.log 2>&1 &
