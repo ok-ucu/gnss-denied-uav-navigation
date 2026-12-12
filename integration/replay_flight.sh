@@ -3,13 +3,16 @@
 #
 #   bash integration/replay_flight.sh <run-id> [loops]      # e.g. 20261212-f1route4 2
 #
-# Starts ONE separate container from the flight's own physics image, with no network: a paused
-# Gazebo world from the run's own world.sdf, the same ground texture, and the Gazebo window.
-# replay_flight.py then moves the drone along the ground-truth poses recorded during the flight
-# (evidence/flight-source/poses.jsonl) in real time. The run directory is mounted read-only;
-# nothing of the flight, its FCU, VIO or evidence is touched. The replay is NOT evidence: label
-# any recording "replay of recorded flight <run-id>".
-# GPU as watch_flight.sh: VIEWER_GL=intel (default) | software | nvidia.
+# Two containers from the flight's own physics image, with no network of their own:
+#   gnss-replay-<run>      paused Gazebo server on the run's own world.sdf, rendering exactly as
+#                          the flights do (NVIDIA EGL, phase1.gpu.nvidia.yaml), + the same ground
+#                          texture; replay_flight.py moves the drone along the recorded GT poses.
+#   gnss-replay-gui-<run>  the Gazebo window, sharing the server's network namespace only, on the
+#                          desktop GPU (VIEWER_GL=intel default | software | nvidia).
+# The server must not use Mesa EGL: headless Mesa segfaulted in driCreateNewScreen (first three
+# replay attempts of 20261212-f1route4), with or without the NVIDIA node visible.
+# The run directory is mounted read-only; nothing of the flight, its FCU, VIO or evidence is
+# touched. The replay is NOT evidence: label any recording "replay of recorded flight <run-id>".
 set -euo pipefail
 RUN=${1:?usage: replay_flight.sh <run-id> [loops]}
 LOOPS=${2:-1}
@@ -21,51 +24,63 @@ RUNDIR=$ROOT/phase1_runs/$RUN
 for f in compose.env models/world.sdf artifacts/flight_plan.json evidence/flight-source/poses.jsonl; do
   [[ -f $RUNDIR/$f ]] || { echo "missing $RUNDIR/$f (closed flight run required)" >&2; exit 1; }
 done
+EGL_VENDOR=/usr/share/glvnd/egl_vendor.d/10_nvidia.json
+[[ -f $EGL_VENDOR ]] || { echo "missing $EGL_VENDOR (NVIDIA EGL, as for the flights)" >&2; exit 1; }
 IMAGE=$(grep '^P1_PHYSICS_IMAGE=' "$RUNDIR/compose.env" | cut -d= -f2)
 PROFILE=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["profile"])' "$RUNDIR/artifacts/flight_plan.json")
 FIXTURE=$(cd "$ROOT" && python3 -B -c 'import sys; from run_simulated_flight import FIXTURES; print(FIXTURES[sys.argv[1]])' "$PROFILE")
 GL=${VIEWER_GL:-intel}
 case $GL in
-  intel)    # Only the Intel nodes: Mesa EGL in the replay server segfaulted in driCreateNewScreen when it
-            # also saw the NVIDIA node (no Mesa driver for it), even with software rendering requested.
-            GPU_ARGS=(-e LIBGL_ALWAYS_SOFTWARE=0)
-            for n in /sys/class/drm/card[0-9]* /sys/class/drm/renderD*; do
-              [[ $(basename "$n") == *-* ]] && continue
-              [[ $(cat "$n/device/vendor" 2>/dev/null) == 0x8086 ]] && GPU_ARGS+=(--device "/dev/dri/$(basename "$n")")
-            done
-            (( ${#GPU_ARGS[@]} > 2 )) || { echo "no Intel GPU node found: use VIEWER_GL=software" >&2; exit 2; } ;;
-  software) GPU_ARGS=(-e LIBGL_ALWAYS_SOFTWARE=1) ;;
-  nvidia)   GPU_ARGS=(--gpus all -e LIBGL_ALWAYS_SOFTWARE=0 -e NVIDIA_DRIVER_CAPABILITIES=graphics,utility,compute
-                      -e __GLX_VENDOR_LIBRARY_NAME=nvidia) ;;
+  intel)    GUI_GPU=(--device /dev/dri -e LIBGL_ALWAYS_SOFTWARE=0) ;;
+  software) GUI_GPU=(-e LIBGL_ALWAYS_SOFTWARE=1) ;;
+  nvidia)   GUI_GPU=(--gpus all -e LIBGL_ALWAYS_SOFTWARE=0 -e NVIDIA_DRIVER_CAPABILITIES=graphics,utility,compute
+                     -e __GLX_VENDOR_LIBRARY_NAME=nvidia) ;;
   *) echo "VIEWER_GL must be intel, software or nvidia" >&2; exit 2 ;;
 esac
-xhost +local: >/dev/null
-trap 'xhost -local: >/dev/null 2>&1 || true' EXIT
+SERVER=gnss-replay-$RUN
+GUI=gnss-replay-gui-$RUN
+GZ_ENV=(-e GZ_PARTITION="replay-$RUN" -e GZ_SIM_SYSTEM_PLUGIN_PATH=/opt/ardupilot_gazebo/build
+        -e GZ_SIM_RESOURCE_PATH=/run/integration/models:/opt/ardupilot_gazebo/models:/opt/ardupilot_gazebo/worlds)
+MOUNTS=(-v "$ROOT":/opt/integration:ro -v "$RUNDIR":/run/integration:ro)
+# The ground texture file must be readable by the window too (its material names the file path).
+FIXDIR=$(mktemp -d /tmp/gnss-replay-fixture.XXXXXX)
+ROS='source /opt/ros/jazzy/setup.bash 2>/dev/null;'
+cleanup() {
+  docker exec "$SERVER" sh -c 'rm -rf /tmp/replay-fixture/*' >/dev/null 2>&1 || true
+  docker rm -f "$GUI" "$SERVER" >/dev/null 2>&1 || true
+  rmdir "$FIXDIR" 2>/dev/null || true
+  xhost -local: >/dev/null 2>&1 || true
+}
+trap cleanup EXIT
+docker rm -f "$GUI" "$SERVER" >/dev/null 2>&1 || true   # leftovers of an interrupted replay
 echo "REPLAY of $RUN ($PROFILE, fixture: $FIXTURE) on $IMAGE"
-echo "The Gazebo window opens in ~20 s; the drone starts moving ~15 s later. Start the screen recording then."
-docker run --rm --name "gnss-replay-$RUN" --network none \
-  "${GPU_ARGS[@]}" \
+docker run -d --name "$SERVER" --network none --gpus all \
+  -e LIBGL_ALWAYS_SOFTWARE=0 -e NVIDIA_DRIVER_CAPABILITIES=graphics,utility,compute \
+  -e __EGL_VENDOR_LIBRARY_FILENAMES="$EGL_VENDOR" -v "$EGL_VENDOR":"$EGL_VENDOR":ro \
+  "${GZ_ENV[@]}" "${MOUNTS[@]}" -v "$FIXDIR":/tmp/replay-fixture --entrypoint bash "$IMAGE" \
+  -lc "$ROS gz sim -s --headless-rendering -v 1 /run/integration/models/world.sdf > /tmp/replay-server.log 2>&1" >/dev/null
+started=
+for _ in $(seq 1 40); do
+  docker exec "$SERVER" bash -lc "$ROS gz service -l 2>/dev/null" 2>/dev/null | grep -q /world/iris_runway/create && { started=1; break; }
+  docker container inspect -f '{{.State.Running}}' "$SERVER" 2>/dev/null | grep -qx true || break
+  sleep 1
+done
+if [[ -z $started ]]; then
+  echo "replay world did not start:" >&2
+  docker logs "$SERVER" 2>&1 | tail -5 >&2
+  docker exec "$SERVER" tail -20 /tmp/replay-server.log >&2 2>/dev/null || true
+  exit 1
+fi
+docker exec "$SERVER" bash -lc "$ROS python3 -B /opt/integration/vio_ground_fixture.py create --directory /tmp/replay-fixture $FIXTURE --pattern noise > /tmp/replay-fixture.log 2>&1" \
+  || echo "ground texture not added (docker exec $SERVER cat /tmp/replay-fixture.log)"
+xhost +local: >/dev/null
+docker run -d --name "$GUI" --network "container:$SERVER" "${GUI_GPU[@]}" \
   -e DISPLAY="$DISPLAY" -e QT_X11_NO_MITSHM=1 -e QT_QPA_PLATFORM=xcb -v /tmp/.X11-unix:/tmp/.X11-unix:ro \
-  -e GZ_PARTITION="replay-$RUN" \
-  -e GZ_SIM_SYSTEM_PLUGIN_PATH=/opt/ardupilot_gazebo/build \
-  -e GZ_SIM_RESOURCE_PATH=/run/integration/models:/opt/ardupilot_gazebo/models:/opt/ardupilot_gazebo/worlds \
-  -e FIXTURE="$FIXTURE" -e LOOPS="$LOOPS" \
-  -v "$ROOT":/opt/integration:ro -v "$RUNDIR":/run/integration:ro \
-  --entrypoint bash "$IMAGE" -lc '
-    source /opt/ros/jazzy/setup.bash 2>/dev/null
-    # The paused replay server never renders a camera frame, but loading the camera sensor still
-    # starts Ogre. Headless EGL picked the NVIDIA device node without a Mesa driver and segfaulted
-    # (first replay of 20261212-f1route4), so the server uses Mesa software rendering; the window
-    # keeps VIEWER_GL.
-    LIBGL_ALWAYS_SOFTWARE=1 gz sim -s --headless-rendering -v 1 /run/integration/models/world.sdf > /tmp/replay-server.log 2>&1 &
-    for i in $(seq 1 30); do gz service -l 2>/dev/null | grep -q /world/iris_runway/create && break; sleep 1; done
-    gz service -l 2>/dev/null | grep -q /world/iris_runway/create || { echo "replay world did not start:"; tail -20 /tmp/replay-server.log; exit 1; }
-    python3 -B /opt/integration/vio_ground_fixture.py create --directory /tmp/replay-fixture $FIXTURE --pattern noise > /tmp/replay-fixture.log 2>&1 \
-      || echo "ground texture not added (see /tmp/replay-fixture.log)"
-    gz sim -g -v 1 > /tmp/replay-gui.log 2>&1 &
-    sleep 12
-    gz service -s /gui/follow --reqtype gz.msgs.StringMsg --reptype gz.msgs.Boolean --timeout 2000 --req "data: \"iris_with_gimbal\"" >/dev/null 2>&1 || true
-    gz service -s /gui/follow/offset --reqtype gz.msgs.Vector3d --reptype gz.msgs.Boolean --timeout 2000 --req "x: -7, y: -7, z: 5" >/dev/null 2>&1 || true
-    python3 -B /opt/integration/replay_flight.py --run /run/integration --loops "$LOOPS"
-    echo "replay finished: close the Gazebo window (or Ctrl+C)"
-    wait'
+  "${MOUNTS[@]}" -v "$FIXDIR":/tmp/replay-fixture:ro "${GZ_ENV[@]}" --entrypoint bash "$IMAGE" -lc "$ROS gz sim -g -v 1" >/dev/null
+echo "The Gazebo window is opening: start the screen recording (Print -> Screen recording). Drone moves in ~15 s."
+sleep 15
+docker exec "$GUI" bash -lc "$ROS gz service -s /gui/follow --reqtype gz.msgs.StringMsg --reptype gz.msgs.Boolean --timeout 2000 --req 'data: \"iris_with_gimbal\"'" >/dev/null 2>&1 || true
+docker exec "$GUI" bash -lc "$ROS gz service -s /gui/follow/offset --reqtype gz.msgs.Vector3d --reptype gz.msgs.Boolean --timeout 2000 --req 'x: -7, y: -7, z: 5'" >/dev/null 2>&1 || true
+docker exec "$SERVER" bash -lc "$ROS python3 -B /opt/integration/replay_flight.py --run /run/integration --loops $LOOPS"
+echo "replay finished; press Enter to close the window"
+read -r _
