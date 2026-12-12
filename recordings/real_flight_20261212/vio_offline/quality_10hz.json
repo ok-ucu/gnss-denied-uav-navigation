@@ -1,0 +1,134 @@
+{
+  "Input: recording": {
+    "imu_rate": {
+      "status": "FAIL",
+      "text": "IMU rate 25 Hz over 2418 rows (VIO needs >= 50, OpenVINS/Kalibr want >= 100-200)",
+      "value": 25.0
+    },
+    "imu_gaps": {
+      "status": "OK",
+      "text": "IMU gaps: longest 41 ms; 0 longer than 3 periods; 0 of 0.2-3 s (VIO coasts without accelerometer); 0 of 3 s or more (VIO skips); 0 stamps not increasing",
+      "value": {
+        "max_gap_s": 0.040523999999997784,
+        "over_3_periods": 0,
+        "coast": 0,
+        "skip": 0,
+        "backwards": 0
+      }
+    },
+    "imu_units": {
+      "status": "OK",
+      "text": "median accelerometer magnitude 9.81 m/s^2 (expect ~9.8: checks units and scale); max gyro magnitude 2.93 rad/s",
+      "value": 9.811
+    },
+    "vibration": {
+      "status": "OK",
+      "text": "accelerometer vibration 0.30 m/s^2 RMS after removing the slow part (above ~1 hurts any inertial method; above 3 expect trouble)",
+      "value": 0.3
+    },
+    "camera_rate": {
+      "status": "WARN",
+      "text": "camera rate 10.0 Hz over 733 frames, 73.3 s",
+      "value": 10.0
+    },
+    "camera_gaps": {
+      "status": "OK",
+      "text": "camera gaps: 0 intervals longer than 1.5 frame periods (0.0 %), longest 133 ms; 0 stamps not increasing",
+      "value": {
+        "dropped_intervals": 0,
+        "max_gap_s": 0.13333333399999958
+      }
+    },
+    "overlap": {
+      "status": "OK",
+      "text": "IMU starts +4.55 s before the first frame and ends +18.87 s after the last one (both should be positive)",
+      "value": {
+        "lead_s": 4.546088,
+        "tail_s": 18.86730533299999
+      }
+    },
+    "attitude": {
+      "status": "WARN",
+      "text": "autopilot attitude 10 Hz, longest gap 100 ms",
+      "value": 10.0
+    },
+    "range": {
+      "status": "WARN",
+      "text": "no distance.csv: flow scale will come from the autopilot height (not independent)",
+      "value": null
+    },
+    "mounting": {
+      "status": "OK",
+      "text": "calibration camera_params.json: camera mounting differs from the one vio_frontend.py assumes by 0.0 deg; optical axis 0.0 deg off body-down; time shift +0.0 ms",
+      "value": 0.0
+    },
+    "ground_truth": {
+      "status": "WARN",
+      "text": "no ground truth in the recording: drift cannot be computed",
+      "value": null
+    }
+  },
+  "Our VIO: ~/datasets/real_flight_20261212/results_rec10/vio": {
+    "source": {
+      "status": "OK",
+      "text": "estimator sources: checkout, identical to the pinned vio-setup commit: True; attitude: recorded, height: auto (fallback local_position.csv), gyro for flow: sample, time shift +0.0 ms",
+      "value": null
+    },
+    "accepted_share": {
+      "status": "FAIL",
+      "text": "frames: 365 accepted (50 %), 356 rejected by the innovation gate (49 %), 11 without a flow measurement (2 %)",
+      "value": {
+        "accepted": 365,
+        "gated": 356,
+        "no_measurement": 11,
+        "frames": 732
+      }
+    },
+    "tracking_loss": {
+      "status": "OK",
+      "text": "tracking loss (>= 1 s without an accepted frame): 0 intervals, 0.0 s in total, longest 0.0 s",
+      "value": {
+        "intervals": [],
+        "total_s": 0,
+        "longest_s": 0.0
+      }
+    },
+    "quality": {
+      "status": "FAIL",
+      "text": "self-reported quality: degraded (< 0.5) 58 % of the time, output paused (< 0.1) 1 %; 37 degraded events, 0 velocity resets",
+      "value": {
+        "degraded_share": 0.5798332258070465,
+        "paused_share": 0.008844812632173222,
+        "velocity_resets": 0
+      }
+    },
+    "nis": {
+      "status": "FAIL",
+      "text": "NIS of the flow velocity update (2 dof): median 13.7, mean 33.9 (expect ~2), 31 % below 5.99 (expect ~95 %). Large values = the filter trusts the flow (or itself) more than the data supports",
+      "value": {
+        "mean": 33.931434027777776,
+        "median": 13.6682,
+        "share_below_chi2_95": 0.3125
+      }
+    },
+    "imu_gaps_seen": {
+      "status": "OK",
+      "text": "estimator IMU steps: 1831 normal, 0 coasting (0.2-3 s gap), 0 skipped",
+      "value": null
+    },
+    "processing": {
+      "status": "OK",
+      "text": "processing per frame on this computer: mean 8.67 ms, p95 9.78 ms (the brief allows 50 ms frame -> MAVLink on the on-board computer; this is not that computer)",
+      "value": {
+        "mean": 8.67,
+        "p95": 9.78,
+        "max": 14.73
+      }
+    },
+    "state_sanity": {
+      "status": "OK",
+      "text": "state finite: True; highest estimated speed 3.0 m/s (bound 40)",
+      "value": 3.0308338217394892
+    }
+  }
+}

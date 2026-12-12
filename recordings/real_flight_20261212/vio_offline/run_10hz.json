@@ -1,0 +1,67 @@
+{
+  "recording": "~/datasets/real_flight_20261212/rec10",
+  "out": "~/datasets/real_flight_20261212/results_rec10/vio",
+  "vio_source": {
+    "directory": "~/\u041f\u041e\u041a/gnss-denied-uav-navigation/vio",
+    "origin": "checkout",
+    "pinned_commit": "d33f66008fd7b6de332c96dd324b8ddbd320c194",
+    "sha256": {
+      "vio_core.py": "1bddfbbcf12fad27bf5c769a1718f11d9592f2bee54bdb238781b11f5dc40efa",
+      "vio_frontend.py": "db69d2c5a11ce2ad20cc3f94d78f35aa2b07b6755931372b7e5f3fc0a3d11682"
+    },
+    "matches_pin": true
+  },
+  "settings": {
+    "attitude": "recorded",
+    "vertical": "auto",
+    "gyro": "sample",
+    "height_fallback": "local_position.csv",
+    "scale": 1.0,
+    "fx_used": 525.0,
+    "rate": 30.0,
+    "start": 0.0,
+    "end": 73.26666666700001,
+    "yaw0_deg": 0.0,
+    "only_sent": false,
+    "camera_params": "~/datasets/real_flight_20261212/rec10/camera_params.json",
+    "ekf_overrides": {},
+    "frontend_overrides": {},
+    "timeshift_cam_imu_s": 0.0,
+    "mount_deviation_deg": 0.0
+  },
+  "counters": {
+    "imu": 1832,
+    "output_pauses": 4,
+    "degraded_events": 37,
+    "predict": 1831,
+    "frames": 732,
+    "frames_no_measurement": 11,
+    "frames_accepted": 365,
+    "frames_gated": 356
+  },
+  "accepted": 365,
+  "rejected": 367,
+  "velocity_resets": 0,
+  "states_written": 1868,
+  "states_exported": 1868,
+  "wall_s": 6.9,
+  "realtime_factor": 10.62,
+  "frame_proc_ms": {
+    "mean": 8.67,
+    "p95": 9.78,
+    "max": 14.73
+  },
+  "trajectory": {
+    "name": "vio",
+    "rows": 1868,
+    "t0_ns": 17239000000,
+    "time": "seconds from t0_ns (first camera frame of the recording)",
+    "world": "ENU",
+    "body": "FLU",
+    "quaternion": "Hamilton body->world, TUM order x y z w",
+    "has_orientation": true,
+    "has_velocity": true,
+    "has_covariance": true,
+    "path_length_m": 89.851
+  }
+}

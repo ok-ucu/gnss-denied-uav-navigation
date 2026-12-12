@@ -1,0 +1,111 @@
+{
+  "recording": "~/datasets/real_flight_20261212/rec30",
+  "frame_pairs": 2198,
+  "stabilisation": {
+    "best": {
+      "sigma_s": 0.3,
+      "slope": 0.971,
+      "corr": 0.916,
+      "rms_error_rad_s": 0.0874
+    },
+    "unsmoothed": {
+      "sigma_s": 0.0,
+      "slope": 0.739,
+      "corr": 0.866,
+      "rms_error_rad_s": 0.1324
+    },
+    "stabilised": true,
+    "table": [
+      {
+        "sigma_s": 0.0,
+        "slope": 0.739,
+        "corr": 0.866,
+        "rms_error_rad_s": 0.1324
+      },
+      {
+        "sigma_s": 0.05,
+        "slope": 0.756,
+        "corr": 0.873,
+        "rms_error_rad_s": 0.1268
+      },
+      {
+        "sigma_s": 0.1,
+        "slope": 0.793,
+        "corr": 0.888,
+        "rms_error_rad_s": 0.1153
+      },
+      {
+        "sigma_s": 0.15,
+        "slope": 0.838,
+        "corr": 0.901,
+        "rms_error_rad_s": 0.1035
+      },
+      {
+        "sigma_s": 0.2,
+        "slope": 0.885,
+        "corr": 0.911,
+        "rms_error_rad_s": 0.0943
+      },
+      {
+        "sigma_s": 0.25,
+        "slope": 0.93,
+        "corr": 0.916,
+        "rms_error_rad_s": 0.0889
+      },
+      {
+        "sigma_s": 0.3,
+        "slope": 0.971,
+        "corr": 0.916,
+        "rms_error_rad_s": 0.0874
+      },
+      {
+        "sigma_s": 0.35,
+        "slope": 1.008,
+        "corr": 0.912,
+        "rms_error_rad_s": 0.0892
+      },
+      {
+        "sigma_s": 0.4,
+        "slope": 1.039,
+        "corr": 0.905,
+        "rms_error_rad_s": 0.0931
+      },
+      {
+        "sigma_s": 0.5,
+        "slope": 1.086,
+        "corr": 0.883,
+        "rms_error_rad_s": 0.1037
+      },
+      {
+        "sigma_s": 0.6,
+        "slope": 1.12,
+        "corr": 0.858,
+        "rms_error_rad_s": 0.1146
+      },
+      {
+        "sigma_s": 0.8,
+        "slope": 1.164,
+        "corr": 0.807,
+        "rms_error_rad_s": 0.1325
+      }
+    ]
+  },
+  "shake_band_hz": [
+    2.0,
+    5.0
+  ],
+  "shake": {
+    "x": {
+      "image_rms_rad_s": 0.0355,
+      "gyro_rms_rad_s": 0.0463,
+      "ratio": 0.77,
+      "peak_hz": 3.12
+    },
+    "y": {
+      "image_rms_rad_s": 0.1668,
+      "gyro_rms_rad_s": 0.0297,
+      "ratio": 5.61,
+      "peak_hz": 3.49
+    }
+  }
+}
