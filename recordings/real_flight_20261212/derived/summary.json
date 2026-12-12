@@ -1,0 +1,44 @@
+{
+  "scope": "OFFLINE real-flight shape estimate; not a reference trajectory",
+  "bin": "recordings/real_flight_20261212/flight.BIN",
+  "bin_sha256": "e3d8dc230b2fd5ad4d1db406ae8ec08d1a65a38de7780481812c3c3ae950dbb8",
+  "video": "recordings/real_flight_20261212/video.mp4",
+  "video_sha256": "a4091e311c5709e18ae48020e5a45b92c112d0f7581d960d60372d04faa5934a",
+  "video_fps": 29.972739663789188,
+  "video_pairs": 2198,
+  "motors_on_log_s": [
+    21.075401,
+    93.975441
+  ],
+  "sync": {
+    "offset_s": 17.239,
+    "corr": -0.8653,
+    "sign": -1,
+    "samples": 2198,
+    "halves_s": [
+      17.238,
+      17.247
+    ],
+    "halves_agree": true
+  },
+  "fx_px_assumed": 1050.0,
+  "step": 3,
+  "origin": [
+    49.8205949568,
+    24.0254696697
+  ],
+  "assumptions": [
+    "fx not calibrated",
+    "camera mount as vio_frontend.FlowFrontend expects",
+    "height = baro altitude above take-off"
+  ],
+  "track": {
+    "points": 733,
+    "accepted": 722,
+    "accepted_share": 0.986,
+    "path_m": 75.74,
+    "end_from_start_m": 19.52,
+    "max_radius_m": 25.1,
+    "max_height_m": 4.69
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "offset_s": 17.239,
+  "corr": -0.8653,
+  "sign": -1,
+  "samples": 2198,
+  "halves_s": [
+    17.238,
+    17.247
+  ],
+  "halves_agree": true
+}
