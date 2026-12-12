@@ -16,10 +16,13 @@ from launch_phase1 import validate_run_id, validate_vio_dir
 from runtime_candidate import ROOT, load_candidate, sha
 from simulation_vision import prepare_permit, origin_values
 from simulation_flight import verify_proof, decode_dataflash, current_fusion_attestation, SCOPE, PROFILES, SCENARIOS, GT_ABORT_MAX_M, scenario_parameters, route_parameters
-# Visual-only ground fixture (size m, finest noise scale m). The 2 cm noise is trackable to ~1.5 m
-# (vio_ground_fixture.py); at 5 m one camera pixel covers ~2.4 cm, so 5 m profiles use 5 cm detail
-# on the largest fixture (32 m) so point B (<= 10 m) stays over texture. f1/baseline unchanged.
-FIXTURES={'baseline':(16,.02),'f1':(16,.02),'f1h5':(32,.05),'f1route':(32,.05)}
+# Visual-only ground fixture arguments (vio_ground_fixture.py). f1/baseline unchanged. 5 m profiles:
+# same 2 cm finest detail (the camera starts ~0.1 m above ground) plus coarser octaves with contrast
+# for 5 m, on the largest fixture (32 m) so point B (<= 10 m) stays over texture. 5 cm detail alone
+# (20261212-f1h5nom2) gave no inliers on the ground: ARM blocked.
+_FIXTURE_5M='--size-m 32 --tile-size-m .02 --octaves 7 --persistence .85 --px-per-finest 4'
+FIXTURES={'baseline':'--size-m 16 --tile-size-m .02','f1':'--size-m 16 --tile-size-m .02',
+          'f1h5':_FIXTURE_5M,'f1route':_FIXTURE_5M}
 from flight_monitor import FlightMonitor
 
 
@@ -119,7 +122,7 @@ def main():
         with (run/'artifacts/flight_plan.json').open('x') as f:json.dump(plan,f,allow_nan=False)
         # Integration-owned visual scene only; no sensor/physics/model change.
         command(['docker','exec',names['vio'],'bash','-lc',ros+
-            'python3 -B /opt/integration/vio_ground_fixture.py create --directory /run/integration/artifacts/flight-fixture --size-m %g --tile-size-m %g --pattern noise'%FIXTURES.get(a.profile,FIXTURES['f1'])],
+            'python3 -B /opt/integration/vio_ground_fixture.py create --directory /run/integration/artifacts/flight-fixture '+FIXTURES[a.profile]+' --pattern noise'],
             'flight-fixture.txt',30);fixture=True
         camera='/world/iris_runway/model/iris_with_gimbal/model/gimbal/link/pitch_link/sensor/camera/image'
         start('flight-camera','vio',ros+'exec ros2 run ros_gz_bridge parameter_bridge '+camera+'@sensor_msgs/msg/Image[gz.msgs.Image')
