@@ -16,10 +16,10 @@ from pathlib import Path
 import threading
 import time
 
-AIRBORNE = ('ARM', 'CLIMB', 'HOVER', 'LAND', 'EMERGENCY_LAND')
+AIRBORNE = ('ARM', 'CLIMB', 'HOVER', 'TRANSIT', 'HOVER_B', 'LAND', 'EMERGENCY_LAND')
 # GT abort before LAND only: near touchdown the downward VIO may lose features by design
 # (the automaton's near-ground LAND rule); a LAND is already the abort action.
-GT_ABORT_STATES = ('ARM', 'CLIMB', 'HOVER')
+GT_ABORT_STATES = ('ARM', 'CLIMB', 'HOVER', 'TRANSIT', 'HOVER_B')  # route states watched too
 
 
 def finite(value):

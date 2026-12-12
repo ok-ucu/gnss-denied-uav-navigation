@@ -12,7 +12,10 @@ from types import SimpleNamespace
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from analyze_external_nav import TYPES, analyze, main, read_capture, validate_measurement
 from test_ekf_covariance import pose_covariance, speed_covariance
-from pymavlink.dialects.v20 import ardupilotmega as mavlink
+try:
+    from pymavlink.dialects.v20 import ardupilotmega as mavlink
+except ModuleNotFoundError:  # test dependency only; the runtime image does not ship pymavlink
+    raise unittest.SkipTest('pymavlink not installed')
 
 
 def messages(times, speed_times=None):

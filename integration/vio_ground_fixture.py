@@ -12,6 +12,11 @@ Patterns (scene texture only, never a sensor measurement):
   noise    non-repeating multi-scale texture for flight: random detail from
            --tile-size-m up to 16x that, so it stays trackable from takeoff
            height to ~1.5 m and has no period to alias on.
+           5 m flights (f1h5/f1route): --octaves 7 --persistence .85
+           --px-per-finest 4 on 32 m keeps the 2 cm detail for the ground
+           (VIO starts at ~0.1 m) and adds 0.64-1.28 m structure with real
+           contrast for 5 m. 5 cm detail alone (20261212-f1h5nom2) left the
+           camera on the ground without inliers: every frame skipped.
 """
 import argparse
 import json
@@ -43,7 +48,8 @@ def checker_texture(size_m, tile_size_m):
     return np.where(((xx//CHECKER_PX_PER_TILE+yy//CHECKER_PX_PER_TILE) % 2) == 0, 210, 55).astype('uint8')
 
 
-def noise_texture(size_m, tile_size_m, seed=0):
+def noise_texture(size_m, tile_size_m, seed=0, octaves=NOISE_OCTAVES, persistence=.75,
+                  px_per_finest=NOISE_PX_PER_FINEST):
     """Sum of random value-noise octaves, contrast-stretched to 30..225.
 
     Each octave is an independent random grid with cell size tile*2^k,
@@ -52,15 +58,18 @@ def noise_texture(size_m, tile_size_m, seed=0):
     import cv2
     import numpy as np
     validate(size_m, tile_size_m)
-    pixels = int(round(size_m/tile_size_m))*NOISE_PX_PER_FINEST
-    if not NOISE_PX_PER_FINEST <= pixels <= MAX_PIXELS:
+    if (type(octaves) is not int or not 1 <= octaves <= 8 or type(px_per_finest) is not int or
+            not 4 <= px_per_finest <= 16 or not math.isfinite(persistence) or not .5 <= persistence <= 1):
+        raise ValueError('Invalid noise octaves/persistence/px-per-finest')
+    pixels = int(round(size_m/tile_size_m))*px_per_finest
+    if not px_per_finest <= pixels <= MAX_PIXELS:
         raise ValueError('Texture memory budget exceeded')
     rng = np.random.default_rng(seed)
     image = np.zeros((pixels, pixels), np.float32)
-    for k in range(NOISE_OCTAVES):
-        cells = max(2, int(round(pixels/(NOISE_PX_PER_FINEST*2**k))))
+    for k in range(octaves):
+        cells = max(2, int(round(pixels/(px_per_finest*2**k))))
         grid = rng.standard_normal((cells, cells)).astype(np.float32)
-        image += cv2.resize(grid, (pixels, pixels), interpolation=cv2.INTER_CUBIC)*(.75**k)
+        image += cv2.resize(grid, (pixels, pixels), interpolation=cv2.INTER_CUBIC)*(persistence**k)
     image -= image.mean()
     image *= 60/max(float(image.std()), 1e-6)
     return np.clip(image+127.5, 30, 225).astype('uint8')
@@ -79,6 +88,9 @@ def main(argv=None):
                    help='checker: tile size; noise: finest detail scale. Opt-in scene texture scale; never changes a sensor measurement')
     p.add_argument('--pattern', choices=['checker', 'noise'], default='checker')
     p.add_argument('--seed', type=int, default=0, help='noise pattern only; fixed for reproducible scenes')
+    p.add_argument('--octaves', type=int, default=NOISE_OCTAVES, help='noise only: scales tile*2^0..2^(n-1)')
+    p.add_argument('--persistence', type=float, default=.75, help='noise only: amplitude ratio per octave')
+    p.add_argument('--px-per-finest', type=int, default=NOISE_PX_PER_FINEST, help='noise only: texels per finest cell')
     a = p.parse_args(argv)
     a.directory.mkdir(exist_ok=True, parents=True)
     if a.action == 'create':
@@ -86,7 +98,8 @@ def main(argv=None):
         if a.pattern == 'checker':
             image, texture = checker_texture(a.size_m, a.tile_size_m), a.directory/'checker.png'
         else:
-            image, texture = noise_texture(a.size_m, a.tile_size_m, a.seed), a.directory/'ground_noise.png'
+            image, texture = noise_texture(a.size_m, a.tile_size_m, a.seed, a.octaves, a.persistence,
+                                   a.px_per_finest), a.directory/'ground_noise.png'
         if not cv2.imwrite(str(texture), image):
             raise RuntimeError('Cannot write texture')
         sdf = fixture_sdf(a.size_m, texture)

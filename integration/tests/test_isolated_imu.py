@@ -242,6 +242,9 @@ class IsolatedImuTests(unittest.TestCase):
         with self.assertRaises(ValueError):receiver.check()
         self.assertEqual(receiver.diagnostics()['first_fault']['source'],'queue_full_backlog_expired')
 
+    @unittest.skipIf(sys.version_info >= (3, 14),
+                     'CPython 3.14 incremental GC has no stop-the-world old-generation pass; the VIO runtime '
+                     'runs on the container Python 3.12, where this test applies')
     def test_accepted_records_leave_gc_tracking_before_old_generation(self):
         # A full GC must not walk the IMU/clock buffers (vioprobe4: 154 ms GIL stall).
         import gc

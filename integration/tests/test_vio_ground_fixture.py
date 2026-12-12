@@ -88,6 +88,43 @@ class FixtureTextures(unittest.TestCase):
 
 
 @unittest.skipIf(np is None, 'NumPy/OpenCV required')
+class FiveMetreFixture(unittest.TestCase):
+    """f1h5/f1route texture: one fixture from the ground (~0.1 m) to 5 m and above."""
+    ARGS = dict(octaves=7, persistence=.85, px_per_finest=4)
+
+    @classmethod
+    def setUpClass(cls):
+        cls.five = fixture.noise_texture(16, .02, 0, **cls.ARGS)
+        cls.coarse = fixture.noise_texture(16, .05)
+
+    def test_defaults_are_byte_identical(self):
+        np.testing.assert_array_equal(fixture.noise_texture(2, .02, 0),
+                                      fixture.noise_texture(2, .02, 0, 5, .75, 8))
+
+    def test_flight_fixture_fits_the_budget(self):
+        self.assertEqual(int(round(32/.02))*self.ARGS['px_per_finest'], fixture.MAX_PIXELS)
+        for bad in (dict(octaves=0), dict(octaves=9), dict(persistence=.4), dict(persistence=float('nan')),
+                    dict(px_per_finest=3), dict(octaves=7.0)):
+            with self.subTest(**bad), self.assertRaises(ValueError):
+                fixture.noise_texture(2, .02, 0, **dict(self.ARGS, **bad))
+
+    def test_coarse_only_texture_starves_the_ground_camera(self):
+        # 20261212-f1h5nom2: 5 cm detail, every frame on the ground skipped for inliers.
+        _, result = flow_pair(self.coarse, 16, .1, (.002, .0), start=(0., 0.))
+        self.assertIsNone(result)
+
+    def test_ground_to_five_metres_measures_motion(self):
+        for height, move in ((.1, (.002, -.003)), (.19, (.006, -.0206)), (1.3, (.02, .03)),
+                             (5., (.3, -.2)), (7., (.5, .0))):
+            with self.subTest(height=height):
+                _, result = flow_pair(self.five, 16, height, move, start=(0., 0.))
+                self.assertIsNotNone(result)
+                self.assertGreater(result.n_inliers, 100)
+                gsd = height/FX  # metres per camera pixel
+                np.testing.assert_allclose(result.v_xy*.1, move, atol=max(5e-4, gsd/4))
+
+
+@unittest.skipIf(np is None, 'NumPy/OpenCV required')
 class RenderBench(unittest.TestCase):
     """Pinned frontend on rendered views of each fixture texture."""
     @classmethod
