@@ -26,7 +26,14 @@ PROFILE=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["profi
 FIXTURE=$(cd "$ROOT" && python3 -B -c 'import sys; from run_simulated_flight import FIXTURES; print(FIXTURES[sys.argv[1]])' "$PROFILE")
 GL=${VIEWER_GL:-intel}
 case $GL in
-  intel)    GPU_ARGS=(--device /dev/dri -e LIBGL_ALWAYS_SOFTWARE=0) ;;
+  intel)    # Only the Intel nodes: Mesa EGL in the replay server segfaulted in driCreateNewScreen when it
+            # also saw the NVIDIA node (no Mesa driver for it), even with software rendering requested.
+            GPU_ARGS=(-e LIBGL_ALWAYS_SOFTWARE=0)
+            for n in /sys/class/drm/card[0-9]* /sys/class/drm/renderD*; do
+              [[ $(basename "$n") == *-* ]] && continue
+              [[ $(cat "$n/device/vendor" 2>/dev/null) == 0x8086 ]] && GPU_ARGS+=(--device "/dev/dri/$(basename "$n")")
+            done
+            (( ${#GPU_ARGS[@]} > 2 )) || { echo "no Intel GPU node found: use VIEWER_GL=software" >&2; exit 2; } ;;
   software) GPU_ARGS=(-e LIBGL_ALWAYS_SOFTWARE=1) ;;
   nvidia)   GPU_ARGS=(--gpus all -e LIBGL_ALWAYS_SOFTWARE=0 -e NVIDIA_DRIVER_CAPABILITIES=graphics,utility,compute
                       -e __GLX_VENDOR_LIBRARY_NAME=nvidia) ;;
