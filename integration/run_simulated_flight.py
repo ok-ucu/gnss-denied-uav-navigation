@@ -4,6 +4,7 @@ Never changes the DISARMED launcher or an existing stack. All flight commands
 remain inside phase1_transport; no second/direct FCU connection is created.
 """
 import argparse
+import math
 import json
 from pathlib import Path
 import subprocess
@@ -14,7 +15,11 @@ import time
 from launch_phase1 import validate_run_id, validate_vio_dir
 from runtime_candidate import ROOT, load_candidate, sha
 from simulation_vision import prepare_permit, origin_values
-from simulation_flight import verify_proof, decode_dataflash, current_fusion_attestation, SCOPE, PROFILES, SCENARIOS, GT_ABORT_MAX_M, scenario_parameters
+from simulation_flight import verify_proof, decode_dataflash, current_fusion_attestation, SCOPE, PROFILES, SCENARIOS, GT_ABORT_MAX_M, scenario_parameters, route_parameters
+# Visual-only ground fixture (size m, finest noise scale m). The 2 cm noise is trackable to ~1.5 m
+# (vio_ground_fixture.py); at 5 m one camera pixel covers ~2.4 cm, so 5 m profiles use 5 cm detail
+# on the largest fixture (32 m) so point B (<= 10 m) stays over texture. f1/baseline unchanged.
+FIXTURES={'baseline':(16,.02),'f1':(16,.02),'f1h5':(32,.05),'f1route':(32,.05)}
 from flight_monitor import FlightMonitor
 
 
@@ -36,14 +41,21 @@ def main():
     p.add_argument('--dropout-s',type=float,default=2.0)
     p.add_argument('--loss-after-hover-s',type=float,default=20.0)
     p.add_argument('--gt-abort-m',type=float,default=GT_ABORT_MAX_M,help='Live |VIO-GT| abort (host stops VIO -> LAND); <= 2 m')
+    p.add_argument('--route-ne',help='f1route only: point B as NORTH,EAST metres from takeoff point A (3..10 m), e.g. 8,0')
     a=p.parse_args()
     scenario=dict(profile=a.profile,scenario=a.scenario,gt_abort_m=a.gt_abort_m,
         vision_dropout=dict(after_hover_s=a.dropout_after_hover_s,duration_s=a.dropout_s) if a.scenario=='dropout' else None,
         vio_loss_after_hover_s=a.loss_after_hover_s if a.scenario=='loss' else None)
+    if a.route_ne is not None:scenario['route_ne_m']=[float(v) for v in a.route_ne.split(',')]
     limits,_=scenario_parameters(scenario)
+    route=route_parameters(scenario)
+    if route is not None:
+        north,east=route;lat0,lon0,_=map(float,a.origin.split(','))
+        print('ROUTE: A = takeoff %.7f,%.7f; B = %+.2f m north, %+.2f m east = %.7f,%.7f; %.0f m AGL'%(
+            lat0,lon0,north,east,lat0+north/111319.5,lon0+east/(111319.5*math.cos(math.radians(lat0))),limits['target_alt_m']))
     # User decision 2026-12-11: F1 flights tolerate ONE image-quality rejection (audit C2);
     # near the ground at takeoff one rejected frame plus readiness hysteresis hit the 500 ms watchdog.
-    tolerate=a.tolerate_single_rejection or a.profile=='f1'
+    tolerate=a.tolerate_single_rejection or a.profile in ('f1','f1h5','f1route')
     total=limits['total_s']
     baseline,permit=verify_proof(a.fusion_proof)
     candidate=load_candidate(a.runtime_candidate);vio=validate_vio_dir(a.vio_dir)
@@ -107,7 +119,7 @@ def main():
         with (run/'artifacts/flight_plan.json').open('x') as f:json.dump(plan,f,allow_nan=False)
         # Integration-owned visual scene only; no sensor/physics/model change.
         command(['docker','exec',names['vio'],'bash','-lc',ros+
-            'python3 -B /opt/integration/vio_ground_fixture.py create --directory /run/integration/artifacts/flight-fixture --size-m 16 --tile-size-m .02 --pattern noise'],
+            'python3 -B /opt/integration/vio_ground_fixture.py create --directory /run/integration/artifacts/flight-fixture --size-m %g --tile-size-m %g --pattern noise'%FIXTURES.get(a.profile,FIXTURES['f1'])],
             'flight-fixture.txt',30);fixture=True
         camera='/world/iris_runway/model/iris_with_gimbal/model/gimbal/link/pitch_link/sensor/camera/image'
         start('flight-camera','vio',ros+'exec ros2 run ros_gz_bridge parameter_bridge '+camera+'@sensor_msgs/msg/Image[gz.msgs.Image')

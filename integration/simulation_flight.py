@@ -20,7 +20,22 @@ LIMITS=dict(target_alt_m=1.0,max_alt_m=1.5,max_xy_m=0.4,hover_s=5.0,
             total_s=105.0,preflight_s=45.0,command_s=5.0,climb_s=15.0,land_s=30.0)
 # AMD64-R1 F1: longer hover for a planned FCU-side vision dropout; geofence 2 m.
 F1_LIMITS=dict(LIMITS,max_xy_m=2.0,hover_s=60.0,total_s=180.0)
-PROFILES={'baseline':LIMITS,'f1':F1_LIMITS}
+# Decision rev.2 hover height: 5 m AGL, max 10 m; same 2 m horizontal fence, same timings.
+F1H5_LIMITS=dict(F1_LIMITS,target_alt_m=5.0,max_alt_m=10.0)
+# Point A -> point B at 5 m (Phase 1 "the virtual drone flies by the team's algorithm"):
+# hover_s at A, one fixed GUIDED position target to B, hover_b_s at B, LAND at B.
+# max_xy_m is the live cylinder around A (inside the rev.2 r20 fence); B stays inside
+# the 32 m ground fixture. The live corridor keeps the drone near the A-B segment.
+F1ROUTE_LIMITS=dict(F1H5_LIMITS,max_xy_m=12.0,hover_s=10.0,transit_s=30.0,hover_b_s=20.0)
+PROFILES={'baseline':LIMITS,'f1':F1_LIMITS,'f1h5':F1H5_LIMITS,'f1route':F1ROUTE_LIMITS}
+F1_FAMILY=('f1','f1h5')
+ROUTE_MIN_M=3.0
+ROUTE_MAX_M=10.0
+ROUTE_CORRIDOR_M=2.0
+ROUTE_ARRIVE_M=0.3
+ROUTE_HOLD_M=1.0
+# Position only, yaw ignored, yaw rate 0 (hold heading): MAV_FRAME_LOCAL_NED, ArduCopter GUIDED.
+ROUTE_TYPE_MASK=0b0000_0101_1111_1000
 SCENARIOS=('nominal','dropout','loss')
 # One rule (AMD64-R1 D2): a closed interlock lands at once; vision absent at the
 # FCU longer than this lands too and fails the run, whatever the cause.
@@ -207,7 +222,7 @@ def scenario_parameters(p):
     def number(v):return type(v) in (int,float) and math.isfinite(v)
     if limits is None or scenario not in SCENARIOS or not number(gt) or not 0<gt<=GT_ABORT_MAX_M:
         raise ValueError('Invalid flight profile/scenario/GT abort threshold')
-    if scenario!='nominal' and profile!='f1':raise ValueError('Dropout/loss scenarios require the F1 profile')
+    if scenario!='nominal' and profile not in F1_FAMILY:raise ValueError('Dropout/loss scenarios require the F1 profile')
     if scenario=='dropout':
         if (type(dropout) is not dict or set(dropout)!={'after_hover_s','duration_s'} or
                 not all(number(v) for v in dropout.values()) or not 0<dropout['duration_s']<FCU_VISION_GAP_S or
@@ -217,7 +232,28 @@ def scenario_parameters(p):
     if scenario=='loss':
         if not number(loss) or not 5<=loss<=limits['hover_s']-5:raise ValueError('Invalid VIO loss time')
     elif loss is not None:raise ValueError('VIO loss only in the loss scenario')
+    route_parameters(p)
     return limits,dropout
+
+
+def route_parameters(p):
+    """(north_m, east_m) of point B from the takeoff point A, or None. Route profile only, nominal only."""
+    route=p.get('route_ne_m');profile=p.get('profile','baseline')
+    if profile!='f1route':
+        if route is not None:raise ValueError('Route only with the f1route profile')
+        return None
+    if (p.get('scenario','nominal')!='nominal' or type(route) is not list or len(route)!=2 or
+            not all(type(v) in (int,float) and math.isfinite(v) for v in route) or
+            not ROUTE_MIN_M<=math.hypot(*route)<=ROUTE_MAX_M):
+        raise ValueError('Invalid route: f1route needs nominal and point B %g..%g m from A'%(ROUTE_MIN_M,ROUTE_MAX_M))
+    return (float(route[0]),float(route[1]))
+
+
+def corridor_distance(point,a,b):
+    """Horizontal distance from point to the segment a-b (all (north, east) in m)."""
+    dn,de=b[0]-a[0],b[1]-a[1];length2=dn*dn+de*de
+    t=0. if length2==0 else max(0.,min(1.,((point[0]-a[0])*dn+(point[1]-a[1])*de)/length2))
+    return math.hypot(point[0]-a[0]-t*dn,point[1]-a[1]-t*de)
 
 
 def load_plan(path,route):
@@ -296,7 +332,10 @@ class FlightHeartbeatGuard(HeartbeatGuard):
 
 class FlightController:
     """Pure FSM, immutable monotonic deadline. Sender accepts only fixed commands."""
-    def __init__(self,wire,started_ns,send_command,record=lambda **r:None,*,global_origin=None,limits=LIMITS,dropout=None):
+    def __init__(self,wire,started_ns,send_command,record=lambda **r:None,*,global_origin=None,limits=LIMITS,dropout=None,
+                 route=None,send_target=None):
+        if (route is None)!=(send_target is None):raise ValueError('Route needs its fixed position-target sender')
+        self.route=route;self.send_target=send_target;self.route_target=None;self.origin_z=None
         self.limits=limits;self.dropout=dropout;self.dropout_marks=set();self.last_delivered=None;self.land_vision_loss=None
         self.wire=wire;self.started=started_ns;self.deadline=started_ns+int(limits['total_s']*1e9)
         self.send=send_command;self.record=record;self.state='PREFLIGHT';self.since=started_ns
@@ -353,8 +392,11 @@ class FlightController:
             raise ValueError('Altitude/state envelope')
         if self.origin is not None and math.hypot(local.x-self.origin[0],local.y-self.origin[1])>self.limits['max_xy_m']:
             raise ValueError('Horizontal drift envelope')
-        if self.state in ('ARM','CLIMB','HOVER') and hb.custom_mode!=4:raise ValueError('GUIDED mode lost')
-        if self.state in ('CLIMB','HOVER') and not hb.base_mode&128:raise ValueError('Unexpected DISARM during flight')
+        if (self.route is not None and self.origin is not None and corridor_distance((local.x,local.y),self.origin,
+                (self.origin[0]+self.route[0],self.origin[1]+self.route[1]))>ROUTE_CORRIDOR_M):
+            raise ValueError('Route corridor envelope')
+        if self.state in ('ARM','CLIMB','HOVER','TRANSIT','HOVER_B') and hb.custom_mode!=4:raise ValueError('GUIDED mode lost')
+        if self.state in ('CLIMB','HOVER','TRANSIT','HOVER_B') and not hb.base_mode&128:raise ValueError('Unexpected DISARM during flight')
         return hb,altitude,local
 
     def emergency(self,reason,now):
@@ -410,6 +452,8 @@ class FlightController:
             self.emergency('Command ACK/state timeout',now);return
         if self.state=='CLIMB' and now-self.since>=int(self.limits['climb_s']*1e9):
             self.emergency('Takeoff timeout',now);return
+        if self.state=='TRANSIT' and now-self.since>=int(self.limits['transit_s']*1e9):
+            self.emergency('Route transit timeout',now);return
         if self.last_tick is not None and now-self.last_tick>500_000_000:
             self.stable=None
             if self.arm_expected:self.emergency('Flight controller scheduling gap >500ms',now)
@@ -463,7 +507,7 @@ class FlightController:
         if self.state=='PREFLIGHT':
             if self.stable is None:self.stable=now
             if now-self.stable>=5_000_000_000:
-                self.origin=(local.x,local.y)
+                self.origin=(local.x,local.y);self.origin_z=local.z
                 status=self.telemetry['EKF_STATUS_REPORT'][0]
                 self.record(event='prearm_snapshot',host_ns=now,parameters=dict(parameters),vision_valid=True,
                     ekf_flags=status.flags,velocity_ratio=status.velocity_variance,position_ratio=status.pos_horiz_variance,
@@ -481,6 +525,25 @@ class FlightController:
         elif self.state=='HOVER':
             if abs(alt-self.limits['target_alt_m'])>.2:self.emergency('Hover altitude envelope',now);return
             if now-self.since>=int(self.limits['hover_s']*1e9):
+                if self.route is not None:
+                    self.route_target=(self.origin[0]+self.route[0],self.origin[1]+self.route[1],
+                                       self.origin_z-self.limits['target_alt_m'])
+                    try:self.send_target(*self.route_target)
+                    except (OSError,ValueError) as exc:self.emergency('Route target not sent: '+str(exc),now);return
+                    self.record(event='route_target_sent',host_ns=now,target_ned=list(self.route_target),
+                                origin_ne=list(self.origin),route_ne_m=list(self.route))
+                    self.transition('TRANSIT',now)
+                else:self.command(self.wire.MAV_CMD_NAV_LAND);self.land_start=now;self.transition('LAND',now)
+        elif self.state=='TRANSIT':
+            if abs(alt-self.limits['target_alt_m'])>.5:self.emergency('Transit altitude envelope',now);return
+            if (math.hypot(local.x-self.route_target[0],local.y-self.route_target[1])<=ROUTE_ARRIVE_M and
+                    math.hypot(local.vx,local.vy)<=.2):
+                self.record(event='route_arrived',host_ns=now,local_ne=[local.x,local.y]);self.transition('HOVER_B',now)
+        elif self.state=='HOVER_B':
+            if abs(alt-self.limits['target_alt_m'])>.2:self.emergency('Hover altitude envelope',now);return
+            if math.hypot(local.x-self.route_target[0],local.y-self.route_target[1])>ROUTE_HOLD_M:
+                self.emergency('Point B hold envelope',now);return
+            if now-self.since>=int(self.limits['hover_b_s']*1e9):
                 self.command(self.wire.MAV_CMD_NAV_LAND);self.land_start=now;self.transition('LAND',now)
 
 

@@ -15,7 +15,13 @@ class RuntimeGcTests(unittest.TestCase):
         before = gc.get_threshold()
         try:
             runtime_gc.defer_full_gc()
-            self.assertEqual(gc.get_threshold(), (*before[:2], runtime_gc.FULL_GC_THRESHOLD))
+            if sys.version_info >= (3, 14):
+                # CPython 3.14 incremental GC: two generations, the third threshold is ignored
+                # (reads 0) and the old generation is scanned in increments, never in one full pass.
+                # freeze() below is what still keeps startup objects out of every collection.
+                self.assertEqual(gc.get_threshold()[:2], before[:2])
+            else:
+                self.assertEqual(gc.get_threshold(), (*before[:2], runtime_gc.FULL_GC_THRESHOLD))
             self.assertTrue(gc.isenabled())
             self.assertGreater(gc.get_freeze_count(), 0)
         finally:

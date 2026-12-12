@@ -17,6 +17,7 @@ FCU time by interpolation, never extrapolation.
 | F1.4 EKF | all | no ERR 16/17 ECode != 0, no "EKF variance"/failsafe MSG from ARM to landed; nominal/dropout: ExternalNav not lost, or IMU0 back <= 5 s after the first VISP after the gap |
 | F1.5 GT error | all | EKF (XKF1 core 0) vs Gazebo GT, translation removed at ARM: max <= 2 m while GT exists (to the VIO stop in loss) |
 | F1.6 geofence | all | GT displacement from the ARM point <= profile max_xy_m; EKF displacement <= max_xy_m to landed |
+| F1.7 route A->B | f1route | the automaton reported arrival at B; GT landing point (last GT at or before landed) within ROUTE_HOLD_M of B, B = ARM point + route |
 """
 import argparse
 from bisect import bisect_left
@@ -25,7 +26,7 @@ import math
 from pathlib import Path
 
 from e1_gate.dataflash import read
-from simulation_flight import FCU_VISION_GAP_S, GT_ABORT_MAX_M
+from simulation_flight import FCU_VISION_GAP_S, GT_ABORT_MAX_M, ROUTE_HOLD_M
 
 GAP_S = 0.5
 
@@ -234,6 +235,27 @@ def gt_status(xkf1, track, arm_us, landed_us, max_xy):
     return err, (('FAIL' if problems else 'PASS'), problems, fence_stats)
 
 
+def route_status(track, arm_us, landed_us, route, flight):
+    """F1.7: arrival at B reported by the automaton and the GT landing point near B."""
+    if route is None:
+        return ('NOT APPLICABLE', [], {})
+    arrived = any(r.get('event') == 'route_arrived' for r in flight)
+    if arm_us is None or landed_us is None or len(track) < 2:
+        return ('NOT TESTED', ['no GT/ARM/landed'], dict(arrived=arrived))
+    ts = [p[0] for p in track]
+    start = (interpolate(ts, [p[1] for p in track], arm_us), interpolate(ts, [p[2] for p in track], arm_us))
+    end = [p for p in track if p[0] <= landed_us]
+    if None in start or not end:
+        return ('NOT TESTED', ['GT does not cover ARM/landing'], dict(arrived=arrived))
+    landing = (end[-1][1]-start[0], end[-1][2]-start[1])
+    miss = math.hypot(landing[0]-route[0], landing[1]-route[1])
+    stats = dict(arrived=arrived, route_ne_m=list(route), gt_landing_ne_m=list(landing),
+                 gt_travel_m=math.hypot(*landing), landing_from_b_m=miss, limit_m=ROUTE_HOLD_M)
+    problems = ([] if arrived else ['automaton never reported arrival at B']) + (
+        ['GT landing %.2f m from B > %.1f m' % (miss, ROUTE_HOLD_M)] if miss > ROUTE_HOLD_M else [])
+    return ('FAIL' if problems else 'PASS'), problems, stats
+
+
 def analyze(run, bin_path):
     run = Path(run)
     plan = json.loads((run / 'artifacts/flight_plan.json').read_text())
@@ -271,11 +293,12 @@ def analyze(run, bin_path):
     loss = result.get('land_vision_loss')
     land_loss_us = clock.from_host(loss['host_ns']) if loss else None
     checks['F1.4_ekf'] = ekf_status(rows, arm_us, landed_us, scenario, gap, land_loss_us)
-    err, fence = gt_status(rows['XKF1'], gt_track(jsonl(run / 'evidence/flight-source/stream.jsonl'), clock),
-                           arm_us, landed_us, limits['max_xy_m'])
+    track = gt_track(jsonl(run / 'evidence/flight-source/stream.jsonl'), clock)
+    err, fence = gt_status(rows['XKF1'], track, arm_us, landed_us, limits['max_xy_m'])
     checks['F1.5_gt_error'] = err; checks['F1.6_geofence'] = fence
+    checks['F1.7_route'] = route_status(track, arm_us, landed_us, plan.get('route_ne_m'), flight)
     if not log_ok:  # absent evidence must not read as a clean log
-        for key in ('F1.3_planned_dropout', 'F1.4_ekf', 'F1.5_gt_error', 'F1.6_geofence'):
+        for key in ('F1.3_planned_dropout', 'F1.4_ekf', 'F1.5_gt_error', 'F1.6_geofence', 'F1.7_route'):
             if checks[key][0] == 'PASS':
                 checks[key] = ('NOT TESTED', ['DataFlash incomplete'], checks[key][2])
     statuses = [c[0] for c in checks.values() if c[0] != 'NOT APPLICABLE']

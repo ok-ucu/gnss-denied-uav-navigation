@@ -140,6 +140,7 @@ integration/tests/test_evidence_package.py
 integration/tests/test_fault_storage.py
 integration/tests/test_fcu_receipt_guard.py
 integration/tests/test_flight_f1.py
+integration/tests/test_flight_route.py
 integration/tests/test_heartbeat_e2e.py
 integration/tests/test_heartbeat_evidence.py
 integration/tests/test_heartbeat_fault_proxy.py
@@ -194,3 +195,4 @@ integration/vio_quality_gate.py
 integration/vio_scale_compensation.py
 integration/vio_sensor_capture.py
 integration/vio_source_probe.py
+integration/watch_flight.sh

@@ -32,6 +32,16 @@ class ScenarioPlanTests(unittest.TestCase):
         loss = plan(scenario='loss', vision_dropout=None, vio_loss_after_hover_s=20.0)
         self.assertIsNone(f.scenario_parameters(loss)[1])
 
+    def test_hover_5m_profile(self):
+        # Decision rev.2 height: 5 m AGL, max 10 m; fence and timings identical to F1.
+        limits, dropout = f.scenario_parameters(plan(profile='f1h5'))
+        self.assertEqual((limits['target_alt_m'], limits['max_alt_m']), (5.0, 10.0))
+        self.assertEqual({k: v for k, v in limits.items() if k not in ('target_alt_m', 'max_alt_m')},
+                         {k: v for k, v in f.F1_LIMITS.items() if k not in ('target_alt_m', 'max_alt_m')})
+        self.assertEqual(f.F1_LIMITS['target_alt_m'], 1.0)  # the 1 m F1 profile is unchanged
+        loss = plan(profile='f1h5', scenario='loss', vision_dropout=None, vio_loss_after_hover_s=20.0)
+        self.assertIsNone(f.scenario_parameters(loss)[1])
+
     def test_invalid_scenarios(self):
         for bad in (plan(vision_dropout=dict(after_hover_s=20.0, duration_s=5.0)),   # reaches the 5 s rule
                     plan(vision_dropout=dict(after_hover_s=55.0, duration_s=2.0)),   # no recovery time in HOVER

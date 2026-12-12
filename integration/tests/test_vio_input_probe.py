@@ -114,7 +114,10 @@ class ProbeTests(unittest.TestCase):
     def test_main_closes_on_transport_failure(self):
         link = Mock()
         link.recv_match.side_effect = OSError('broken')
-        from pymavlink import mavutil
+        try:
+            from pymavlink import mavutil
+        except ModuleNotFoundError:
+            self.skipTest('pymavlink not installed (test dependency only)')
         with patch.object(mavutil, 'mavlink_connection', return_value=link), patch('builtins.print'):
             self.assertEqual(p.main([]), 1)
         link.close.assert_called_once()
