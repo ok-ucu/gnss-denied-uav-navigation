@@ -7,7 +7,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, os.environ.get('VIO_SOURCE_DIR', str(Path(__file__).resolve().parents[2]/'vio')))
 try:
     import numpy as np
-    from vio_quality_gate import QualityGate, covariance_ok, distributed_flow, fresh, ekf_ready
+    from vio_quality_gate import (QualityGate, covariance_ok, distributed_flow, fresh, ekf_ready,
+                                  measure_distributed_flow)
 except ImportError:
     np = None
 
@@ -95,6 +96,44 @@ class GateTests(unittest.TestCase):
         self.assertTrue(audit['ok'], audit)
         audit = distributed_flow(prev, gray, .1, 1, 200, np.zeros(3), np.eye(3), [.3, -.1])
         self.assertFalse(audit['ok'])
+    def _rotated_pair(self, deg_s, axis):
+        import cv2, math
+        f, w, h = 205.4696, 320, 240
+        prev = cv2.GaussianBlur(np.random.default_rng(3).integers(0, 256, (h, w), dtype=np.uint8), (3, 3), 0)
+        th = math.radians(deg_s)*.1
+        c, s = math.cos(th), math.sin(th)
+        r = np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]]) if axis == 'y' else np.array([[1, 0, 0], [0, c, -s], [0, s, c]])
+        k = np.array([[f, 0, w/2], [0, f, h/2], [0, 0, 1.]])
+        gray = cv2.warpPerspective(prev, k@r@np.linalg.inv(k), (w, h), borderMode=cv2.BORDER_REFLECT)
+        gyro = [math.radians(deg_s), 0, 0] if axis == 'y' else [0, -math.radians(deg_s), 0]
+        return prev, gray, f, gyro
+
+    def test_fast_roll_keeps_spatial_support_with_gyro_correction(self):
+        # rog 20261212-ttrk1/-tcs1: 20-25 deg/s roll -> span < 0.4 'ambiguous spatial support'
+        for axis in ('y', 'x'):
+            with self.subTest(axis=axis):
+                prev, gray, f, gyro = self._rotated_pair(30, axis)
+                raw = measure_distributed_flow(prev, gray, .1)
+                fixed = measure_distributed_flow(prev, gray, .1, None, gyro, f)
+                self.assertLess(min(raw['span']), .8)
+                self.assertGreater(min(fixed['span']), .9)
+                self.assertEqual(fixed['cells'], 12)
+                expected = f*np.asarray(gyro[:2])*.1
+                self.assertLess(np.abs(np.asarray(fixed['flow'])*.1-expected).max(), .1)
+
+    def test_wrong_gyro_does_not_loosen_the_audit(self):
+        prev, gray, f, gyro = self._rotated_pair(30, 'y')
+        right = measure_distributed_flow(prev, gray, .1, None, gyro, f)
+        wrong = measure_distributed_flow(prev, gray, .1, None, [-g for g in gyro], f)
+        self.assertLess(min(wrong['span']), min(right['span']))
+
+    def test_rotation_correction_needs_both_inputs(self):
+        prev, gray, f, gyro = self._rotated_pair(10, 'y')
+        with self.assertRaises(ValueError):
+            measure_distributed_flow(prev, gray, .1, None, gyro, None)
+        with self.assertRaises(ValueError):
+            measure_distributed_flow(prev, gray, .1, None, None, f)
+
     def test_local_patch_not_background_proof(self):
         prev = np.zeros((480, 640), np.uint8)
         prev[180:260, 250:330] = np.random.default_rng(5).integers(0, 256, (80, 80), dtype=np.uint8)

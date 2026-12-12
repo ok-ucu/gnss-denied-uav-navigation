@@ -1,5 +1,6 @@
 .gitignore
 integration/.gitignore
+integration/AMD64_R1_F1TRACK_VIO_FIX_UK.md
 integration/AMD64_R1_F1_SAFETY_UK.md
 integration/AMD64_TRANSPORT_READINESS.md
 integration/HANDOFF_STAGING_FILES.txt
@@ -143,6 +144,7 @@ integration/tests/test_ekf3_readiness.py
 integration/tests/test_evidence_package.py
 integration/tests/test_fault_storage.py
 integration/tests/test_fcu_receipt_guard.py
+integration/tests/test_flight_cpuset.py
 integration/tests/test_flight_f1.py
 integration/tests/test_flight_route.py
 integration/tests/test_flight_track.py
@@ -183,6 +185,7 @@ integration/tests/test_vio_geometry.py
 integration/tests/test_vio_ground_fixture.py
 integration/tests/test_vio_latency_contract.py
 integration/tests/test_vio_quality_gate.py
+integration/tests/test_vio_rotation_compensation.py
 integration/tests/test_vio_sensor_capture.py
 integration/tests/test_vio_source_probe.py
 integration/tests/test_vio_stability.py
@@ -197,6 +200,7 @@ integration/vio_ground_fixture.py
 integration/vio_imu_preintegration.py
 integration/vio_latency_contract.py
 integration/vio_quality_gate.py
+integration/vio_rotation_compensation.py
 integration/vio_scale_compensation.py
 integration/vio_sensor_capture.py
 integration/vio_source_probe.py

@@ -1,0 +1,23 @@
+# Phase 2 dataset flight: flight-controller logging for offline VIO (ArduCopter 4.6.x).
+# Load in Mission Planner / QGC ("Load from file"), write, REBOOT, check the values.
+# Only logging changes; no flight, control, filter or failsafe parameter is touched.
+#
+# 2026-12-12 flight (flight.BIN): LOG_BITMASK 176126 -> IMU at 25 Hz, ATT at 10 Hz,
+# batch sampler bursts only (INS_LOG_BAT_*). Offline VIO needs continuous IMU >= 200 Hz.
+#
+# LOG_BITMASK = 176126 (unchanged bits) + bit 0 ATTITUDE_FAST (1) + bit 18 IMU_FAST (262144)
+#   -> IMU message (gyro + accel, instance 0) and ATT at the main loop rate
+#      (SCHED_LOOP_RATE 400 on this board).
+#   bit 2 GPS is already set (harmless without a GPS). The test drone has no GPS module:
+#   Ground Truth comes from the phone (see recordings/real_flight_20261212/README_UK.md).
+LOG_BITMASK 438271
+# Batch sampler off: it logs FFT bursts, not a continuous stream, and competes for
+# SD-card bandwidth with the 400 Hz IMU stream. Re-enable for notch tuning flights only.
+INS_LOG_BAT_MASK 0
+# Logging starts at arming (unchanged). Arm first, then make the sync gesture.
+LOG_DISARMED 0
+#
+# OPTIONAL, not set here (much larger logs; check the SD card first):
+#   raw sensor-rate gyro/accel: add bit 19 IMU_RAW (LOG_BITMASK 962559); INS_RAW_LOG_OPT
+#   selects gyros and filtering (bit 0 primary gyro only, 1 all gyros, 2 post filter,
+#   3 pre and post filter).

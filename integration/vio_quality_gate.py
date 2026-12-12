@@ -190,23 +190,35 @@ def distributed_flow(previous, gray, dt, height, fx, gyro, rotation, frontend_ve
     scale: optional height-predicted magnification (vio_scale_compensation);
     the frontend must be given the same compensation so both see one pair.
     """
-    return judge_distributed_flow(measure_distributed_flow(previous, gray, dt, scale),
+    return judge_distributed_flow(measure_distributed_flow(previous, gray, dt, scale, gyro, fx),
                                   height, fx, gyro, rotation, frontend_velocity)
 
 
-def measure_distributed_flow(previous, gray, dt, scale=None):
+def measure_distributed_flow(previous, gray, dt, scale=None, gyro=None, fx=None):
     """Image-only half of the audit (detection, FB-LK, affine).
 
     Needs no estimator state, so the source runs it on a worker thread while
     the frontend runs (OpenCV releases the GIL). Thresholds are unchanged.
+
+    gyro, fx (both or neither): the previous frame gets the same rotation-curvature
+    compensation as the frontend input (vio_rotation_compensation), after the scale
+    compensation. Without it a 20 deg/s roll on the 75 deg camera left inliers only in
+    a band (span < 0.4: 'ambiguous spatial support', rog 20261212-ttrk1/-tcpu1/-tcs1).
+    The centre is a fixed point of the compensation, so the centre flow is unchanged.
     """
     import cv2
     import numpy as np
     from vio_scale_compensation import compensate_previous, to_previous_coordinates
     if previous is None or not math.isfinite(dt) or dt <= 0:
         return {'ok': False, 'reason': 'no previous comparable frame'}
+    if (gyro is None) != (fx is None):
+        raise ValueError('rotation compensation needs both gyro and fx')
     original_shape = previous.shape
     previous = compensate_previous(previous, scale)
+    if gyro is not None:
+        from vio_rotation_compensation import compensate_rotation
+        previous = compensate_rotation(previous, gyro, fx, dt)
+    compensated_shape = previous.shape
     h, w = gray.shape
     points = []
     with critical_stage('audit_detection'):
@@ -241,8 +253,13 @@ def measure_distributed_flow(previous, gray, dt, scale=None):
                                               ransacReprojThreshold=1.5)
     if m is None or inliers is None:
         return {'ok': False, 'reason': 'no distributed affine'}
-    # Spatial support is judged where the features are in the REAL previous image.
-    support = to_previous_coordinates(a[inliers.ravel().astype(bool)], original_shape, scale)
+    # Spatial support is judged where the features are in the REAL previous image:
+    # undo the rotation compensation, then the scale compensation (reverse order).
+    support = a[inliers.ravel().astype(bool)]
+    if gyro is not None:
+        from vio_rotation_compensation import to_uncompensated
+        support = to_uncompensated(support, compensated_shape, gyro, fx, dt)
+    support = to_previous_coordinates(support, original_shape, scale)
     oh, ow = original_shape
     cells = {(min(3, max(0, int(x*4/ow))), min(2, max(0, int(y*3/oh)))) for x, y in support}
     span = np.ptp(support, axis=0)/[ow, oh]
@@ -267,3 +284,34 @@ def judge_distributed_flow(measurement, height, fx, gyro, rotation, frontend_vel
                 disagreement_px=disagreement, velocity_xy=velocity.tolist(),
                 scale_compensation=measurement['scale_compensation'],
                 reason='agreement' if ok else 'ambiguous spatial support/flow')
+
+
+def audit_worker_init():
+    """Initializer of the audit worker PROCESS: same OpenCV threading as the source."""
+    import cv2
+    cv2.setNumThreads(1)
+
+
+def audit_warm_up():
+    """Imports the audit dependencies in the worker before the first frame; returns its pid."""
+    import os
+    import numpy  # noqa: F401
+    import vio_flow_consistency  # noqa: F401
+    import vio_rotation_compensation  # noqa: F401
+    return os.getpid()
+
+
+def audit_pair(previous, gray, dt, scale, gyro, fx):
+    """Worker-process entry: image-only audit half plus texture periods of the pair.
+
+    Runs in its own process (run_vio_stream): in a thread it shared the GIL with the
+    frame thread and the sensor callbacks, and one audit of 31 ms CPU took 75 ms wall
+    (73 voluntary switches, 0.3 ms runqueue wait; rog 20261212-tfx2 t 107.8).
+    Returns (measured, periods, wall_s, cpu_s); thresholds are unchanged.
+    """
+    import time
+    import vio_flow_consistency
+    begin, cpu = time.monotonic(), time.process_time()
+    measured = measure_distributed_flow(previous, gray, dt, scale, gyro, fx)
+    periods = vio_flow_consistency.texture_periods(previous)
+    return measured, periods, time.monotonic()-begin, time.process_time()-cpu

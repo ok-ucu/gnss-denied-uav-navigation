@@ -25,6 +25,49 @@ _FIXTURE_5M='--size-m 32 --tile-size-m .02 --octaves 7 --persistence .85 --px-pe
 FIXTURES={'baseline':'--size-m 16 --tile-size-m .02','f1':'--size-m 16 --tile-size-m .02',
           'f1h5':_FIXTURE_5M,'f1route':_FIXTURE_5M,'f1track':_FIXTURE_5M}
 from flight_monitor import FlightMonitor
+import re
+
+CPUSET_KINDS=('physics','fcu','vio','transport')
+
+
+def parse_cpusets(values,cpu_count):
+    """{'vio': '8-11', ...} from repeated KIND=CPUS options (Linux cpuset list syntax).
+
+    Opt-in (user decision 2026-12-12, audit P10 option B): pins flight containers to host
+    CPUs, e.g. the VIO on its own cores. Off by default; E1-E5 never use it."""
+    out={}
+    for value in values or ():
+        kind,sep,cpus=value.partition('=')
+        if not sep or kind not in CPUSET_KINDS or kind in out:
+            raise ValueError('Invalid --cpuset %r: KIND=CPUS once per kind, KIND in %s'%(value,', '.join(CPUSET_KINDS)))
+        if not re.fullmatch(r'\d+(-\d+)?(,\d+(-\d+)?)*',cpus):
+            raise ValueError('Invalid CPU list %r (e.g. 0-3,8)'%cpus)
+        for part in cpus.split(','):
+            lo,_,hi=part.partition('-');lo=int(lo);hi=int(hi or lo)
+            if lo>hi or hi>=cpu_count:raise ValueError('CPU range %r outside 0..%d'%(part,cpu_count-1))
+        out[kind]=cpus
+    return out
+
+
+# Raspberry Pi 5 (target companion computer, 4x Cortex-A76 2.4 GHz, 8 GB) envelope on an x86 host:
+# VIO pinned to 4 cores (--cpuset vio=...) whose frequency the HOST caps at 2.4 GHz, full quota
+# (4 CPU). A CPU quota does not slow one core down: on top of the cap it double-counts
+# (rog 20261212-tix1: 2.2 CPU at 2.4 GHz throttled 91 % of periods). APPROXIMATE (x86 vs ARM
+# NEON code paths); a real Pi 5 run is the proof.
+PI5_VIO_CPUS=4.0
+
+
+def validate_vio_cpus(value):
+    if value is not None and not (0.5<=value<=4.0):
+        raise ValueError('--vio-cpus must be 0.5..4 (compose default 4)')
+    return value
+
+
+def cpuset_override(cpusets,vio_cpus=None):
+    """docker compose override text: cpusets per service; VIO CPU quota (10 ms period as in phase1.compose)."""
+    services={k:['    cpuset: "%s"'%cpusets[k]] for k in CPUSET_KINDS if k in cpusets}
+    if vio_cpus is not None:services.setdefault('vio',[]).append('    cpu_quota: %d'%round(vio_cpus*10000))
+    return 'services:\n'+''.join('  %s:\n%s\n'%(k,'\n'.join(v)) for k,v in services.items())
 
 
 def main():
@@ -47,7 +90,14 @@ def main():
     p.add_argument('--gt-abort-m',type=float,default=GT_ABORT_MAX_M,help='Live |VIO-GT| abort (host stops VIO -> LAND); <= 2 m')
     p.add_argument('--route-ne',help='f1route only: point B as NORTH,EAST metres from takeoff point A (3..10 m), e.g. 8,0')
     p.add_argument('--route-gpx',type=Path,help='f1track only: fly the SHAPE of a recorded GPX track (gpx_route.py), first fix = A')
+    p.add_argument('--cpuset',action='append',metavar='KIND=CPUS',
+                   help='Opt-in, repeatable: pin a flight container (physics, fcu, vio, transport) to host CPUs, '
+                        'e.g. --cpuset vio=8-11 --cpuset physics=0-5. Off by default; recorded in the plan and checked')
+    p.add_argument('--vio-cpus',type=float,help='Opt-in: VIO container CPU quota (default 4 from phase1.compose); '
+                   'Raspberry Pi 5 envelope: --cpuset vio=<4 cores> capped at 2.4 GHz by the host, quota %g (default)'%PI5_VIO_CPUS)
     a=p.parse_args()
+    import os
+    cpusets=parse_cpusets(a.cpuset,os.cpu_count() or 1);vio_cpus=validate_vio_cpus(a.vio_cpus)
     scenario=dict(profile=a.profile,scenario=a.scenario,gt_abort_m=a.gt_abort_m,
         vision_dropout=dict(after_hover_s=a.dropout_after_hover_s,duration_s=a.dropout_s) if a.scenario=='dropout' else None,
         vio_loss_after_hover_s=a.loss_after_hover_s if a.scenario=='loss' else None)
@@ -87,6 +137,9 @@ def main():
     names={k:'gnss-p1-'+k+'-'+a.run_id for k in ('physics','fcu','vio','transport')}
     compose=['docker','compose','--env-file',str(run/'compose.env'),'-f',str(ROOT/'phase1.compose.yaml'),
              '-f',str(ROOT/'linux_gpu/phase1.gpu.nvidia.yaml')]
+    if cpusets or vio_cpus is not None:
+        (run/'artifacts/cpuset.override.yaml').write_text(cpuset_override(cpusets,vio_cpus))
+        compose+=['-f',str(run/'artifacts/cpuset.override.yaml')]
     owned=None;children=[];handles=[];fixture=False;errors=[];safe_landed=False;monitor=None
     audit=(run/'evidence/flight-host.jsonl').open('x')
     ros='source /opt/ros/jazzy/setup.bash; '
@@ -106,6 +159,12 @@ def main():
         project='gnss-phase1-integrated-'+a.run_id
         if len(owned)!=4 or any(r['Config'].get('Labels',{}).get('com.docker.compose.project')!=project for r in owned):
             owned=None;raise ValueError('Cannot establish owned container identities')
+        for kind,cpus in cpusets.items():
+            actual=next(r for r in owned if r['Name'].lstrip('/')==names[kind])['HostConfig'].get('CpusetCpus')
+            if actual!=cpus:raise ValueError('cpuset of %s is %r, requested %r'%(kind,actual,cpus))
+        if vio_cpus is not None:
+            quota=next(r for r in owned if r['Name'].lstrip('/')==names['vio'])['HostConfig'].get('CpuQuota')
+            if quota!=round(vio_cpus*10000):raise ValueError('VIO cpu_quota is %r, requested %r'%(quota,round(vio_cpus*10000)))
         (run/'evidence/flight-owned.json').write_text(json.dumps(owned,indent=2)+'\n')
         from linux_gpu.run_source_runtime import renderer_preflight
         renderer_preflight(names['physics'],'/usr/share/glvnd/egl_vendor.d/10_nvidia.json',
@@ -128,7 +187,7 @@ def main():
         plan=dict(schema=1,scope=SCOPE,approved=True,limits=limits,run_id=a.run_id,**scenario,
             reference_nonce=current['reference_nonce'],fusion_proof=str(proof.relative_to(ROOT)),
             fusion_proof_sha256=sha(proof),source_sha256=sha(ROOT/'simulation_flight.py'),
-            host_runner_sha256=sha(Path(__file__)),vio_tolerate_single_rejection=tolerate,
+            host_runner_sha256=sha(Path(__file__)),vio_tolerate_single_rejection=tolerate,cpusets=cpusets,vio_cpus=vio_cpus,
             execution_allowed=False,forwarding_enabled=False)
         with (run/'artifacts/flight_plan.json').open('x') as f:json.dump(plan,f,allow_nan=False)
         # Integration-owned visual scene only; no sensor/physics/model change.

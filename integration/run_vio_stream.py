@@ -14,8 +14,9 @@ import hashlib
 import uuid
 import os
 import threading
-import contextvars
-from concurrent.futures import ThreadPoolExecutor
+import multiprocessing
+from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures.process import BrokenProcessPool
 from stage_timing import activate,stage,sample,mark,FaultFile,critical_stage
 from runtime_gc import defer_full_gc, watch_gc_pauses
 from skip_log import SkipLog
@@ -146,6 +147,7 @@ def main():
     from vio_quality_gate import QualityGate, covariance_ok, fresh, ekf_ready
     from vio_quality_gate import measure_distributed_flow, judge_distributed_flow
     from vio_scale_compensation import predicted_scale, compensate_previous
+    from vio_rotation_compensation import compensate_rotation
     # Always on (safety owner, 2026-11-25): no automatic full GC pauses (runtime_gc).
     defer_full_gc()
     cv2.setNumThreads(1)
@@ -166,7 +168,19 @@ def main():
     # The audit's image work runs here while the frame thread runs the frontend.
     # Flight evidence: at real-time factor ~1 (airborne) the 100 ms frame budget
     # was exceeded (median 122 ms), the backlog grew until 'stale at publication'.
-    audit_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix='vio-audit')
+    # Own PROCESS (spawn: no fork of the ROS process): a thread shared the GIL with the
+    # frame thread and sensor callbacks (vio_quality_gate.audit_pair).
+    from vio_quality_gate import audit_worker_init, audit_warm_up, audit_pair
+    audit_pool = ProcessPoolExecutor(max_workers=1, mp_context=multiprocessing.get_context('spawn'),
+                                     initializer=audit_worker_init)
+    try:
+        audit_worker_pid = audit_pool.submit(audit_warm_up).result(timeout=120)
+    except BaseException:
+        # Before any frame: stop the worker so interpreter exit cannot wait on it.
+        for process in list(getattr(audit_pool, '_processes', {}).values()):
+            process.kill()
+        audit_pool.shutdown(wait=False, cancel_futures=True)
+        raise
     admission = Admission(PUBLICATION_MAX_AGE_S)
     gate = QualityGate(tolerate_single_rejection=a.tolerate_single_rejection)
     ekf = VioEKF()
@@ -207,10 +221,12 @@ def main():
                   delivery_budget_note='Publication age leaves the transport its 20 ms mapping uncertainty plus measured delivery and pairing reserves (vio_latency_contract); not a guaranteed DDS deadline',
                   angular_covariance_policy='Measured aligned IMU angular velocity FRD, diagonal variance100(rad/s)^2 is conservative uncalibrated compatibility policy, not sensor noise calibration',
                   limitations='GT height, known sensor initial yaw=90deg/Rx(pi); distributed audit is not semantic shadow detection')
-    config.update(profile_pid=os.getpid(),frame_thread_native_id=threading.get_native_id())
+    config.update(profile_pid=os.getpid(),frame_thread_native_id=threading.get_native_id(),
+                  audit_worker='process',audit_worker_pid=audit_worker_pid)
     config['source_sha256'] = {str(path.name): hashlib.sha256(path.read_bytes()).hexdigest()
                                for path in [Path(__file__), Path(__file__).with_name('vio_quality_gate.py'),
-                                            Path(__file__).with_name('vio_sensor_capture.py')]
+                                            Path(__file__).with_name('vio_sensor_capture.py'),
+                                            Path(__file__).with_name('vio_rotation_compensation.py')]
                                + [a.vio_dir/name for name in ('vio_core.py', 'vio_frontend.py', 'vio_ros_source.py', 'vio_ros_out.py')]}
     if a.isolated_imu:
         config['source_sha256']['isolated_imu.py']=hashlib.sha256(Path(__file__).with_name('isolated_imu.py').read_bytes()).hexdigest()
@@ -522,19 +538,18 @@ def main():
                 # Both the pinned frontend (unmodified code, compensated input)
                 # and the audit see the same compensated previous frame.
                 frontend.prev = compensate_previous(frontend.prev, scale)
+                # Same input pattern for rotation: curvature of the gyro-predicted rotation
+                # removed from the previous frame (vio_rotation_compensation); the audit
+                # applies the identical compensation to its own copy.
+                frontend.prev = compensate_rotation(frontend.prev, gyro, 205.4696, t-previous_t)
             row['scale_compensation'] = scale
             audit_future = None
             if previous is not None:
-                def timed_measure(previous, gray, dt, scale):
-                    begin=time.monotonic()
-                    with critical_stage('source_spatial_audit'):
-                        measured=measure_distributed_flow(previous, gray, dt, scale)
-                    with critical_stage('source_texture_periods'):
-                        # Image-only, on the audit worker, off the frame thread.
-                        periods=vio_flow_consistency.texture_periods(previous)
-                    return measured, periods, time.monotonic()-begin
-                audit_future = audit_pool.submit(contextvars.copy_context().run, timed_measure,
-                                                 previous, gray, t-previous_t, scale)
+                try:
+                    audit_future = audit_pool.submit(audit_pair, previous, gray, t-previous_t, scale,
+                                                     np.asarray(gyro, float).copy(), 205.4696)
+                except (BrokenProcessPool, RuntimeError) as exc:
+                    raise ValueError('audit worker unavailable: %s' % exc)
             flow_begin=time.monotonic()
             with critical_stage('source_frontend'):
                 result = frontend.process(gray, t, camera_height, gyro, r)
@@ -548,7 +563,12 @@ def main():
             prior_xy, prior_cov = ekf.x[3:5].copy(), ekf.P[3:5, 3:5].copy()   # IMU-propagated, before fusion
             if audit_future is not None:
                 wait_begin=time.monotonic()
-                measured, periods, row['audit_wall_s'] = audit_future.result()
+                try:
+                    measured, periods, row['audit_wall_s'], row['audit_cpu_s'] = audit_future.result()
+                    # The worker process has no stage recorder: keep the audit stage visible.
+                    mark('source_spatial_audit_worker', wall_s=row['audit_wall_s'], cpu_s=row['audit_cpu_s'])
+                except BrokenProcessPool as exc:
+                    raise ValueError('audit worker failed: %s' % exc)
                 row['audit_wait_s']=time.monotonic()-wait_begin
             if result is not None:
                 if measured is not None:

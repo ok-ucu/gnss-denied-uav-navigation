@@ -410,6 +410,11 @@ def analyze(directory):
             measurements[stage_name]=dict(wall_s=stats([(r['end_host_ns']-r['start_host_ns'])/1e9 for r in matching]),
                 thread_cpu_s=stats([r['thread_cpu_ns']/1e9 for r in matching]),
                 runqueue_wait_s=stats([r['schedule_delta'][1]/1e9 for r in matching if r.get('schedule_delta') is not None]))
+        # Audit in its own process (run_vio_stream): wall/CPU per audit from the source's marks.
+        worker=[r for r in stages if r['stage']=='source_spatial_audit_worker']
+        if worker:
+            measurements['source_spatial_audit']=dict(worker='process',wall_s=stats([r['wall_s'] for r in worker]),
+                process_cpu_s=stats([r['cpu_s'] for r in worker]),runqueue_wait_s=None)
         transitions=json.loads((source/'gate_transitions.json').read_text())
         def ready_at(wall):
             prior=[r for r in transitions if r['wall']<=wall]
