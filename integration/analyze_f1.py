@@ -17,7 +17,7 @@ FCU time by interpolation, never extrapolation.
 | F1.4 EKF | all | no ERR 16/17 ECode != 0, no "EKF variance"/failsafe MSG from ARM to landed; nominal/dropout: ExternalNav not lost, or IMU0 back <= 5 s after the first VISP after the gap |
 | F1.5 GT error | all | EKF (XKF1 core 0) vs Gazebo GT, translation removed at ARM: max <= 2 m while GT exists (to the VIO stop in loss) |
 | F1.6 geofence | all | GT displacement from the ARM point <= profile max_xy_m; EKF displacement <= max_xy_m to landed |
-| F1.7 route A->B | f1route | the automaton reported arrival at B; GT landing point (last GT at or before landed) within ROUTE_HOLD_M of B, B = ARM point + route |
+| F1.7 route A->B | f1route, f1track | the automaton reported arrival at the last point B; GT landing point (last GT at or before landed) within ROUTE_HOLD_M of B, B = ARM point + route; GT between ARM and landing within ROUTE_CORRIDOR_M of the planned path A -> waypoints |
 """
 import argparse
 from bisect import bisect_left
@@ -26,7 +26,7 @@ import math
 from pathlib import Path
 
 from e1_gate.dataflash import read
-from simulation_flight import FCU_VISION_GAP_S, GT_ABORT_MAX_M, ROUTE_HOLD_M
+from simulation_flight import FCU_VISION_GAP_S, GT_ABORT_MAX_M, ROUTE_HOLD_M, ROUTE_CORRIDOR_M, polyline_distance, route_points
 
 GAP_S = 0.5
 
@@ -236,9 +236,13 @@ def gt_status(xkf1, track, arm_us, landed_us, max_xy):
 
 
 def route_status(track, arm_us, landed_us, route, flight):
-    """F1.7: arrival at B reported by the automaton and the GT landing point near B."""
+    """F1.7: arrival at the last point B, GT landing point near B, GT inside the planned path corridor.
+
+    route: one point (north, east) or a list of them (f1track waypoints), relative to the ARM point."""
     if route is None:
         return ('NOT APPLICABLE', [], {})
+    points = [tuple(route)] if len(route) == 2 and all(isinstance(v, (int, float)) for v in route) else [tuple(r) for r in route]
+    route = points[-1]
     arrived = any(r.get('event') == 'route_arrived' for r in flight)
     if arm_us is None or landed_us is None or len(track) < 2:
         return ('NOT TESTED', ['no GT/ARM/landed'], dict(arrived=arrived))
@@ -249,10 +253,14 @@ def route_status(track, arm_us, landed_us, route, flight):
         return ('NOT TESTED', ['GT does not cover ARM/landing'], dict(arrived=arrived))
     landing = (end[-1][1]-start[0], end[-1][2]-start[1])
     miss = math.hypot(landing[0]-route[0], landing[1]-route[1])
-    stats = dict(arrived=arrived, route_ne_m=list(route), gt_landing_ne_m=list(landing),
-                 gt_travel_m=math.hypot(*landing), landing_from_b_m=miss, limit_m=ROUTE_HOLD_M)
+    flown = [(p[1]-start[0], p[2]-start[1]) for p in track if arm_us <= p[0] <= landed_us]
+    off = [polyline_distance(q, [(0.0, 0.0)]+points) for q in flown] or [0.0]
+    stats = dict(arrived=arrived, route_ne_m=list(route), waypoints=len(points), gt_landing_ne_m=list(landing),
+                 gt_travel_m=math.hypot(*landing), landing_from_b_m=miss, limit_m=ROUTE_HOLD_M,
+                 gt_path_offset_max_m=max(off), gt_path_offset_mean_m=sum(off)/len(off), corridor_m=ROUTE_CORRIDOR_M)
     problems = ([] if arrived else ['automaton never reported arrival at B']) + (
-        ['GT landing %.2f m from B > %.1f m' % (miss, ROUTE_HOLD_M)] if miss > ROUTE_HOLD_M else [])
+        ['GT landing %.2f m from B > %.1f m' % (miss, ROUTE_HOLD_M)] if miss > ROUTE_HOLD_M else []) + (
+        ['GT %.2f m off the planned path > %.1f m' % (max(off), ROUTE_CORRIDOR_M)] if max(off) > ROUTE_CORRIDOR_M else [])
     return ('FAIL' if problems else 'PASS'), problems, stats
 
 
@@ -296,7 +304,7 @@ def analyze(run, bin_path):
     track = gt_track(jsonl(run / 'evidence/flight-source/stream.jsonl'), clock)
     err, fence = gt_status(rows['XKF1'], track, arm_us, landed_us, limits['max_xy_m'])
     checks['F1.5_gt_error'] = err; checks['F1.6_geofence'] = fence
-    checks['F1.7_route'] = route_status(track, arm_us, landed_us, plan.get('route_ne_m'), flight)
+    checks['F1.7_route'] = route_status(track, arm_us, landed_us, route_points(plan), flight)
     if not log_ok:  # absent evidence must not read as a clean log
         for key in ('F1.3_planned_dropout', 'F1.4_ekf', 'F1.5_gt_error', 'F1.6_geofence', 'F1.7_route'):
             if checks[key][0] == 'PASS':

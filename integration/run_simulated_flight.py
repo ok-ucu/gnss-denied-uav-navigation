@@ -4,6 +4,7 @@ Never changes the DISARMED launcher or an existing stack. All flight commands
 remain inside phase1_transport; no second/direct FCU connection is created.
 """
 import argparse
+import hashlib
 import math
 import json
 from pathlib import Path
@@ -15,14 +16,14 @@ import time
 from launch_phase1 import validate_run_id, validate_vio_dir
 from runtime_candidate import ROOT, load_candidate, sha
 from simulation_vision import prepare_permit, origin_values
-from simulation_flight import verify_proof, decode_dataflash, current_fusion_attestation, SCOPE, PROFILES, SCENARIOS, GT_ABORT_MAX_M, scenario_parameters, route_parameters
+from simulation_flight import verify_proof, decode_dataflash, current_fusion_attestation, SCOPE, PROFILES, SCENARIOS, GT_ABORT_MAX_M, scenario_parameters, route_points
 # Visual-only ground fixture arguments (vio_ground_fixture.py). f1/baseline unchanged. 5 m profiles:
 # same 2 cm finest detail (the camera starts ~0.1 m above ground) plus coarser octaves with contrast
 # for 5 m, on the largest fixture (32 m) so point B (<= 10 m) stays over texture. 5 cm detail alone
 # (20261212-f1h5nom2) gave no inliers on the ground: ARM blocked.
 _FIXTURE_5M='--size-m 32 --tile-size-m .02 --octaves 7 --persistence .85 --px-per-finest 4'
 FIXTURES={'baseline':'--size-m 16 --tile-size-m .02','f1':'--size-m 16 --tile-size-m .02',
-          'f1h5':_FIXTURE_5M,'f1route':_FIXTURE_5M}
+          'f1h5':_FIXTURE_5M,'f1route':_FIXTURE_5M,'f1track':_FIXTURE_5M}
 from flight_monitor import FlightMonitor
 
 
@@ -45,20 +46,30 @@ def main():
     p.add_argument('--loss-after-hover-s',type=float,default=20.0)
     p.add_argument('--gt-abort-m',type=float,default=GT_ABORT_MAX_M,help='Live |VIO-GT| abort (host stops VIO -> LAND); <= 2 m')
     p.add_argument('--route-ne',help='f1route only: point B as NORTH,EAST metres from takeoff point A (3..10 m), e.g. 8,0')
+    p.add_argument('--route-gpx',type=Path,help='f1track only: fly the SHAPE of a recorded GPX track (gpx_route.py), first fix = A')
     a=p.parse_args()
     scenario=dict(profile=a.profile,scenario=a.scenario,gt_abort_m=a.gt_abort_m,
         vision_dropout=dict(after_hover_s=a.dropout_after_hover_s,duration_s=a.dropout_s) if a.scenario=='dropout' else None,
         vio_loss_after_hover_s=a.loss_after_hover_s if a.scenario=='loss' else None)
     if a.route_ne is not None:scenario['route_ne_m']=[float(v) for v in a.route_ne.split(',')]
+    if a.route_gpx is not None:
+        from gpx_route import read_gpx, waypoints
+        scenario['route_wps_m'],report=waypoints(read_gpx(a.route_gpx))
+        report['gpx_sha256']=hashlib.sha256(a.route_gpx.read_bytes()).hexdigest();report['gpx']=a.route_gpx.name
+        scenario['route_source']=report
+        print('TRACK from %s: %d fixes -> %d waypoints, scale %.2f, path %.1f m'%(
+            a.route_gpx.name,report['fixes'],report['waypoints'],report['scale'],report['path_m']))
     limits,_=scenario_parameters(scenario)
-    route=route_parameters(scenario)
-    if route is not None:
-        north,east=route;lat0,lon0,_=map(float,a.origin.split(','))
-        print('ROUTE: A = takeoff %.7f,%.7f; B = %+.2f m north, %+.2f m east = %.7f,%.7f; %.0f m AGL'%(
-            lat0,lon0,north,east,lat0+north/111319.5,lon0+east/(111319.5*math.cos(math.radians(lat0))),limits['target_alt_m']))
+    points=route_points(scenario)
+    if points is not None:
+        lat0,lon0,_=map(float,a.origin.split(','))
+        print('ROUTE: A = takeoff %.7f,%.7f, %.0f m AGL'%(lat0,lon0,limits['target_alt_m']))
+        for i,(north,east) in enumerate(points,1):
+            print('  %s%d = %+.2f m north, %+.2f m east = %.7f,%.7f'%('B' if i==len(points) else 'P',i,north,east,
+                lat0+north/111319.5,lon0+east/(111319.5*math.cos(math.radians(lat0)))))
     # User decision 2026-12-11: F1 flights tolerate ONE image-quality rejection (audit C2);
     # near the ground at takeoff one rejected frame plus readiness hysteresis hit the 500 ms watchdog.
-    tolerate=a.tolerate_single_rejection or a.profile in ('f1','f1h5','f1route')
+    tolerate=a.tolerate_single_rejection or a.profile in ('f1','f1h5','f1route','f1track')
     total=limits['total_s']
     baseline,permit=verify_proof(a.fusion_proof)
     candidate=load_candidate(a.runtime_candidate);vio=validate_vio_dir(a.vio_dir)

@@ -241,9 +241,9 @@ def main():
     flight_requests=[];last_flight_request=0;last_home_request=0;current_fusion_ready=False
     if a.simulation_flight_plan is not None:
         from simulation_flight import (load_plan,FlightController,FlightHeartbeatGuard,verify_current_attestation,read_json,
-                                       scenario_parameters,route_parameters,ROUTE_TYPE_MASK)
+                                       scenario_parameters,route_points,ROUTE_TYPE_MASK)
         flight_plan=load_plan(a.simulation_flight_plan,simulation)
-        limits,dropout=scenario_parameters(flight_plan);route=route_parameters(flight_plan)
+        limits,dropout=scenario_parameters(flight_plan);route=route_points(flight_plan)
         allowed={176:[1,4,0,0,0,0,0],400:[1,0,0,0,0,0,0],
                  22:[0,0,0,0,0,0,limits['target_alt_m']],21:[0]*7,
                  401:[0]*7,179:[1,0,0,0,0,0,0]}
@@ -259,18 +259,20 @@ def main():
             stats['simulation_flight_commands_sent']=stats.get('simulation_flight_commands_sent',0)+1
             log('flight',event='simulation_command_sent',command=command,params=params)
         def flight_target(x,y,z):
-            # Exactly ONE position target per flight: point B = takeoff point A (EKF local NED at the
-            # pre-arm snapshot) + the plan's route, at the profile height. Nothing else is accepted.
+            # Position targets only from the plan, in order, each exactly once: point k = takeoff point A
+            # (EKF local NED at the pre-arm snapshot) + the plan's k-th route point, at the profile height.
             if route is None or flight is None or flight.origin is None or flight.origin_z is None:
                 raise ValueError('Position target outside a verified route plan')
-            expected=(flight.origin[0]+route[0],flight.origin[1]+route[1],flight.origin_z-limits['target_alt_m'])
-            if stats.get('simulation_flight_targets_sent',0) or any(abs(v-w)>1e-6 for v,w in zip((x,y,z),expected)):
+            k=stats.get('simulation_flight_targets_sent',0)
+            if k>=len(route):raise ValueError('Position target outside the fixed route allowlist')
+            expected=(flight.origin[0]+route[k][0],flight.origin[1]+route[k][1],flight.origin_z-limits['target_alt_m'])
+            if any(abs(v-w)>1e-6 for v,w in zip((x,y,z),expected)):
                 raise ValueError('Position target outside the fixed route allowlist')
             packet=wire.MAVLink_set_position_target_local_ned_message(0,1,1,wire.MAV_FRAME_LOCAL_NED,ROUTE_TYPE_MASK,
                 x,y,z,0,0,0,0,0,0,0,0).pack(enc)
             enc.seq=(enc.seq+1)%256
             if tcp.send(packet)!=len(packet):raise OSError('Partial route target enqueue; STOP required')
-            stats['simulation_flight_targets_sent']=1
+            stats['simulation_flight_targets_sent']=k+1
             log('flight',event='simulation_target_sent',target_ned=[x,y,z],type_mask=ROUTE_TYPE_MASK)
         flight=None
         flight=FlightController(wire,time.monotonic_ns(),flight_command,lambda **row:log('flight',**row),

@@ -57,8 +57,19 @@ class QualityGate:
     The tolerance re-arms only after the normal readiness criterion holds
     again (3 clean frames spanning >=250 ms), so a camera failing every other
     frame still blocks on its second failure.
-    Timing, clock, IMU, covariance, state and EKF failures are never tolerated.
+    Timing, clock, IMU, covariance, state and EKF failures are never tolerated
+    by assess(); the one exception is tolerate_stale_publication() below.
     This loosens the readiness gate; it requires the safety owner's approval.
+
+    tolerate_stale_publication (same opt-in flag; user/safety-owner decision
+    2026-12-12, AMD64-R1 run 20261212-f1real1): a frame that passed every
+    assess() check but whose publication clock check failed ('stale at
+    publication', processing overran the age limit by a few ms on a loaded
+    host) shares the SAME single tolerance: it is withheld, the next passing
+    frame resumes, and any second failure (of any kind) before re-arming
+    blocks. Without it one 134 ms frame + the following admission skip + 3
+    hysteresis frames = 500 ms = the whole transport watchdog. The publication
+    age limit, the watchdog and every assess() check are unchanged.
     """
     def __init__(self, tolerate_single_rejection=False):
         self.ready = False
@@ -87,6 +98,20 @@ class QualityGate:
         if previous or not self.transitions or self.transitions[-1]['reason'] != reason:
             self.transitions.append(dict(t=t, wall=wall, ready=False, reason=reason))
         return False
+
+    def tolerate_stale_publication(self, t, wall):
+        """Withhold one READY frame that went stale at publication; False = caller must block."""
+        if not (self.tolerate_single_rejection and self.ready and not self.suspended and not self.recovering):
+            return False
+        self.ready = False
+        self.suspended = True
+        self.recovering = True
+        self.rearm_since = None
+        self.rearm_count = 0
+        self.tolerated += 1
+        self.reason = 'tolerated single rejection: stale at publication'
+        self.transitions.append(dict(t=t, wall=wall, ready=False, reason=self.reason, tolerated=True))
+        return True
 
     def assess(self, t, wall, *, imu_age, frame_age, clock_age, max_imu_gap,
                inliers, contrast, covariance, state_finite, audit_ok, ekf_ok, frame_gap=.1,

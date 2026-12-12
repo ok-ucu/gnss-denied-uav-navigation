@@ -109,6 +109,17 @@ class IntegratedSyntheticTests(unittest.TestCase):
             original=(copied/'SYNTHETIC_E2E_REPORT.json').read_bytes()
             (copied/'SYNTHETIC_E2E_REPORT.json').write_bytes(original.replace(b'normal',b'normam',1))
             self.assertEqual(verify_synthetic(copied)['status'],'INCOMPLETE')
+    def test_packet_collected_in_final_step_is_delivered_before_cleanup(self):
+        # Regression (AMD64-R1 stand): a packet read in the final observation step
+        # stayed queued, so control bytes < upstream bytes -> evidence INCOMPLETE.
+        original=Coordinator.event
+        def event(owner,kind,**data):
+            original(owner,kind,**data)
+            if kind=='expected_heartbeat_loss':
+                owner.source_tick(force=True);time.sleep(.05);owner.collector.step()
+        with tempfile.TemporaryDirectory() as temp,patch.object(Coordinator,'event',event):
+            report=self.run_case(Path(temp)/'race','normal')
+        self.assertEqual(report['status'],'PASS',report.get('evidence'))
     def test_fail_closed_scenario_matrix(self):
         expected_incomplete={'incomplete_evidence','corrupted_evidence','partial_export'}
         for scenario in SCENARIOS:

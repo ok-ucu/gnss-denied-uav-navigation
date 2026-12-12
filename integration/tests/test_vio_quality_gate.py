@@ -182,6 +182,40 @@ class GateToleranceTests(unittest.TestCase):
         self.assertFalse(self.g.suspended)
         self.assertFalse(self.g.assess(1.5, 1.5, **self.kw))
 
+    def test_single_stale_publication_is_withheld_then_resumes(self):
+        # 20261212-f1real1: stale 67.2 + admission skip 67.3 + 3 hysteresis -> 500 ms watchdog.
+        self.ready()
+        self.assertTrue(self.g.tolerate_stale_publication(1.4, 1.4))
+        self.assertFalse(self.g.ready)              # the stale frame is not published
+        self.assertTrue(self.g.suspended)
+        # 1.5 skipped by admission (no gate call); 1.6 passes and publishes.
+        self.assertTrue(self.g.assess(1.6, 1.6, **self.kw))
+        self.assertEqual(self.g.tolerated, 1)
+        self.assertEqual(self.g.transitions[-2]['reason'], 'tolerated single rejection: stale at publication')
+
+    def test_stale_publication_shares_the_single_tolerance(self):
+        for first in ('image', 'stale'):
+            with self.subTest(first=first):
+                self.setUp(); self.ready()
+                if first == 'image':self.assertFalse(self.g.assess(1.4, 1.4, **self.lost))
+                else:self.assertTrue(self.g.tolerate_stale_publication(1.4, 1.4))
+                # Second failure before re-arming (stale): not tolerated -> caller blocks.
+                self.assertFalse(self.g.tolerate_stale_publication(1.45, 1.45))
+                self.assertTrue(self.g.assess(1.5, 1.5, **self.kw))
+                self.assertFalse(self.g.tolerate_stale_publication(1.55, 1.55))   # still recovering
+                self.g.block('stale at publication', 1.55, 1.55)
+                self.assertEqual(self.g.count, 0)
+                self.assertFalse(self.g.assess(1.6, 1.6, **self.kw))
+
+    def test_stale_publication_never_tolerated_when_off_or_not_ready(self):
+        g = QualityGate()
+        for t in [1., 1.15, 1.3]:g.assess(t, t, **self.kw)
+        self.assertFalse(g.tolerate_stale_publication(1.4, 1.4))
+        self.assertTrue(g.ready)                    # unchanged: caller blocks as before
+        self.g.assess(1., 1., **self.kw)
+        self.assertFalse(self.g.tolerate_stale_publication(1.1, 1.1))
+        self.assertEqual(self.g.tolerated, 0)
+
     def test_no_tolerance_before_first_readiness(self):
         self.g.assess(1., 1., **self.kw)
         self.g.assess(1.15, 1.15, **self.kw)

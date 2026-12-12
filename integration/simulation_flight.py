@@ -27,13 +27,19 @@ F1H5_LIMITS=dict(F1_LIMITS,target_alt_m=5.0,max_alt_m=10.0)
 # max_xy_m is the live cylinder around A (inside the rev.2 r20 fence); B stays inside
 # the 32 m ground fixture. The live corridor keeps the drone near the A-B segment.
 F1ROUTE_LIMITS=dict(F1H5_LIMITS,max_xy_m=12.0,hover_s=10.0,transit_s=30.0,hover_b_s=20.0)
-PROFILES={'baseline':LIMITS,'f1':F1_LIMITS,'f1h5':F1H5_LIMITS,'f1route':F1ROUTE_LIMITS}
+# A recorded track (e.g. a phone GPX, gpx_route.py) flown as waypoints at 5 m: same envelopes as
+# f1route, each leg its own transit_s, a shorter hold at the last point, a longer total budget.
+F1TRACK_LIMITS=dict(F1ROUTE_LIMITS,hover_b_s=10.0,total_s=300.0)
+PROFILES={'baseline':LIMITS,'f1':F1_LIMITS,'f1h5':F1H5_LIMITS,'f1route':F1ROUTE_LIMITS,'f1track':F1TRACK_LIMITS}
 F1_FAMILY=('f1','f1h5')
 ROUTE_MIN_M=3.0
 ROUTE_MAX_M=10.0
 ROUTE_CORRIDOR_M=2.0
 ROUTE_ARRIVE_M=0.3
 ROUTE_HOLD_M=1.0
+ROUTE_WAYPOINT_M=0.5   # intermediate track waypoint reached (no stop required)
+TRACK_MAX_POINTS=20
+TRACK_MIN_STEP_M=0.5
 # Position only, yaw ignored, yaw rate 0 (hold heading): MAV_FRAME_LOCAL_NED, ArduCopter GUIDED.
 ROUTE_TYPE_MASK=0b0000_0101_1111_1000
 # Transit ground speed. ArduCopter's default 5 m/s lost the VIO 0.85 s into the first transit
@@ -238,8 +244,32 @@ def scenario_parameters(p):
     if scenario=='loss':
         if not number(loss) or not 5<=loss<=limits['hover_s']-5:raise ValueError('Invalid VIO loss time')
     elif loss is not None:raise ValueError('VIO loss only in the loss scenario')
-    route_parameters(p)
+    route_points(p)
     return limits,dropout
+
+
+def route_points(p):
+    """[(north_m, east_m), ...] the route flies through after A, or None. f1route: [B]; f1track: its waypoints."""
+    profile=p.get('profile','baseline');wps=p.get('route_wps_m')
+    if profile!='f1track':
+        if wps is not None:raise ValueError('Track waypoints only with the f1track profile')
+        point=route_parameters(p)
+        return None if point is None else [point]
+    points=[];previous=(0.,0.)
+    if (p.get('scenario','nominal')!='nominal' or p.get('route_ne_m') is not None or type(wps) is not list or
+            not 1<=len(wps)<=TRACK_MAX_POINTS):
+        raise ValueError('Invalid track: f1track needs nominal and 1..%d waypoints'%TRACK_MAX_POINTS)
+    for w in wps:
+        if (type(w) is not list or len(w)!=2 or not all(type(v) in (int,float) and math.isfinite(v) for v in w) or
+                math.hypot(*w)>ROUTE_MAX_M or math.dist(w,previous)<TRACK_MIN_STEP_M):
+            raise ValueError('Invalid track waypoint %r: within %g m of A, >= %g m apart'%(w,ROUTE_MAX_M,TRACK_MIN_STEP_M))
+        points.append((float(w[0]),float(w[1])));previous=points[-1]
+    return points
+
+
+def polyline_distance(point,vertices):
+    """Horizontal distance from point to the polyline through vertices."""
+    return min(corridor_distance(point,a,b) for a,b in zip(vertices,vertices[1:]))
 
 
 def route_parameters(p):
@@ -341,7 +371,9 @@ class FlightController:
     def __init__(self,wire,started_ns,send_command,record=lambda **r:None,*,global_origin=None,limits=LIMITS,dropout=None,
                  route=None,send_target=None):
         if (route is None)!=(send_target is None):raise ValueError('Route needs its fixed position-target sender')
-        self.route=route;self.send_target=send_target;self.route_target=None;self.origin_z=None
+        if route is not None and len(route)==2 and all(type(v) in (int,float) for v in route):route=[route]
+        self.route=None if route is None else [tuple(float(v) for v in r) for r in route]
+        self.route_index=0;self.send_target=send_target;self.route_target=None;self.origin_z=None
         self.limits=limits;self.dropout=dropout;self.dropout_marks=set();self.last_delivered=None;self.land_vision_loss=None
         self.wire=wire;self.started=started_ns;self.deadline=started_ns+int(limits['total_s']*1e9)
         self.send=send_command;self.record=record;self.state='PREFLIGHT';self.since=started_ns
@@ -354,6 +386,18 @@ class FlightController:
     def transition(self,state,now):
         self.record(event='flight_transition',previous=self.state,state=state,host_ns=now)
         self.state=state;self.since=now
+
+    def send_leg(self,now):
+        """Fixed target for route point route_index, then the fixed speed limit (a new target resets it)."""
+        n,e=self.route[self.route_index]
+        self.route_target=(self.origin[0]+n,self.origin[1]+e,self.origin_z-self.limits['target_alt_m'])
+        try:self.send_target(*self.route_target)
+        except (OSError,ValueError) as exc:self.emergency('Route target not sent: '+str(exc),now);return False
+        self.record(event='route_target_sent',host_ns=now,index=self.route_index,target_ned=list(self.route_target),
+                    origin_ne=list(self.origin),route_ne_m=[n,e])
+        try:self.command(self.wire.MAV_CMD_DO_CHANGE_SPEED,[1,ROUTE_SPEED_MS,-1])
+        except OSError as exc:self.emergency('Route speed not sent: '+str(exc),now);return False
+        return True
 
     def command(self,command,params=()):
         self.acks.pop(command,None)
@@ -398,8 +442,8 @@ class FlightController:
             raise ValueError('Altitude/state envelope')
         if self.origin is not None and math.hypot(local.x-self.origin[0],local.y-self.origin[1])>self.limits['max_xy_m']:
             raise ValueError('Horizontal drift envelope')
-        if (self.route is not None and self.origin is not None and corridor_distance((local.x,local.y),self.origin,
-                (self.origin[0]+self.route[0],self.origin[1]+self.route[1]))>ROUTE_CORRIDOR_M):
+        if (self.route is not None and self.origin is not None and polyline_distance((local.x,local.y),
+                [self.origin]+[(self.origin[0]+n,self.origin[1]+e) for n,e in self.route])>ROUTE_CORRIDOR_M):
             raise ValueError('Route corridor envelope')
         if self.state in ('ARM','CLIMB','HOVER','TRANSIT','HOVER_B') and hb.custom_mode!=4:raise ValueError('GUIDED mode lost')
         if self.state in ('CLIMB','HOVER','TRANSIT','HOVER_B') and not hb.base_mode&128:raise ValueError('Unexpected DISARM during flight')
@@ -532,14 +576,7 @@ class FlightController:
             if abs(alt-self.limits['target_alt_m'])>.2:self.emergency('Hover altitude envelope',now);return
             if now-self.since>=int(self.limits['hover_s']*1e9):
                 if self.route is not None:
-                    self.route_target=(self.origin[0]+self.route[0],self.origin[1]+self.route[1],
-                                       self.origin_z-self.limits['target_alt_m'])
-                    try:self.send_target(*self.route_target)
-                    except (OSError,ValueError) as exc:self.emergency('Route target not sent: '+str(exc),now);return
-                    self.record(event='route_target_sent',host_ns=now,target_ned=list(self.route_target),
-                                origin_ne=list(self.origin),route_ne_m=list(self.route))
-                    try:self.command(self.wire.MAV_CMD_DO_CHANGE_SPEED,[1,ROUTE_SPEED_MS,-1])
-                    except OSError as exc:self.emergency('Route speed not sent: '+str(exc),now);return
+                    if not self.send_leg(now):return
                     self.transition('TRANSIT',now)
                 else:self.command(self.wire.MAV_CMD_NAV_LAND);self.land_start=now;self.transition('LAND',now)
         elif self.state=='TRANSIT':
@@ -548,7 +585,14 @@ class FlightController:
             if (now-self.since>=int(self.limits['command_s']*1e9) and
                     self.acks.get(self.wire.MAV_CMD_DO_CHANGE_SPEED)!=0):
                 self.emergency('Route speed ACK timeout',now);return
-            if (math.hypot(local.x-self.route_target[0],local.y-self.route_target[1])<=ROUTE_ARRIVE_M and
+            if (self.route_index<len(self.route)-1 and
+                    math.hypot(local.x-self.route_target[0],local.y-self.route_target[1])<=ROUTE_WAYPOINT_M):
+                self.record(event='route_waypoint',host_ns=now,index=self.route_index,local_ne=[local.x,local.y])
+                self.route_index+=1
+                if self.send_leg(now):self.since=now  # each leg gets its own transit_s and speed ACK window
+                return
+            if (self.route_index==len(self.route)-1 and
+                    math.hypot(local.x-self.route_target[0],local.y-self.route_target[1])<=ROUTE_ARRIVE_M and
                     math.hypot(local.vx,local.vy)<=.2):
                 self.record(event='route_arrived',host_ns=now,local_ne=[local.x,local.y]);self.transition('HOVER_B',now)
         elif self.state=='HOVER_B':
