@@ -13,6 +13,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import convert_real_flight as conv       # noqa: E402
+import direct_match_check as dmc         # noqa: E402
 import real_flight_estimate as est       # noqa: E402
 import recording as rec_io               # noqa: E402
 import video_motion_check as vmc         # noqa: E402
@@ -115,6 +116,24 @@ class Estimate(unittest.TestCase):
         self.assertGreater(rows[0]["video"], 0)
         self.assertLess(rms["good"], 0.01)
         self.assertGreater(rms["bad"], 0.2)
+
+
+class DirectMatch(unittest.TestCase):
+    def test_turn_and_shift_between_two_views_of_the_same_ground(self):
+        rng = np.random.default_rng(4)
+        ground = cv2.resize(rng.integers(0, 255, (150, 150), dtype=np.uint8), (900, 900), interpolation=cv2.INTER_CUBIC)
+
+        def view(x, y, yaw_deg):              # a camera at (x, y) looking down, image up = heading
+            M = cv2.getRotationMatrix2D((x, y), yaw_deg, 1.0)
+            M[:, 2] += np.array([150, 200]) - (x, y)
+            return cv2.SIFT_create(2000).detectAndCompute(cv2.warpAffine(ground, M, (300, 400)), None)
+
+        centre = np.array([150.0, 200.0])
+        n, turn, shift = dmc.match(view(450, 450, 0), view(480, 430, 60), centre)
+        self.assertGreater(n, 50)
+        self.assertAlmostEqual(turn, 60, delta=1)                # clockwise heading change
+        np.testing.assert_allclose(shift, [30, -20], atol=1.5)   # right and forward
+        self.assertIsNone(dmc.match(view(200, 250, 0), view(700, 650, 0), centre))
 
 
 if __name__ == "__main__":

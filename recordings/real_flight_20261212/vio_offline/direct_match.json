@@ -1,0 +1,73 @@
+{
+  "pairs_tried": 1125,
+  "pairs_matched": 497,
+  "turn_inconsistent": 0,
+  "groups": {
+    "gap 1 s": {
+      "pairs": 119,
+      "distance_median_m": 0.81,
+      "error_median_m": 0.12,
+      "error_p90_m": 0.27
+    },
+    "gap 1.5 s": {
+      "pairs": 109,
+      "distance_median_m": 1.21,
+      "error_median_m": 0.15,
+      "error_p90_m": 0.36
+    },
+    "gap 2 s": {
+      "pairs": 93,
+      "distance_median_m": 1.33,
+      "error_median_m": 0.18,
+      "error_p90_m": 0.45
+    },
+    "gap 3 s": {
+      "pairs": 58,
+      "distance_median_m": 1.41,
+      "error_median_m": 0.19,
+      "error_p90_m": 0.5
+    },
+    "gap 4 s": {
+      "pairs": 44,
+      "distance_median_m": 1.76,
+      "error_median_m": 0.21,
+      "error_p90_m": 0.58
+    },
+    "gap 5 s": {
+      "pairs": 34,
+      "distance_median_m": 2.08,
+      "error_median_m": 0.24,
+      "error_p90_m": 0.65
+    },
+    "gap 6 s": {
+      "pairs": 23,
+      "distance_median_m": 1.87,
+      "error_median_m": 0.34,
+      "error_p90_m": 0.66
+    },
+    "gap 8 s": {
+      "pairs": 11,
+      "distance_median_m": 2.11,
+      "error_median_m": 0.67,
+      "error_p90_m": 0.89
+    },
+    "gap 10 s": {
+      "pairs": 6,
+      "distance_median_m": 2.27,
+      "error_median_m": 0.83,
+      "error_p90_m": 1.08
+    },
+    "turn > 20 deg": {
+      "pairs": 145,
+      "distance_median_m": 1.42,
+      "error_median_m": 0.31,
+      "error_p90_m": 0.72
+    },
+    "turn < 8 deg": {
+      "pairs": 278,
+      "distance_median_m": 1.3,
+      "error_median_m": 0.15,
+      "error_p90_m": 0.4
+    }
+  }
+}
