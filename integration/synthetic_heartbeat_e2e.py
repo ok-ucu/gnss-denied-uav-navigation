@@ -392,9 +392,26 @@ class Coordinator:
                 # Control must receive a real synthetic packet AFTER witness FAIL.
                 if not self.forced_post_failure:self.source_tick(force=True);self.forced_post_failure=True
                 if (self.control_status.get('last_ns') or 0)>=self.witness.failure_ns:
-                    self.event('expected_heartbeat_loss',code=self.witness.failure_code);return
+                    self.event('expected_heartbeat_loss',code=self.witness.failure_code)
+                    self.drain_collected(cleanup_boundary);return
             time.sleep(.01)
         if not self.failure:self.failure='WORKFLOW_DEADLINE_OR_RECOVERY' if self.recovery_reason else 'OBSERVATION_DEADLINE'
+    def drain_collected(self,boundary_ns,budget_ns=1_000_000_000):
+        """Deliver upstream bytes ALREADY collected before cleanup. No new source packets.
+
+        The collector receives and queues in one step and flushes on the next, so a
+        packet read in the final observation step would otherwise stay queued and
+        make the control/upstream byte proof INCOMPLETE. Bounded; on timeout the
+        evidence check still fails closed."""
+        end=min(host_now()+budget_ns,boundary_ns)
+        while host_now()<end:
+            self.collector.step();self.proxy.step();self.witness.step();self.rpc()
+            if self.failure:return
+            queued=self.collector.pending['control'].bytes+self.collector.pending['witness'].bytes
+            if not queued and self.control_status.get('heartbeats',0)*len(self.packet)>=self.collector.offset:
+                self.event('collected_bytes_delivered',upstream_bytes=self.collector.offset);return
+            time.sleep(.005)
+        self.event('collected_bytes_drain_timeout',upstream_bytes=self.collector.offset)
     def cleanup(self):
         if self.witness and not self.witness.failure_code:self.witness.fail(self.failure or 'ABORTED','Synthetic workflow aborted')
         if self.proxy:self.proxy.close()
