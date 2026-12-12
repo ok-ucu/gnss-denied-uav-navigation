@@ -612,7 +612,11 @@ def main():
                 if not matches_ready:
                     block('waiting for downstream DDS discovery',t);row['ready']=False
                 elif not row['publication_clock_check']['valid']:
-                    block('stale at publication', t)
+                    # One stale frame shares the single C2 tolerance (vio_quality_gate).
+                    if gate.tolerate_stale_publication(t, time.monotonic()):
+                        row['skip_reason'] = gate.reason
+                    else:
+                        block('stale at publication', t)
                     row['ready'] = False
                     row['error'] = 'stale at publication'
                 else:

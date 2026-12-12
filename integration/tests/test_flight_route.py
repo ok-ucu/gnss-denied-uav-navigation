@@ -270,6 +270,10 @@ class ReplayTests(unittest.TestCase):
         self.assertIn('--network none', script)
         self.assertIn('"$RUNDIR":/run/integration:ro', script)
         self.assertNotIn('--execute', script)
+        # A negative default offset (-2.5,...) must be passed as --camera=VALUE,
+        # otherwise argparse reads it as an option ("expected one argument").
+        self.assertIn('--camera=$CAMERA', script)
+        self.assertNotIn('--camera $CAMERA', script)
 
 
 class RouteAnalysisTests(unittest.TestCase):

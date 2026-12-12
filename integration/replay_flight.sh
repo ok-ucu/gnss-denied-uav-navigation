@@ -83,6 +83,6 @@ sleep 15
 # "off" leaves the camera free). Do not press Follow in the window: it fights the chase camera.
 CAMERA=${REPLAY_CAMERA:--2.5,-2.5,1.2}
 [[ $CAMERA == off || $CAMERA =~ ^-?[0-9.]+,-?[0-9.]+,-?[0-9.]+$ ]] || { echo "REPLAY_CAMERA must be x,y,z or off" >&2; exit 2; }
-docker exec "$SERVER" bash -lc "$ROS python3 -B /opt/integration/replay_flight.py --run /run/integration --loops $LOOPS --camera $CAMERA"
+docker exec "$SERVER" bash -lc "$ROS python3 -B /opt/integration/replay_flight.py --run /run/integration --loops $LOOPS --camera=$CAMERA"
 echo "replay finished; press Enter to close the window"
 read -r _
