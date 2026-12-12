@@ -132,6 +132,7 @@ integration/synthetic_heartbeat_ipc.py
 integration/tests/fixtures/mavros_timesync_replay.jsonl
 integration/tests/fixtures/mavros_timesync_replay.metadata.json
 integration/tests/heartbeat_stage2_fixture.py
+integration/tests/test_capture_streaming.py
 integration/tests/test_disarmed_stream.py
 integration/tests/test_ekf3_bench_analysis.py
 integration/tests/test_ekf3_readiness.py

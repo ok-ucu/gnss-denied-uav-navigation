@@ -5,7 +5,10 @@ services:
     container_name: gnss-gpu-physics-${GPU_RUN_ID}
     networks: [isolated]
     cpus: 3.0
-    mem_limit: 2g
+    # Gazebo and the VIO source share this container. 2g left ~0.3 GB headroom at the
+    # end of a 300 s E2 run (20261212-e2along: DISARMED heartbeat stale >3 s while
+    # the source exported its buffers); 4g keeps physics clear of memory reclaim.
+    mem_limit: 4g
     environment:
       GZ_PARTITION: gnss-gpu-${GPU_RUN_ID}
       QT_QPA_PLATFORM: offscreen
@@ -23,7 +26,9 @@ services:
     container_name: gnss-gpu-fcu-${GPU_RUN_ID}
     network_mode: service:physics
     depends_on: [physics]
-    cpus: 0.2
+    # SITL runs JSON lockstep with physics: a throttled FCU stalls the simulation
+    # (E4 finding at .2 CPU). Same 1 CPU as phase1.compose.yaml (E1/E3-E5).
+    cpus: 1.0
     mem_limit: 512m
     volumes: *mounts
     environment:
